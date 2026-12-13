@@ -1,32 +1,50 @@
-# Pintrail – landingsside
+# Pintrail
 
-Landingsside for Pintrail, kundeportalen for webfrilansere. Siden er røyktesten fra produktplanen: posisjonering, konkrete priser og venteliste.
+Kundeportalen for webfrilansere: samle inn innhold, få tilbakemelding rett på utkastet og få nettsiden formelt godkjent – med én lenke per prosjekt. Kunden trenger ingen konto.
 
-## Innhold
+## Hva som finnes
 
-- `index.html`, `styles.css`, `main.js` – statisk side uten byggesteg. Heroen har en interaktiv demo av glasspanelet: legg til lapper med prioritet og godkjenn siden.
-- `api/waitlist.js` – Vercel-funksjon som sender hver påmelding til deg på e-post via Resend.
-- `favicon.svg`
+| Del | Hvor | Hva den gjør |
+| --- | --- | --- |
+| Landingsside | `public/index.html` (vises på `/`) | Posisjonering, pris og venteliste |
+| Innlogging | `/signup`, `/login` | Konto for selgeren (e-post og passord via Supabase Auth) |
+| Dashbord | `/dashboard` | Prosjekter, sjekkliste, kommentarer, endringsrunder, godkjenninger, logo og innstillinger |
+| Kundeportal | `/k/[kode]` | Kunden laster opp tekst og bilder, ser kommentarene sine og godkjenner |
+| Kommentarpanelet | `embed/p.ts` → `public/p.js` | Én linje skript på testsiden. Kunden klikker på siden og skriver lapper med prioritet |
+| Varsler | `/api/cron/notify` | Samler varsler til én e-post etter 10 minutter uten aktivitet, og minner kunden på innhold som mangler |
+| PDF-kvittering | `/api/projects/[id]/approvals/[id]/pdf` | Kvittering for hver godkjenning |
+
+Hvert prosjekt har to hemmelige lenker med ulike rettigheter: kundens lenke (`/k/...`) og selgerens panel-lenke. Panelet på testsiden vises bare for den som kommer via en av dem.
+
+Slik sitter lappene fast: hver lapp lagrer CSS-velger, tekstavtrykk (med 30 tegn før og etter), posisjon i prosent inni elementet og skjermbredde. Finnes ikke elementet igjen, havner lappen i listen «Fant ikke stedet» i stedet for på feil sted. Lapper laget på mobil som ikke finnes på PC, merkes «Laget på mobil».
+
+## Oppsett
+
+1. **Supabase:** lag et prosjekt på supabase.com. Kjør `supabase/migrations/0001_init.sql` i SQL Editor (eller `npx supabase db push`). Den lager tabeller, tilgangsregler (RLS) og tre private lagringsbøtter.
+2. **Auth i Supabase:** under Authentication → URL Configuration, sett Site URL til adressen appen kjører på og legg til `https://DITT-DOMENE/auth/confirm` som redirect-URL.
+3. **Resend:** verifiser domenet du sender fra, og lag en API-nøkkel.
+4. **Miljøvariabler:** kopier `.env.example` til `.env.local` (lokalt) eller legg dem inn i Vercel.
+5. **Vercel:** importer repoet. `vercel.json` kjører varslene hvert 5. minutt. Det krever Pro-planen; på Hobby kan du i stedet kalle `/api/cron/notify` fra en ekstern tjeneste med `Authorization: Bearer $CRON_SECRET`.
 
 ## Kjør lokalt
 
 ```bash
-python3 -m http.server 8000
+npm install
 ```
 
-Ventelisteskjemaet trenger funksjonen i `api/`, så det fungerer bare på Vercel (eller med `vercel dev`).
+```bash
+npx supabase start
+```
 
-## Publiser på Vercel
+Lim inn nøklene den skriver ut i `.env.local`, og start appen:
 
-1. Importer repoet i Vercel. Ingen byggeinnstillinger trengs.
-2. Legg inn miljøvariablene:
-   - `RESEND_API_KEY` – API-nøkkel fra Resend
-   - `WAITLIST_TO` – e-posten påmeldingene skal sendes til
-   - `WAITLIST_FROM` – avsender på et domene verifisert i Resend, f.eks. `Pintrail <hei@pintrail.io>`
-3. Koble til pintrail.io.
+```bash
+npm run dev
+```
 
-Uten `RESEND_API_KEY` og `WAITLIST_TO` svarer skjemaet med en feilmelding i stedet for å late som påmeldingen ble lagret.
+## Ikke med i denne versjonen
 
-## Merkevare
-
-Farger og regler følger produktplanen: krem `#FFFDF2` (60 %), svart `#000000` (30 %), klar blå `#1D4ED8` (10 %, bare én blå hovedknapp per side), lys gul `#FFE9A8` for lapper, og prioritet som merkelapp med tekst (grå/oransje/rød).
+- Betaling og plangrenser (Gratis/Solo/Byrå). Alle får alt foreløpig.
+- Teammedlemmer og eget domene for byråer.
+- Integrasjoner (Jira, Asana, Slack) og AI-kobling.
+- Opplæringsvideo (versjon 2) og AI-omvisning (versjon 3).

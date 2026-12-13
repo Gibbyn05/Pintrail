@@ -1,0 +1,93 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { admin } from "@/lib/supabase/admin";
+import { ownerProfile } from "@/lib/data";
+import { sendEmail } from "@/lib/email";
+import { env } from "@/lib/env";
+import { t } from "@/lib/i18n";
+import type { Project } from "@/lib/types";
+
+// Kjøres hvert 5. minutt (vercel.json).
+// 1) Sender samlede varsler når det har gått 10 minutter uten ny aktivitet.
+// 2) Minner kunden på innhold som mangler.
+const QUIET_MS = 10 * 60 * 1000;
+
+export async function GET(req: NextRequest) {
+  const secret = env.cronSecret();
+  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+    return NextResponse.json({ error: "Ikke tilgang." }, { status: 401 });
+  }
+  // Uten e-postoppsett lar vi buntene ligge, så ingenting går tapt før Resend er på plass
+  if (!env.resendKey()) return NextResponse.json({ sent: 0, reminded: 0, skipped: "RESEND_API_KEY mangler" });
+  const db = admin();
+  const app = env.appUrl();
+  let sent = 0;
+
+  // ---------- Samlede varsler ----------
+  const cutoff = new Date(Date.now() - QUIET_MS).toISOString();
+  const { data: batches } = await db
+    .from("notification_batches")
+    .select("id, project_id, kind, actor_name, count, projects(*)")
+    .is("sent_at", null)
+    .lt("last_event_at", cutoff)
+    .limit(100);
+
+  for (const b of batches ?? []) {
+    const p = (Array.isArray(b.projects) ? b.projects[0] : b.projects) as Project | null;
+    // Merk som sendt først, så et nytt kjøremønster ikke sender dobbelt
+    const { data: claimed } = await db.from("notification_batches").update({ sent_at: new Date().toISOString() }).eq("id", b.id).is("sent_at", null).select("id");
+    if (!claimed?.length || !p) continue;
+    const profile = await ownerProfile(p.owner_id);
+    const studio = profile.studio_name || "Webdesigneren din";
+
+    if (b.kind === "comments") {
+      const { data: owner } = await db.auth.admin.getUserById(p.owner_id);
+      const to = owner?.user?.email;
+      if (!to) continue;
+      const tr = t("nb"); // selgerens varsler er på norsk
+      if (await sendEmail({
+        to,
+        subject: `${tr.mailCommentsSubject(b.actor_name, b.count)} – ${p.name}`,
+        text: tr.mailCommentsBody(b.actor_name, b.count),
+        cta: { label: "Se kommentarene", url: `${app}/dashboard/projects/${p.id}/kommentarer` },
+        replyTo: p.client_email ?? undefined,
+      })) sent++;
+    } else if (b.kind === "resolved" && p.client_email) {
+      const tr = t(p.language);
+      if (await sendEmail({
+        to: p.client_email,
+        subject: tr.mailResolvedSubject(studio),
+        text: tr.mailResolvedBody(studio, b.count),
+        cta: { label: tr.mailCta, url: `${app}/k/${p.client_token}` },
+        studio,
+      })) sent++;
+    }
+  }
+
+  // ---------- Påminnelser om innhold ----------
+  const { data: projects } = await db.from("projects").select("*").eq("status", "active").not("client_email", "is", null).limit(500);
+  let reminded = 0;
+  for (const p of (projects ?? []) as Project[]) {
+    const dayMs = 24 * 60 * 60 * 1000;
+    const quietSince = Math.max(
+      new Date(p.created_at).getTime(),
+      p.last_client_activity_at ? new Date(p.last_client_activity_at).getTime() : 0,
+      p.last_reminder_at ? new Date(p.last_reminder_at).getTime() : 0,
+    );
+    if (Date.now() - quietSince < p.reminder_days * dayMs) continue;
+    const { count } = await db.from("checklist_items").select("id", { count: "exact", head: true }).eq("project_id", p.id).eq("done", false);
+    if (!count) continue;
+    await db.from("projects").update({ last_reminder_at: new Date().toISOString() }).eq("id", p.id);
+    const profile = await ownerProfile(p.owner_id);
+    const studio = profile.studio_name || "Webdesigneren din";
+    const tr = t(p.language);
+    if (await sendEmail({
+      to: p.client_email!,
+      subject: tr.mailReminderSubject(p.name),
+      text: tr.mailReminderBody(studio, count),
+      cta: { label: tr.mailCta, url: `${app}/k/${p.client_token}` },
+      studio,
+    })) reminded++;
+  }
+
+  return NextResponse.json({ sent, reminded });
+}

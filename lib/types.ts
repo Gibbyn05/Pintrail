@@ -1,0 +1,84 @@
+export type Lang = "nb" | "en";
+export type Priority = "low" | "mid" | "high";
+export type Device = "mobile" | "tablet" | "desktop";
+
+export type Profile = { id: string; studio_name: string; logo_path: string | null; language: Lang };
+
+export type Project = {
+  id: string;
+  owner_id: string;
+  name: string;
+  client_name: string;
+  client_email: string | null;
+  staging_url: string | null;
+  language: Lang;
+  client_token: string;
+  owner_token: string;
+  embed_key: string;
+  rounds_included: number;
+  current_round: number;
+  status: "active" | "archived";
+  last_client_activity_at: string | null;
+  last_reminder_at: string | null;
+  reminder_days: number;
+  created_at: string;
+};
+
+export type FileRef = { path: string; name: string; size: number; type: string };
+
+export type ChecklistItem = {
+  id: string;
+  project_id: string;
+  page: string;
+  title: string;
+  hint: string | null;
+  kind: "text" | "image" | "file";
+  sort: number;
+  content: string | null;
+  files: FileRef[];
+  done: boolean;
+  updated_at: string;
+};
+
+export type Comment = {
+  id: string;
+  project_id: string;
+  round: number;
+  author_role: "client" | "owner";
+  author_name: string;
+  body: string;
+  priority: Priority;
+  status: "open" | "resolved";
+  page_url: string;
+  page_path: string;
+  selector: string | null;
+  text_snippet: string | null;
+  text_before: string | null;
+  text_after: string | null;
+  x_pct: number | null;
+  y_pct: number | null;
+  viewport_w: number | null;
+  device: Device | null;
+  user_agent: string | null;
+  screenshot_path: string | null;
+  created_at: string;
+  resolved_at: string | null;
+};
+
+export type Approval = {
+  id: string;
+  project_id: string;
+  page_path: string | null;
+  round: number;
+  approver_name: string;
+  user_agent: string | null;
+  ip: string | null;
+  approved_at: string;
+};
+
+export const PRIORITIES: Priority[] = ["high", "mid", "low"];
+export const PRIORITY_RANK: Record<Priority, number> = { high: 0, mid: 1, low: 2 };
+
+export function isExtraRound(round: number, included: number) {
+  return round > included;
+}

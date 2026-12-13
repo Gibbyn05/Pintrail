@@ -1,0 +1,31 @@
+{
+  "name": "pintrail",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build:embed": "esbuild embed/p.ts --bundle --minify --format=iife --target=es2019 --outfile=public/p.js",
+    "dev": "npm run build:embed && next dev",
+    "build": "npm run build:embed && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "next": "^16.5.1",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@medv/finder": "^4.0.2",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "modern-screenshot": "^4.7.0",
+    "supabase": "^3.6.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,16 @@
+// Miljøvariabler. Se README for oppsett.
+function need(name: string, value: string | undefined): string {
+  if (!value) throw new Error(`Miljøvariabelen ${name} mangler. Se README.`);
+  return value;
+}
+
+export const env = {
+  supabaseUrl: () => need("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL),
+  supabaseAnonKey: () => need("NEXT_PUBLIC_SUPABASE_ANON_KEY", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
+  supabaseServiceKey: () => need("SUPABASE_SERVICE_ROLE_KEY", process.env.SUPABASE_SERVICE_ROLE_KEY),
+  appUrl: () => (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, ""),
+  resendKey: () => process.env.RESEND_API_KEY,
+  emailFrom: () => process.env.EMAIL_FROM || "Pintrail <onboarding@resend.dev>",
+  cronSecret: () => process.env.CRON_SECRET,
+  waitlistTo: () => process.env.WAITLIST_TO,
+};

@@ -1,0 +1,25 @@
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  // Landingssiden er statisk HTML i public/
+  async rewrites() {
+    return { beforeFiles: [{ source: "/", destination: "/index.html" }], afterFiles: [], fallback: [] };
+  },
+  async headers() {
+    return [
+      {
+        // Kommentarskriptet lastes fra kundens testside
+        source: "/p.js",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=86400" },
+        ],
+      },
+    ];
+  },
+  serverExternalPackages: ["pdf-lib"],
+  // Logoopplasting går via en serverhandling
+  experimental: { serverActions: { bodySizeLimit: "3mb" } },
+};
+
+export default nextConfig;

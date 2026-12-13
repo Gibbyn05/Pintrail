@@ -1,0 +1,787 @@
+/*
+ * Pintrail – kommentarpanelet («glasspanelet») som legges inn på testsiden:
+ *   <script src="https://pintrail.io/p.js" data-project="EMBEDKEY" defer></script>
+ *
+ * Panelet vises bare for den som kommer via en Pintrail-lenke (?pintrail=TOKEN).
+ * Tokenet huskes i localStorage for dette domenet, så kunden kan klikke seg rundt på siden.
+ *
+ * Hver lapp lagrer flere «adresser» (CSS-velger, tekstavtrykk, prosentposisjon inni elementet,
+ * skjermbredde). Skriptet prøver dem i rekkefølge, og en lapp som ikke finnes sikkert,
+ * havner i listen i stedet for på feil sted.
+ */
+import { finder } from "@medv/finder";
+import { domToCanvas } from "modern-screenshot";
+
+type Priority = "low" | "mid" | "high";
+type Device = "mobile" | "tablet" | "desktop";
+type Lang = "nb" | "en";
+
+type Note = {
+  id: string;
+  round: number;
+  author_role: "client" | "owner";
+  author_name: string;
+  body: string;
+  priority: Priority;
+  status: "open" | "resolved";
+  page_path: string;
+  selector: string | null;
+  text_snippet: string | null;
+  text_before: string | null;
+  text_after: string | null;
+  x_pct: number | null;
+  y_pct: number | null;
+  viewport_w: number | null;
+  device: Device | null;
+  created_at: string;
+};
+
+type Session = {
+  role: "client" | "owner";
+  me: string;
+  studio: string;
+  logo: string | null;
+  lang: Lang;
+  round: number;
+  roundsIncluded: number;
+  comments: Note[];
+};
+
+type Placed = { note: Note; el: Element | null; reason: "" | "missing" | "hidden" | "device" };
+
+const STR = {
+  nb: {
+    add: "Legg til kommentar",
+    adding: "Klikk der du vil kommentere",
+    cancel: "Avbryt",
+    save: "Lagre lapp",
+    saving: "Lagrer …",
+    notes: (n: number) => (n === 1 ? "1 kommentar" : `${n} kommentarer`),
+    list: "Liste",
+    hide: "Skjul panelet",
+    show: "Pintrail",
+    placeholder: "F.eks. endre fargen på teksten her",
+    importance: "Hvor viktig?",
+    prio: { low: "Lav", mid: "Middels", high: "Høy" } as Record<Priority, string>,
+    resolve: "Merk som rettet",
+    reopen: "Åpne igjen",
+    remove: "Slett",
+    resolved: "Rettet",
+    round: (r: number) => `Runde ${r}`,
+    extra: "tillegg",
+    onPage: "På denne siden",
+    loose: "Fant ikke stedet",
+    looseHelp: "Siden er endret siden lappen ble laget, eller elementet er skjult.",
+    hidden: "Ligger på et skjult element (f.eks. meny)",
+    madeOn: (d: Device) => `Laget på ${d === "mobile" ? "mobil" : d === "tablet" ? "nettbrett" : "PC"}`,
+    otherPages: "På andre sider",
+    showResolved: "Vis rettede",
+    empty: "Ingen kommentarer her ennå.",
+    portal: "Til prosjektsiden",
+    dashboard: "Til dashbordet",
+    error: "Noe gikk galt. Prøv igjen.",
+    escHint: "Esc avbryter",
+    you: "deg",
+    close: "Lukk",
+  },
+  en: {
+    add: "Add comment",
+    adding: "Click where you want to comment",
+    cancel: "Cancel",
+    save: "Save note",
+    saving: "Saving …",
+    notes: (n: number) => (n === 1 ? "1 comment" : `${n} comments`),
+    list: "List",
+    hide: "Hide panel",
+    show: "Pintrail",
+    placeholder: "E.g. change the colour of this text",
+    importance: "How important?",
+    prio: { low: "Low", mid: "Medium", high: "High" } as Record<Priority, string>,
+    resolve: "Mark as fixed",
+    reopen: "Reopen",
+    remove: "Delete",
+    resolved: "Fixed",
+    round: (r: number) => `Round ${r}`,
+    extra: "extra",
+    onPage: "On this page",
+    loose: "Couldn't find the spot",
+    looseHelp: "The page changed after the note was made, or the element is hidden.",
+    hidden: "On a hidden element (e.g. a menu)",
+    madeOn: (d: Device) => `Made on ${d}`,
+    otherPages: "On other pages",
+    showResolved: "Show fixed",
+    empty: "No comments here yet.",
+    portal: "Go to the project page",
+    dashboard: "Go to the dashboard",
+    error: "Something went wrong. Try again.",
+    escHint: "Esc cancels",
+    you: "you",
+    close: "Close",
+  },
+};
+
+(function main() {
+  if (typeof window === "undefined" || (window as unknown as { __pintrail?: boolean }).__pintrail) return;
+  (window as unknown as { __pintrail?: boolean }).__pintrail = true;
+
+  const script = document.currentScript as HTMLScriptElement | null;
+  const key = script?.dataset.project || "";
+  if (!script || !key) return;
+  const API = new URL(script.src).origin;
+  const STORE = `pintrail:${key}`;
+
+  // ---------- Token fra lenken ----------
+  const url = new URL(location.href);
+  const fromUrl = url.searchParams.get("pintrail");
+  const focusId = url.searchParams.get("pintrail_note");
+  if (fromUrl) {
+    try { localStorage.setItem(STORE, fromUrl); } catch { /* privat modus */ }
+    url.searchParams.delete("pintrail");
+    url.searchParams.delete("pintrail_note");
+    history.replaceState(history.state, "", url.toString());
+  }
+  let token = fromUrl;
+  if (!token) try { token = localStorage.getItem(STORE); } catch { token = null; }
+  if (!token) return; // vanlige besøkende ser ingenting
+
+  const cleanHref = () => {
+    const u = new URL(location.href);
+    u.searchParams.delete("pintrail");
+    u.searchParams.delete("pintrail_note");
+    u.hash = "";
+    return u.toString();
+  };
+  const pagePath = () => location.pathname.replace(/\/+$/, "") || "/";
+  const device = (): Device => (innerWidth < 768 ? "mobile" : innerWidth < 1024 ? "tablet" : "desktop");
+
+  // ---------- API ----------
+  async function api<T>(path: string, body?: Record<string, unknown>): Promise<T> {
+    const res = await fetch(API + path, body
+      ? { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ token, key, ...body }) }
+      : { method: "GET" });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(json.error || "error"), { status: res.status });
+    return json as T;
+  }
+
+  const start = () => {
+    api<Session>(`/api/embed/session?token=${encodeURIComponent(token!)}&key=${encodeURIComponent(key)}`)
+      .then(boot)
+      .catch((e: { status?: number }) => {
+        if (e.status === 404) try { localStorage.removeItem(STORE); } catch { /* */ }
+      });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+
+  // ---------- Panelet ----------
+  function boot(session: Session) {
+    const L = STR[session.lang] ?? STR.nb;
+    let notes = session.comments;
+    let placed: Placed[] = [];
+    let adding = false;
+    let openId: string | null = focusId;
+    let listOpen = false;
+    let showResolved = false;
+    let minimized = sessionStorage.getItem(STORE + ":min") === "1";
+    let editor: { el: Element; x: number; y: number; cx: number; cy: number } | null = null;
+
+    const host = document.createElement("pintrail-panel");
+    host.setAttribute("data-pintrail", "");
+    Object.assign(host.style, { position: "fixed", inset: "0", zIndex: "2147483646", pointerEvents: "none" });
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = `<style>${CSS}</style>
+      <div class="layer" part="layer"></div>
+      <div class="hover" hidden></div>
+      <div class="pop" hidden></div>
+      <aside class="list" hidden></aside>
+      <div class="bar" role="toolbar"></div>`;
+    document.documentElement.appendChild(host);
+
+    const layer = root.querySelector(".layer") as HTMLDivElement;
+    const hoverBox = root.querySelector(".hover") as HTMLDivElement;
+    const pop = root.querySelector(".pop") as HTMLDivElement;
+    const list = root.querySelector(".list") as HTMLElement;
+    const bar = root.querySelector(".bar") as HTMLDivElement;
+
+    const isOurs = (e: Event) => e.composedPath().includes(host);
+    const pageNotes = () => notes.filter((n) => n.page_path === pagePath() && (showResolved || n.status === "open"));
+    const openOnPage = () => notes.filter((n) => n.page_path === pagePath() && n.status === "open").length;
+
+    // ---------- Finn igjen ----------
+    function resolveAll() {
+      const dev = device();
+      placed = pageNotes().map((note) => {
+        const el = locate(note);
+        if (!el) return { note, el: null, reason: note.device && note.device !== dev ? "device" : "missing" };
+        if (!visible(el)) return { note, el: null, reason: "hidden" };
+        return { note, el, reason: "" };
+      });
+    }
+
+    // ---------- Tegn ----------
+    function renderPins() {
+      layer.textContent = "";
+      placed.forEach((p) => {
+        if (!p.el) return;
+        const r = p.el.getBoundingClientRect();
+        const x = r.left + r.width * (p.note.x_pct ?? 0.5);
+        const y = r.top + r.height * (p.note.y_pct ?? 0.5);
+        if (y < -40 || y > innerHeight + 40 || x < -40 || x > innerWidth + 40) return;
+        const pin = document.createElement("button");
+        pin.className = `pin${p.note.status === "resolved" ? " done" : ""}${openId === p.note.id ? " active" : ""}`;
+        pin.style.left = `${x}px`;
+        pin.style.top = `${y}px`;
+        pin.setAttribute("aria-label", `${L.prio[p.note.priority]}: ${p.note.body}`);
+        pin.innerHTML = PIN_SVG + `<span>${numberOf(p.note)}</span>`;
+        pin.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openId = openId === p.note.id ? null : p.note.id;
+          draw();
+        });
+        layer.appendChild(pin);
+      });
+    }
+
+    function numberOf(n: Note) {
+      return notes.filter((x) => x.page_path === n.page_path).indexOf(n) + 1;
+    }
+
+    function renderPop() {
+      if (editor) return renderEditor();
+      const p = placed.find((x) => x.note.id === openId && x.el);
+      if (!p) { pop.hidden = true; return; }
+      const n = p.note;
+      const r = p.el!.getBoundingClientRect();
+      pop.hidden = false;
+      pop.className = "pop note";
+      pop.innerHTML = noteHtml(n);
+      bindNoteActions(pop, n);
+      place(pop, r.left + r.width * (n.x_pct ?? 0.5), r.top + r.height * (n.y_pct ?? 0.5));
+    }
+
+    function noteHtml(n: Note) {
+      const extra = n.round > session.roundsIncluded;
+      const mine = (session.role === "client" && n.author_role === "client") || (session.role === "owner" && n.author_role === "owner");
+      const canDelete = session.role === "owner" || (n.author_role === "client" && n.status === "open");
+      return `<div class="head"><span class="tag ${n.priority}">${L.prio[n.priority]}</span>
+        <span class="meta">${esc(n.author_name)}${mine ? ` (${L.you})` : ""} · ${L.round(n.round)}${extra ? ` · ${L.extra}` : ""}</span>
+        <button class="x" data-act="close" aria-label="${L.close}">×</button></div>
+        <p class="body">${esc(n.body)}</p>
+        ${n.status === "resolved" ? `<p class="resolved">${L.resolved}</p>` : ""}
+        <div class="acts">
+          ${session.role === "owner" ? `<button class="btn" data-act="status">${n.status === "open" ? L.resolve : L.reopen}</button>` : ""}
+          ${canDelete ? `<button class="btn ghost" data-act="delete">${L.remove}</button>` : ""}
+        </div>`;
+    }
+
+    function bindNoteActions(scope: HTMLElement, n: Note) {
+      scope.querySelectorAll<HTMLButtonElement>("[data-act]").forEach((b) =>
+        b.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          const act = b.dataset.act;
+          if (act === "close") { openId = null; draw(); return; }
+          b.disabled = true;
+          try {
+            if (act === "status") {
+              const status = n.status === "open" ? "resolved" : "open";
+              await api("/api/embed/comments", { op: "status", id: n.id, status });
+              n.status = status;
+            } else if (act === "delete") {
+              await api("/api/embed/comments", { op: "delete", id: n.id });
+              notes = notes.filter((x) => x.id !== n.id);
+              if (openId === n.id) openId = null;
+            }
+            refresh();
+          } catch {
+            b.disabled = false;
+            toast(L.error);
+          }
+        }),
+      );
+    }
+
+    function renderEditor() {
+      if (!editor) return;
+      pop.hidden = false;
+      pop.className = "pop note editor";
+      pop.innerHTML = `<form>
+        <label class="sr" for="pt-body">${L.placeholder}</label>
+        <textarea id="pt-body" rows="3" maxlength="2000" placeholder="${L.placeholder}" required></textarea>
+        <fieldset><legend>${L.importance}</legend>
+          ${(["low", "mid", "high"] as Priority[]).map((p) => `<label><input type="radio" name="prio" value="${p}"${p === "mid" ? " checked" : ""}><span class="tag ${p}">${L.prio[p]}</span></label>`).join("")}
+        </fieldset>
+        <div class="acts"><button type="button" class="btn ghost" data-cancel>${L.cancel}</button><button class="btn" type="submit">${L.save}</button></div>
+      </form>`;
+      place(pop, editor.cx, editor.cy);
+      const form = pop.querySelector("form")!;
+      const ta = pop.querySelector("textarea")!;
+      setTimeout(() => ta.focus(), 0);
+      ta.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) form.requestSubmit();
+      });
+      pop.querySelector("[data-cancel]")!.addEventListener("click", () => { editor = null; draw(); });
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const body = ta.value.trim();
+        if (!body || !editor) return;
+        const prio = (form.querySelector("input[name=prio]:checked") as HTMLInputElement).value as Priority;
+        const btn = form.querySelector("button[type=submit]") as HTMLButtonElement;
+        btn.disabled = true;
+        btn.textContent = L.saving;
+        const ed = editor;
+        try {
+          const anchor = describe(ed.el);
+          const screenshot = await capture(ed.el, ed.cx, ed.cy).catch(() => null);
+          const { comment } = await api<{ comment: Note }>("/api/embed/comments", {
+            op: "create",
+            body,
+            priority: prio,
+            page_url: cleanHref(),
+            ...anchor,
+            x_pct: ed.x,
+            y_pct: ed.y,
+            viewport_w: innerWidth,
+            device: device(),
+            screenshot,
+          });
+          notes.push(comment);
+          editor = null;
+          openId = comment.id;
+          refresh();
+        } catch {
+          btn.disabled = false;
+          btn.textContent = L.save;
+          toast(L.error);
+        }
+      });
+    }
+
+    function renderList() {
+      list.hidden = !listOpen;
+      if (!listOpen) return;
+      const here = placed;
+      const loose = here.filter((p) => !p.el);
+      const onPage = here.filter((p) => p.el);
+      const others = notes.filter((n) => n.page_path !== pagePath() && (showResolved || n.status === "open"));
+      const byPage = new Map<string, number>();
+      others.forEach((n) => byPage.set(n.page_path, (byPage.get(n.page_path) ?? 0) + 1));
+      const item = (p: Placed) => `<li><button class="li" data-id="${p.note.id}">
+          <span class="tag ${p.note.priority}">${L.prio[p.note.priority]}</span>
+          <span class="txt">${p.el ? `<b>${numberOf(p.note)}.</b> ` : ""}${esc(p.note.body)}</span>
+          ${p.note.status === "resolved" ? `<span class="badge">${L.resolved}</span>` : ""}
+          ${p.reason === "device" && p.note.device ? `<span class="badge">${L.madeOn(p.note.device)}</span>` : ""}
+          ${p.reason === "hidden" ? `<span class="badge">${L.hidden}</span>` : ""}
+        </button></li>`;
+      list.innerHTML = `<div class="lhead"><strong>${L.notes(openOnPage())}</strong>
+          <label class="chk"><input type="checkbox" ${showResolved ? "checked" : ""}> ${L.showResolved}</label>
+          <button class="x" data-close aria-label="${L.close}">×</button></div>
+        ${onPage.length ? `<h4>${L.onPage}</h4><ul>${onPage.map(item).join("")}</ul>` : ""}
+        ${loose.length ? `<h4>${L.loose}</h4><p class="help">${L.looseHelp}</p><ul>${loose.map(item).join("")}</ul>` : ""}
+        ${!onPage.length && !loose.length ? `<p class="help">${L.empty}</p>` : ""}
+        ${byPage.size ? `<h4>${L.otherPages}</h4><ul>${[...byPage].map(([path, c]) => `<li><a class="li" href="${esc(path)}"><span class="txt">${esc(path)}</span><span class="badge">${c}</span></a></li>`).join("")}</ul>` : ""}`;
+      list.querySelector("[data-close]")!.addEventListener("click", () => { listOpen = false; draw(); });
+      list.querySelector(".chk input")!.addEventListener("change", (e) => {
+        showResolved = (e.target as HTMLInputElement).checked;
+        refresh();
+      });
+      list.querySelectorAll<HTMLButtonElement>("button.li").forEach((b) =>
+        b.addEventListener("click", () => {
+          const p = placed.find((x) => x.note.id === b.dataset.id);
+          if (!p) return;
+          if (p.el) {
+            p.el.scrollIntoView({ block: "center", behavior: "smooth" });
+            openId = p.note.id;
+            draw();
+          } else {
+            // Løs lapp: vis innholdet i listen
+            const box = document.createElement("div");
+            box.className = "note inline";
+            box.innerHTML = noteHtml(p.note);
+            bindNoteActions(box, p.note);
+            b.parentElement!.querySelector(".note.inline")?.remove();
+            b.parentElement!.appendChild(box);
+          }
+        }),
+      );
+    }
+
+    function renderBar() {
+      if (minimized) {
+        bar.className = "bar mini";
+        bar.innerHTML = `<button class="fab" aria-label="${L.show}">${PIN_SVG}<span>${openOnPage()}</span></button>`;
+        bar.querySelector("button")!.addEventListener("click", () => { minimized = false; sessionStorage.removeItem(STORE + ":min"); draw(); });
+        return;
+      }
+      bar.className = "bar";
+      const back = session.role === "client" ? `${API}/k/${token}` : `${API}/dashboard`;
+      bar.innerHTML = `
+        <span class="brand">${session.logo ? `<img src="${esc(session.logo)}" alt="${esc(session.studio)}">` : `<b>${esc(session.studio || "Pintrail")}</b>`}</span>
+        <button class="count" aria-expanded="${listOpen}">${L.notes(openOnPage())}</button>
+        <button class="btn${adding ? " on" : ""}" data-add aria-pressed="${adding}">${adding ? L.adding : L.add}</button>
+        <a class="link" href="${back}" target="_blank" rel="noopener">${session.role === "client" ? L.portal : L.dashboard}</a>
+        <button class="x" data-min aria-label="${L.hide}">–</button>`;
+      bar.querySelector("[data-add]")!.addEventListener("click", () => setAdding(!adding));
+      bar.querySelector(".count")!.addEventListener("click", () => { listOpen = !listOpen; draw(); });
+      bar.querySelector("[data-min]")!.addEventListener("click", () => {
+        minimized = true;
+        listOpen = false;
+        setAdding(false);
+        sessionStorage.setItem(STORE + ":min", "1");
+        draw();
+      });
+    }
+
+    function draw() {
+      if (minimized) {
+        layer.textContent = "";
+        pop.hidden = true;
+        list.hidden = true;
+      } else {
+        renderPins();
+        renderPop();
+        renderList();
+      }
+      renderBar();
+    }
+
+    function refresh() {
+      resolveAll();
+      draw();
+    }
+
+    // ---------- Legg til ----------
+    function setAdding(on: boolean) {
+      adding = on;
+      if (on) { editor = null; openId = null; }
+      hoverBox.hidden = true;
+      document.documentElement.style.cursor = on ? "crosshair" : "";
+      draw();
+    }
+
+    const onMove = (e: PointerEvent) => {
+      if (!adding || isOurs(e)) { hoverBox.hidden = true; return; }
+      const el = e.target as Element;
+      if (!(el instanceof Element)) return;
+      const r = el.getBoundingClientRect();
+      hoverBox.hidden = false;
+      Object.assign(hoverBox.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    };
+    const swallow = (e: Event) => {
+      if (!adding || isOurs(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    };
+    const onClick = (e: MouseEvent) => {
+      if (isOurs(e)) return;
+      if (!adding) {
+        if (openId && !editor) { openId = null; draw(); }
+        return;
+      }
+      swallow(e);
+      const el = e.target as Element;
+      if (!(el instanceof Element) || el === document.documentElement) return;
+      const r = el.getBoundingClientRect();
+      editor = {
+        el,
+        x: r.width ? (e.clientX - r.left) / r.width : 0.5,
+        y: r.height ? (e.clientY - r.top) / r.height : 0.5,
+        cx: e.clientX,
+        cy: e.clientY,
+      };
+      adding = false;
+      hoverBox.hidden = true;
+      document.documentElement.style.cursor = "";
+      draw();
+    };
+    document.addEventListener("pointermove", onMove, true);
+    document.addEventListener("click", onClick, true);
+    ["mousedown", "mouseup", "pointerdown", "pointerup", "submit"].forEach((t) =>
+      document.addEventListener(t, swallow, { capture: true, passive: false }),
+    );
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (editor) { editor = null; draw(); }
+      else if (adding) setAdding(false);
+      else if (openId) { openId = null; draw(); }
+      else if (listOpen) { listOpen = false; draw(); }
+    });
+
+    // ---------- Hold på plass ----------
+    let frame = 0;
+    const redraw = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (minimized) return;
+        renderPins();
+        if (!pop.hidden) {
+          if (editor) {
+            // Editoren følger elementet ved scroll
+            const r = editor.el.getBoundingClientRect();
+            editor.cx = r.left + r.width * editor.x;
+            editor.cy = r.top + r.height * editor.y;
+            place(pop, editor.cx, editor.cy);
+          } else renderPop();
+        }
+      });
+    };
+    addEventListener("scroll", redraw, { capture: true, passive: true });
+    let resizeT = 0;
+    const later = () => { clearTimeout(resizeT); resizeT = window.setTimeout(() => { if (!editor) refresh(); else redraw(); }, 150); };
+    addEventListener("resize", later);
+    new ResizeObserver(later).observe(document.body);
+    new MutationObserver((muts) => {
+      if (muts.every((m) => host.contains(m.target) || m.target === host)) return;
+      later();
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
+    // SPA-navigasjon
+    let lastPath = pagePath();
+    setInterval(() => {
+      if (pagePath() !== lastPath) { lastPath = pagePath(); openId = null; editor = null; refresh(); }
+    }, 500);
+
+    let toastT = 0;
+    function toast(msg: string) {
+      let t = root.querySelector(".toast") as HTMLDivElement | null;
+      if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); root.appendChild(t); }
+      t.textContent = msg;
+      clearTimeout(toastT);
+      toastT = window.setTimeout(() => t!.remove(), 3500);
+    }
+
+    function place(box: HTMLElement, x: number, y: number) {
+      const w = box.offsetWidth || 280;
+      const h = box.offsetHeight || 160;
+      let left = x + 18;
+      if (left + w > innerWidth - 12) left = x - w - 18;
+      left = Math.max(12, Math.min(left, innerWidth - w - 12));
+      const top = Math.max(12, Math.min(y - 24, innerHeight - h - 84));
+      box.style.left = `${left}px`;
+      box.style.top = `${top}px`;
+    }
+
+    refresh();
+    if (focusId) {
+      const p = placed.find((x) => x.note.id === focusId);
+      if (p?.el) p.el.scrollIntoView({ block: "center" });
+      else if (p) { listOpen = true; draw(); }
+    }
+  }
+})();
+
+// ---------- Adresser til elementet ----------
+
+const norm = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
+
+// Unngå autogenererte navn (Framer, Webflow, Tailwind, CSS-moduler, styled-components)
+function generated(name: string) {
+  return (
+    /^framer-/.test(name) ||
+    /[:[\]/!@]/.test(name) ||
+    /\d{3,}/.test(name) ||
+    /^(css|sc|jsx|emotion|svelte)-/i.test(name) ||
+    /[a-z]+_[a-zA-Z0-9]{5,}$/.test(name) ||
+    /^[a-zA-Z]{1,3}[A-Za-z0-9]{5,}$/.test(name) && /[A-Z]/.test(name) && /[0-9]/.test(name) ||
+    name.length > 40
+  );
+}
+
+// textContent (ikke innerText): uavhengig av CSS som text-transform, og billigere
+function ownText(el: Element) {
+  return norm(el.textContent);
+}
+
+const SKIP = "[data-pintrail], script, style, noscript, template";
+
+// Går bare nedover i grener som inneholder teksten; de dypeste treffene returneres.
+function findByText(probe: string): Element[] {
+  const hits: Element[] = [];
+  const visit = (el: Element) => {
+    let childHit = false;
+    for (const c of Array.from(el.children)) {
+      if (c.matches(SKIP)) continue;
+      if (ownText(c).includes(probe)) {
+        childHit = true;
+        visit(c);
+      }
+    }
+    if (!childHit && el !== document.body) hits.push(el);
+  };
+  if (ownText(document.body).includes(probe)) visit(document.body);
+  return hits;
+}
+
+function describe(el: Element) {
+  let selector: string | null = null;
+  try {
+    selector = finder(el, {
+      idName: (n) => !generated(n),
+      className: (n) => !generated(n),
+      attr: (n, v) => (n === "data-testid" || n === "aria-label" || n === "name") && v.length < 60,
+      timeoutMs: 400,
+      seedMinLength: 2,
+    });
+  } catch {
+    selector = null;
+  }
+  const text = ownText(el);
+  const snippet = text ? text.slice(0, 120) : null;
+  let before: string | null = null;
+  let after: string | null = null;
+  if (snippet && el.parentElement) {
+    const ctx = norm(el.parentElement.textContent);
+    const i = ctx.indexOf(snippet.slice(0, 60));
+    if (i >= 0) {
+      before = ctx.slice(Math.max(0, i - 30), i);
+      after = ctx.slice(i + snippet.length, i + snippet.length + 30);
+    }
+  }
+  return { selector, text_snippet: snippet, text_before: before, text_after: after };
+}
+
+function textMatches(el: Element, snippet: string) {
+  const t = ownText(el);
+  const probe = snippet.slice(0, 40);
+  return t.includes(probe);
+}
+
+function locate(n: { selector: string | null; text_snippet: string | null; text_before: string | null; text_after: string | null }): Element | null {
+  // 1. CSS-velger, kontrollert mot teksten
+  if (n.selector) {
+    try {
+      const el = document.querySelector(n.selector);
+      if (el && !el.closest("[data-pintrail]") && (!n.text_snippet || textMatches(el, n.text_snippet))) return el;
+    } catch { /* ugyldig velger */ }
+  }
+  // 2. Tekstavtrykk: dypeste element som inneholder teksten, kontekst avgjør ved flere treff
+  if (n.text_snippet && n.text_snippet.length >= 3) {
+    const best = findByText(n.text_snippet.slice(0, 40));
+    if (best.length === 1) return best[0];
+    if (best.length > 1 && (n.text_before || n.text_after)) {
+      const scored = best.filter((h) => {
+        const ctx = ownText(h.parentElement ?? h);
+        return (!n.text_before || ctx.includes(n.text_before.slice(-15))) && (!n.text_after || ctx.includes(n.text_after.slice(0, 15)));
+      });
+      if (scored.length === 1) return scored[0];
+    }
+  }
+  return null;
+}
+
+function visible(el: Element) {
+  const r = el.getBoundingClientRect();
+  if (r.width === 0 && r.height === 0) return false;
+  const s = getComputedStyle(el);
+  return s.visibility !== "hidden" && s.display !== "none" && parseFloat(s.opacity || "1") > 0.05;
+}
+
+// ---------- Skjermbilde av området ----------
+
+async function capture(el: Element, cx: number, cy: number): Promise<string | null> {
+  // Velg et område rundt elementet som er stort nok til å gi mening
+  let area: Element = el;
+  let r = area.getBoundingClientRect();
+  while (area.parentElement && area.parentElement !== document.body && (r.width < 320 || r.height < 160)) {
+    const pr = area.parentElement.getBoundingClientRect();
+    if (pr.height > 900 || pr.width > 1600) break;
+    area = area.parentElement;
+    r = pr;
+  }
+  if (r.width < 2 || r.height < 2 || r.height > 1400) return null;
+  const scale = Math.min(1, 900 / r.width);
+  const work = domToCanvas(area, {
+    scale,
+    backgroundColor: getComputedStyle(document.body).backgroundColor || "#ffffff",
+    filter: (node) => !(node instanceof Element && node.hasAttribute("data-pintrail")),
+    timeout: 3000,
+  });
+  const canvas = await Promise.race([work, new Promise<null>((res) => setTimeout(() => res(null), 4000))]);
+  if (!canvas) return null;
+  // Marker stedet kunden klikket
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const px = ((cx - r.left) / r.width) * canvas.width;
+    const py = ((cy - r.top) / r.height) * canvas.height;
+    ctx.beginPath();
+    ctx.arc(px, py, 10, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(29,78,216,.85)";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#fff";
+    ctx.stroke();
+  }
+  const data = canvas.toDataURL("image/jpeg", 0.72);
+  return data.length < 2_700_000 ? data : null;
+}
+
+function esc(s: string) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+const PIN_SVG = `<svg viewBox="0 0 26 32" aria-hidden="true"><path d="M13 1C6.4 1 1 6.1 1 12.6 1 21 13 31 13 31s12-10 12-18.4C25 6.1 19.6 1 13 1z"/></svg>`;
+
+const CSS = `
+:host { all: initial; }
+* { box-sizing: border-box; }
+.layer, .pop, .list, .bar, .hover, .toast { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #000; }
+.layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.hover { position: fixed; pointer-events: none; outline: 2px dashed #1D4ED8; outline-offset: 2px; background: rgba(29,78,216,.06); border-radius: 3px; }
+.pin { position: absolute; transform: translate(-50%, -100%); width: 26px; height: 32px; border: 0; padding: 0; background: none; cursor: pointer; pointer-events: auto; }
+.pin svg { width: 26px; height: 32px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.3)); }
+.pin path { fill: #1D4ED8; stroke: #000; stroke-width: 1.2; }
+.pin span { position: absolute; left: 0; right: 0; top: 6px; text-align: center; color: #fff; font: 700 11px/1 system-ui, sans-serif; }
+.pin.done path { fill: #878787; }
+.pin.active svg { transform: scale(1.15); transform-origin: 50% 100%; }
+.pin:focus-visible, button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 2px; }
+.note { background: #FFE9A8; border: 1.5px solid #000; border-radius: 10px; box-shadow: 4px 4px 0 #000; padding: 10px 12px; }
+.pop { position: fixed; width: 290px; pointer-events: auto; z-index: 2; }
+.head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.meta { font-size: 12px; color: #3a3a36; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.body { margin: 0; white-space: pre-wrap; word-wrap: break-word; }
+.resolved { margin: 6px 0 0; font-size: 12px; font-weight: 600; }
+.acts { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; }
+.tag { display: inline-flex; align-items: center; gap: 5px; font: 600 11px/1 system-ui, sans-serif; padding: 4px 8px 4px 7px; border-radius: 999px; background: #fff; border: 1px solid #000; white-space: nowrap; }
+.tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; }
+.tag.low::before { background: #878787; } .tag.mid::before { background: #EF9F27; } .tag.high::before { background: #E24B4A; }
+.badge { font-size: 11px; padding: 3px 7px; border: 1px solid #000; border-radius: 999px; background: #fff; white-space: nowrap; }
+.btn { font: 600 13px/1 system-ui, sans-serif; padding: 9px 13px; border-radius: 999px; border: 1.5px solid #000; background: #000; color: #FFFDF2; cursor: pointer; white-space: nowrap; }
+.btn.ghost { background: transparent; color: #000; }
+.btn.on { background: #FFFDF2; color: #000; border-color: #1D4ED8; box-shadow: inset 0 0 0 1.5px #1D4ED8; }
+.btn:disabled { opacity: .6; cursor: progress; }
+.x { border: 0; background: none; font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 6px; color: #000; }
+.editor textarea { width: 100%; font: 14px/1.4 system-ui, sans-serif; border: 1px solid #000; border-radius: 6px; padding: 8px; background: #FFFDF2; resize: vertical; }
+.editor fieldset { border: 0; padding: 0; margin: 8px 0 0; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.editor legend { font-size: 12px; color: #3a3a36; margin-bottom: 6px; float: left; width: 100%; }
+.editor fieldset label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.editor fieldset input { margin: 0; accent-color: #000; }
+.bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; background: #FFFDF2; border: 1.5px solid #000; border-radius: 999px; pointer-events: auto; max-width: calc(100vw - 24px); flex-wrap: wrap; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+.bar.mini { padding: 0; border: 0; background: none; box-shadow: none; left: auto; right: 16px; transform: none; }
+.fab { display: flex; align-items: center; gap: 4px; padding: 8px 12px 8px 10px; border-radius: 999px; border: 1.5px solid #000; background: #FFFDF2; cursor: pointer; font: 700 13px/1 system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+.fab svg { width: 16px; height: 20px; } .fab path { fill: #1D4ED8; stroke: #000; }
+.brand b { font-weight: 800; letter-spacing: -.02em; }
+.brand img { max-height: 24px; max-width: 120px; object-fit: contain; display: block; }
+.count { border: 0; background: none; font: 500 13px/1 ui-monospace, Menlo, monospace; cursor: pointer; padding: 6px; text-decoration: underline; text-underline-offset: 3px; color: #000; }
+.link { font-size: 13px; color: #1D4ED8; padding: 0 4px; }
+.list { position: fixed; right: 12px; top: 12px; bottom: 84px; width: 320px; max-width: calc(100vw - 24px); overflow: auto; background: #FFFDF2; border: 1.5px solid #000; border-radius: 12px; padding: 14px; pointer-events: auto; }
+.lhead { display: flex; align-items: center; gap: 8px; }
+.lhead strong { flex: 1; }
+.chk { font-size: 12px; display: inline-flex; gap: 4px; align-items: center; }
+.list h4 { margin: 16px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #3a3a36; }
+.list ul { list-style: none; margin: 0; padding: 0; }
+.list li { border-bottom: 1px solid rgba(0,0,0,.12); }
+.li { all: unset; box-sizing: border-box; display: flex; gap: 8px; align-items: center; width: 100%; padding: 9px 2px; cursor: pointer; flex-wrap: wrap; }
+.li .txt { flex: 1; min-width: 120px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.help { font-size: 12px; color: #3a3a36; margin: 4px 0; }
+.note.inline { margin: 0 0 10px; box-shadow: none; }
+.toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #000; color: #FFFDF2; padding: 10px 14px; border-radius: 10px; pointer-events: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+[hidden] { display: none !important; }
+@media (max-width: 560px) {
+  .bar { left: 8px; right: 8px; transform: none; border-radius: 16px; justify-content: space-between; }
+  .bar.mini { left: auto; }
+  .link { display: none; }
+  .pop { width: calc(100vw - 24px); }
+}
+`;

@@ -1,0 +1,116 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { projectByToken, ownerProfile, logoUrl, signedUrls } from "@/lib/data";
+import { admin } from "@/lib/supabase/admin";
+import { t, formatDateTime } from "@/lib/i18n";
+import { PortalChecklist } from "@/components/PortalChecklist";
+import { ApproveForm } from "@/components/ApproveForm";
+import { PinIcon } from "@/components/Logo";
+import type { Approval, ChecklistItem, Comment } from "@/lib/types";
+
+export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
+
+export default async function ClientPortal(props: PageProps<"/k/[token]">) {
+  const { token } = await props.params;
+  const found = await projectByToken(token);
+  if (!found || found.role !== "client" || found.project.status !== "active") notFound();
+  const p = found.project;
+  const tr = t(p.language);
+  const db = admin();
+
+  const [profile, items, comments, approvals] = await Promise.all([
+    ownerProfile(p.owner_id),
+    db.from("checklist_items").select("*").eq("project_id", p.id).order("sort"),
+    db.from("comments").select("id, body, priority, status, page_path, round, created_at").eq("project_id", p.id).eq("author_role", "client").order("created_at", { ascending: false }),
+    db.from("approvals").select("*").eq("project_id", p.id).order("approved_at", { ascending: false }),
+  ]);
+  const logo = await logoUrl(profile.logo_path);
+  const list = (items.data ?? []) as ChecklistItem[];
+  const fileUrls = await signedUrls("content", list.flatMap((i) => i.files.map((f) => f.path)));
+  const myComments = (comments.data ?? []) as Pick<Comment, "id" | "body" | "priority" | "status" | "page_path" | "round" | "created_at">[];
+  const studio = profile.studio_name || "Webdesigneren din";
+
+  const draftUrl = p.staging_url ? withParam(p.staging_url, "pintrail", p.client_token) : null;
+
+  return (
+    <div className="portal" lang={p.language === "en" ? "en" : "nb"}>
+      <header className="portal-head">
+        <div className="portal-wrap spread">
+          {logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logo} alt={studio} className="portal-logo" />
+          ) : (
+            <strong className="portal-studio">{studio}</strong>
+          )}
+          <span className="small muted">{tr.portalTitle(p.name)}</span>
+        </div>
+      </header>
+
+      <main className="portal-wrap stack" style={{ gap: 48, paddingTop: 40, paddingBottom: 64 }}>
+        <section className="stack-sm" style={{ gap: 10 }}>
+          <h1>{tr.hello(p.client_name.split(" ")[0])}</h1>
+          <p className="muted" style={{ maxWidth: "60ch" }}>{tr.intro(studio)}</p>
+        </section>
+
+        {list.length > 0 && (
+          <section className="stack" aria-labelledby="s1">
+            <div className="step-head"><span className="step-pin" aria-hidden="true"><span>1</span></span><h2 id="s1">{tr.stepContent}</h2></div>
+            <p className="muted">{tr.contentLede}</p>
+            <PortalChecklist token={token} lang={p.language} items={list} fileUrls={fileUrls} />
+          </section>
+        )}
+
+        <section className="stack" aria-labelledby="s2">
+          <div className="step-head"><span className="step-pin" aria-hidden="true"><span>{list.length ? 2 : 1}</span></span><h2 id="s2">{tr.stepDraft}</h2></div>
+          {draftUrl ? (
+            <>
+              <p className="muted">{tr.draftLede}</p>
+              <div><a className="btn" href={draftUrl} target="_blank" rel="noreferrer">{tr.openDraft}</a></div>
+            </>
+          ) : (
+            <p className="muted">{tr.noDraft}</p>
+          )}
+          <div className="stack-sm">
+            <h3>{tr.yourComments}</h3>
+            {myComments.length === 0 ? (
+              <p className="small muted">{tr.noComments}</p>
+            ) : (
+              <ul className="file-list">
+                {myComments.map((c) => (
+                  <li key={c.id} className="portal-comment">
+                    <span className={`tag tag-${c.priority}`}>{tr.priority[c.priority]}</span>
+                    <span className="grow">{c.body}</span>
+                    <span className="small muted">{c.page_path} · {formatDateTime(c.created_at, p.language)}</span>
+                    <span className={`badge ${c.status === "resolved" ? "badge-done" : ""}`}>{c.status === "resolved" ? tr.resolved : tr.open}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+
+        <section className="stack" aria-labelledby="s3">
+          <div className="step-head"><span className="step-pin" aria-hidden="true"><span>{list.length ? 3 : 2}</span></span><h2 id="s3">{tr.stepApproval}</h2></div>
+          <p className="muted">{tr.approvalLede}</p>
+          <ApproveForm token={token} lang={p.language} clientName={p.client_name} initial={(approvals.data ?? []) as Approval[]} />
+        </section>
+      </main>
+
+      <footer className="portal-foot">
+        <a href="/" className="row small" style={{ gap: 6, textDecoration: "none" }}>
+          <span className="mini-pin"><PinIcon /></span>{tr.madeWith}
+        </a>
+      </footer>
+    </div>
+  );
+}
+
+function withParam(url: string, key: string, value: string) {
+  try {
+    const u = new URL(url);
+    u.searchParams.set(key, value);
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
