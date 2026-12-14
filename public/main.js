@@ -308,3 +308,74 @@
   document.getElementById("cookieOk").addEventListener("click", close);
   document.getElementById("cookieClose").addEventListener("click", close);
 })();
+
+/* Prisvelger: månedlig / årlig med animerte tall og litt konfetti */
+(() => {
+  const sw = document.getElementById("billSwitch");
+  if (!sw) return;
+  const monthLabel = document.getElementById("billMonthLabel");
+  const yearLabel = document.getElementById("billYearLabel");
+  const prices = Array.from(document.querySelectorAll(".plan__price span[data-month]"));
+  const bills = Array.from(document.querySelectorAll(".plan__bill[data-month]"));
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fmt = (v) => `${Math.round(v)} kr`;
+
+  function animate(el, to) {
+    const from = parseFloat(el.textContent) || 0;
+    if (calm) { el.textContent = fmt(to); return; }
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / 500);
+      el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function confetti() {
+    if (calm) return;
+    const r = sw.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const c = document.createElement("canvas");
+    c.className = "confetti";
+    const dpr = window.devicePixelRatio || 1;
+    c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+    c.style.width = innerWidth + "px"; c.style.height = innerHeight + "px";
+    document.body.appendChild(c);
+    const ctx = c.getContext("2d"); ctx.scale(dpr, dpr);
+    const colors = ["#1D4ED8", "#111111", "#F59E0B", "#DC2626", "#FFFDF2"];
+    const parts = Array.from({ length: 50 }, () => {
+      const a = -Math.PI / 2 + (Math.random() - .5) * 2.1;
+      const v = 5 + Math.random() * 6;
+      return { x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2.5 + Math.random() * 2.5, c: colors[(Math.random() * colors.length) | 0], life: 1 };
+    });
+    const tick = () => {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      let alive = false;
+      for (const p of parts) {
+        p.vx *= .96; p.vy = p.vy * .96 + .35; p.x += p.vx; p.y += p.vy; p.life -= .012;
+        if (p.life <= 0) continue;
+        alive = true;
+        ctx.globalAlpha = Math.min(1, p.life * 2);
+        ctx.fillStyle = p.c; ctx.strokeStyle = "#111"; ctx.lineWidth = .8;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      if (alive) requestAnimationFrame(tick); else c.remove();
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function set(yearly) {
+    sw.setAttribute("aria-checked", String(yearly));
+    monthLabel.classList.toggle("is-on", !yearly);
+    yearLabel.classList.toggle("is-on", yearly);
+    prices.forEach((el) => animate(el, Number(yearly ? el.dataset.year : el.dataset.month)));
+    bills.forEach((el) => (el.textContent = yearly ? el.dataset.year : el.dataset.month));
+    if (yearly) confetti();
+  }
+
+  sw.addEventListener("click", () => set(sw.getAttribute("aria-checked") !== "true"));
+  monthLabel.addEventListener("click", () => set(false));
+  yearLabel.addEventListener("click", () => set(true));
+  monthLabel.classList.add("is-on");
+})();

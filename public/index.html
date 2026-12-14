@@ -239,10 +239,17 @@
         <h2 class="section-title">Grensen går på aktive prosjekter, aldri på kommentarer</h2>
         <p class="section-lede">Ingen prosjekter stopper midt i arbeidet fordi kunden skrev én kommentar for mye.</p>
 
+        <div class="billing">
+          <span class="billing__label" id="billMonthLabel">Månedlig</span>
+          <button class="switch" type="button" role="switch" aria-checked="false" id="billSwitch" aria-labelledby="billYearLabel"><span class="switch__knob"></span></button>
+          <span class="billing__label" id="billYearLabel">Årlig <span class="billing__save">spar 20 %</span></span>
+        </div>
+
         <div class="plans">
           <article class="plan">
             <h3>Gratis</h3>
             <p class="plan__price"><span>0 kr</span></p>
+            <p class="plan__bill">Gratis for alltid</p>
             <p class="plan__fit">For å prøve på et ekte prosjekt.</p>
             <ul>
               <li>1 aktivt prosjekt</li>
@@ -252,9 +259,10 @@
             </ul>
           </article>
           <article class="plan plan--featured">
-            <p class="plan__badge">Mest for pengene</p>
+            <p class="plan__badge"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z" fill="currentColor"/></svg>Mest for pengene</p>
             <h3>Solo</h3>
-            <p class="plan__price"><span>199 kr</span>/mnd</p>
+            <p class="plan__price"><span data-month="199" data-year="159">199 kr</span>/mnd</p>
+            <p class="plan__bill" data-month="Faktureres månedlig" data-year="Faktureres årlig: 1 908 kr">Faktureres månedlig</p>
             <p class="plan__fit">For deg som jobber alene.</p>
             <ul>
               <li>10 aktive prosjekter</li>
@@ -266,7 +274,8 @@
           </article>
           <article class="plan">
             <h3>Byrå</h3>
-            <p class="plan__price"><span>499 kr</span>/mnd</p>
+            <p class="plan__price"><span data-month="499" data-year="399">499 kr</span>/mnd</p>
+            <p class="plan__bill" data-month="Faktureres månedlig" data-year="Faktureres årlig: 4 788 kr">Faktureres månedlig</p>
             <p class="plan__fit">For små byråer på opptil fem.</p>
             <ul>
               <li>Ubegrenset med aktive prosjekter</li>
