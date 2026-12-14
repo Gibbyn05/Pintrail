@@ -204,3 +204,4 @@ label.btn { user-select: none; }
 .cookie-notice__title { font: 600 16px/1.25 var(--f-display), Arial, sans-serif; }
 .cookie-notice__body { font-size: 14px; color: var(--ink-soft); }
 .cookie-notice .btn { margin-top: 4px; }
+.cookie-notice__body a { color: var(--blue); }

@@ -3,7 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Landingssiden er statisk HTML i public/
   async rewrites() {
-    return { beforeFiles: [{ source: "/", destination: "/index.html" }], afterFiles: [], fallback: [] };
+    return { beforeFiles: [
+        { source: "/", destination: "/index.html" },
+        { source: "/personvern", destination: "/personvern.html" },
+      ], afterFiles: [], fallback: [] };
   },
   async headers() {
     return [
