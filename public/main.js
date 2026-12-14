@@ -3,6 +3,7 @@
   const PRIO_LABEL = { low: "Lav", mid: "Middels", high: "Høy" };
 
   const stage = document.getElementById("stage");
+  if (!stage) return;
   const site = document.getElementById("site");
   const pinsLayer = document.getElementById("pins");
   const addBtn = document.getElementById("addBtn");

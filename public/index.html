@@ -49,51 +49,15 @@
           </div>
         </div>
 
-        <!-- Interaktiv demo av glasspanelet -->
-        <figure class="demo" aria-label="Prøv glasspanelet: en eksempelside med kommentarer fra kunden">
-          <div class="browser">
-            <div class="browser__bar">
+        <figure class="hero__shot">
+          <a class="browser" href="/kommentarvisning.webp" target="_blank" rel="noopener" aria-label="Åpne bildet i full størrelse">
+            <span class="browser__bar">
               <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="browser__url">test.hansenror.no</span>
-            </div>
-            <div class="browser__stage" id="stage">
-              <!-- Kundens nettside (eksempel) -->
-              <div class="site" id="site">
-                <div class="site__nav" data-pin-target>
-                  <strong>Hansen Rør</strong>
-                  <span>Tjenester · Om oss · Kontakt</span>
-                </div>
-                <div class="site__hero">
-                  <div>
-                    <h2 data-pin-target>Rørlegger i Molde siden 1998</h2>
-                    <p data-pin-target>Vi fikser lekkasjer, bad og varmepumper. Rask hjelp, fast pris.</p>
-                    <span class="site__cta" data-pin-target>Ring oss i dag</span>
-                  </div>
-                  <div class="site__img" data-pin-target role="img" aria-label="Firmabilen til Hansen Rør"><svg viewBox="0 0 240 180" aria-hidden="true"><rect width="240" height="180" fill="#dfe8e0"/><rect y="132" width="240" height="48" fill="#c7d4c9"/><path d="M28 74h112v62H28z" fill="#f4f7f3" stroke="#1f3b2d" stroke-width="3"/><path d="M140 88h34l24 22v26h-58z" fill="#f4f7f3" stroke="#1f3b2d" stroke-width="3"/><path d="M148 94h24l16 16h-40z" fill="#9fb8c6" stroke="#1f3b2d" stroke-width="2"/><rect x="28" y="104" width="112" height="10" fill="#2f7a4f"/><text x="40" y="96" font-family="Georgia, serif" font-size="14" font-weight="700" fill="#1f3b2d">Hansen Rør</text><circle cx="62" cy="138" r="13" fill="#1f2a24"/><circle cx="62" cy="138" r="5" fill="#dfe8e0"/><circle cx="170" cy="138" r="13" fill="#1f2a24"/><circle cx="170" cy="138" r="5" fill="#dfe8e0"/></svg></div>
-                </div>
-                <div class="site__cards">
-                  <div data-pin-target><b>Bad</b><span>Totalrenovering</span></div>
-                  <div data-pin-target><b>Lekkasje</b><span>Døgnvakt</span></div>
-                  <div data-pin-target><b>Varme</b><span>Varmepumper</span></div>
-                </div>
-              </div>
-              <div class="pins" id="pins" aria-live="polite"></div>
-              <div class="stamp" id="stamp" hidden>
-                <span class="stamp__title">Godkjent</span>
-                <span class="stamp__meta" id="stampMeta"></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Glasspanelet -->
-          <div class="glass" role="toolbar" aria-label="Pintrail-panelet">
-            <div class="glass__brand"><span class="glass__logo">Moldeweb</span><span class="glass__count" id="count">3 kommentarer</span></div>
-            <div class="glass__actions">
-              <button class="chip" id="addBtn" type="button" aria-pressed="false">Legg til kommentar</button>
-              <button class="chip chip--outline" id="approveBtn" type="button">Godkjenn siden</button>
-            </div>
-          </div>
-          <figcaption class="demo__hint" id="hint">Prøv selv: trykk «Legg til kommentar» og klikk et sted på siden.</figcaption>
+              <span class="browser__url">view.pintrail.io</span>
+            </span>
+            <img src="/kommentarvisning.webp" width="2000" height="1021" fetchpriority="high" decoding="async" alt="Kommentarvisningen i Pintrail: kundens kommentarer i en liste til venstre og nettsiden med nummererte lapper til høyre.">
+          </a>
+          <figcaption class="demo__hint">Fra et ekte prosjekt: kunden klikker rett på siden, og du ser alle lappene i en liste.</figcaption>
         </figure>
       </div>
     </section>
@@ -116,22 +80,6 @@
             <p>Dere avtalte to endringsrunder. Dette er den femte, og ingen har tall på hvor mange som er gjort.</p>
           </article>
         </div>
-      </div>
-    </section>
-
-    <!-- EKTE PROSJEKT -->
-    <section class="showcase">
-      <div class="wrap">
-        <p class="eyebrow">Fra et ekte prosjekt</p>
-        <h2 class="section-title">Lappene sitter der kunden pekte</h2>
-        <p class="showcase__lede">Kunden klikker rett på nettsiden og skriver hva som skal endres. Du ser alle lappene i en liste ved siden av, med prioritet, og merker dem som rettet når du er ferdig.</p>
-        <figure class="browser showcase__shot">
-          <div class="browser__bar">
-              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="browser__url">view.pintrail.io</span>
-          </div>
-          <a href="/kommentarvisning.webp" target="_blank" rel="noopener" aria-label="Åpne bildet i full størrelse"><img src="/kommentarvisning.webp" width="2000" height="1021" loading="lazy" decoding="async" alt="Kommentarvisningen i Pintrail: en liste med kundens kommentarer til venstre og nettsiden med nummererte lapper til høyre.">
-        </figure>
       </div>
     </section>
 
