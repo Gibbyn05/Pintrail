@@ -4,6 +4,7 @@ import { isIP } from "node:net";
 import { projectByToken } from "@/lib/data";
 import { env } from "@/lib/env";
 import { sameSite } from "@/lib/viewer";
+import { RAW, SW_FILE, early, serviceWorker, shell } from "@/lib/viewerShell";
 
 // Kommentarvisningen: henter kundens side og viser den på Pintrail-domenet med panelet lagt inn.
 // Den ekte nettsiden trenger ingen kode, og vanlige besøkende der ser aldri lappene.
@@ -25,13 +26,18 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
     return page(400, "Ugyldig adresse", "Adressen til nettsiden er ikke gyldig.");
   }
 
+  // Hjelpefiler for visningen: en service worker som sender sidens filer via Pintrail,
+  // og selve filene (bilder, skrifter, CSS, skript) hentet fra kundens nettsted.
+  if (path?.[0] === SW_FILE) return serviceWorker(token, base.origin);
+  if (path?.[0] === RAW) return raw(req, base, path.slice(1));
+
   // Øverste nivå: rammen med kommentarlisten til venstre og siden i en iframe til høyre.
   const framed = req.headers.get("sec-fetch-dest") === "iframe" || req.nextUrl.searchParams.has("pintrail_frame");
   if (!framed) {
     const inner = new URL(req.nextUrl.pathname, env.appUrl());
     inner.search = req.nextUrl.search;
     inner.searchParams.set("pintrail_frame", "1");
-    return shell(p.name, inner.pathname + inner.search);
+    return shell(p.name, inner.pathname + inner.search, `/v/${token}/`);
   }
 
   // Siden som skal vises: samme nettsted, stien fra visnings-URL-en.
@@ -85,6 +91,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
   if (html.length > MAX_HTML) return page(413, "Siden er for stor", "Siden er for stor til å vises i Pintrail.");
   html = rewrite(html, {
     base: final.toString(),
+    early: early(`/v/${token}`, final.pathname),
     script: `<script src="${attr(app)}/p.js" data-project="${attr(p.embed_key)}" data-token="${attr(token)}" data-proxy="${attr(viewerBase)}" data-origin="${attr(final.origin)}" defer></script>`,
   });
 
@@ -99,7 +106,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
   });
 }
 
-function rewrite(html: string, o: { base: string; script: string }) {
+function rewrite(html: string, o: { base: string; early: string; script: string }) {
   let out = html
     // Sidens egen sikkerhetspolicy gjelder det ekte domenet, ikke visningen.
     .replace(/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy["']?[^>]*>/gi, "")
@@ -107,7 +114,7 @@ function rewrite(html: string, o: { base: string; script: string }) {
     .replace(/<base\b[^>]*>/gi, "")
     .replace(/<script\b[^>]*\/p\.js[^>]*data-project[^>]*>\s*<\/script>/gi, "");
 
-  const baseTag = `<base href="${attr(o.base)}">`;
+  const baseTag = `<base href="${attr(o.base)}">${o.early}`;
   if (/<head\b[^>]*>/i.test(out)) out = out.replace(/<head\b[^>]*>/i, (m) => `${m}${baseTag}`);
   else out = baseTag + out;
 
@@ -115,6 +122,44 @@ function rewrite(html: string, o: { base: string; script: string }) {
   out = i >= 0 ? out.slice(0, i) + o.script + out.slice(i) : out + o.script;
   return out;
 }
+
+// Én fil fra kundens nettsted, sendt videre uendret (uten cookies og sikkerhetspolicy).
+async function raw(req: NextRequest, base: URL, rest: string[]) {
+  const target = new URL(base.origin);
+  target.pathname = "/" + rest.map(encodeURIComponent).join("/");
+  if (req.nextUrl.pathname.endsWith("/") && rest.length > 0) target.pathname += "/";
+  target.search = req.nextUrl.search;
+  if (!(await isPublic(target))) return new Response(null, { status: 400 });
+
+  const headers: Record<string, string> = {
+    "user-agent": req.headers.get("user-agent") || "Mozilla/5.0 (compatible; Pintrail)",
+    accept: req.headers.get("accept") || "*/*",
+    "accept-language": req.headers.get("accept-language") || "nb-NO,nb;q=0.9",
+    referer: base.origin + "/",
+  };
+  const range = req.headers.get("range");
+  if (range) headers.range = range;
+
+  let res: Response;
+  try {
+    res = await fetch(target, { headers, redirect: "follow", cache: "no-store", signal: AbortSignal.timeout(20000) });
+  } catch {
+    return new Response(null, { status: 502 });
+  }
+  if (!sameSite(new URL(res.url || target.toString()), base)) return Response.redirect(res.url, 302);
+
+  const out = new Headers({ "x-robots-tag": "noindex", "access-control-allow-origin": "*" });
+  for (const h of ["content-type", "cache-control", "etag", "last-modified", "content-language", "content-range", "accept-ranges", "expires"]) {
+    const v = res.headers.get(h);
+    if (v) out.set(h, v);
+  }
+  if (!out.has("cache-control")) out.set("cache-control", "private, max-age=300");
+  // En HTML-fil åpnet direkte herfra får ikke kjøre som Pintrail.
+  if (/html|xml|svg/i.test(out.get("content-type") || "")) out.set("content-security-policy", "sandbox");
+  return new Response(req.method === "HEAD" ? null : res.body, { status: res.status, headers: out });
+}
+
+export const HEAD = GET;
 
 // Bare offentlige adresser (ikke localhost eller interne nett).
 async function isPublic(u: URL) {
@@ -141,35 +186,6 @@ function isPrivate(ip: string) {
 
 function attr(s: string) {
   return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-}
-
-function shell(name: string, src: string) {
-  const title = attr(`${name} · Pintrail`);
-  return new Response(
-    `<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title>
-<style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#FFFDF2;color:#000;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.wrap{display:grid;grid-template-columns:340px 1fr;height:100%}
-#pintrail-side{display:block;position:relative;height:100%;min-width:0;border-right:1.5px solid #000;overflow:hidden}
-#pintrail-side .wait{padding:20px 16px;color:#3a3a36}
-iframe{display:block;width:100%;height:100%;border:0;background:#fff}
-.toggle{position:fixed;top:50%;left:340px;transform:translate(-1px,-50%);z-index:5;width:22px;height:52px;border:1.5px solid #000;border-left:0;border-radius:0 8px 8px 0;background:#FFFDF2;cursor:pointer;font:700 14px/1 system-ui;color:#000;padding:0}
-.toggle:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px}
-.closed .wrap{grid-template-columns:0 1fr}.closed #pintrail-side{border:0}.closed .toggle{left:0}
-@media (max-width:860px){.wrap{grid-template-columns:1fr}#pintrail-side{position:fixed;left:0;top:0;bottom:0;width:min(340px,88vw);z-index:4;box-shadow:0 6px 24px rgba(0,0,0,.25)}.toggle{left:min(340px,88vw)}
-.closed #pintrail-side{display:none}}
-</style></head>
-<body><div class="wrap"><div id="pintrail-side"><p class="wait">Laster kommentarer …</p></div><iframe id="pintrail-frame" src="${attr(src)}" title="${title}"></iframe></div>
-<button class="toggle" type="button" aria-controls="pintrail-side" aria-expanded="true" aria-label="Skjul kommentarlisten">‹</button>
-<script>
-if(window!==top){var u=new URL(location.href);u.searchParams.set("pintrail_frame","1");location.replace(u.href);}
-(function(){var b=document.querySelector(".toggle"),root=document.documentElement;
-function set(o){root.classList.toggle("closed",!o);b.textContent=o?"‹":"›";b.setAttribute("aria-expanded",String(o));b.setAttribute("aria-label",o?"Skjul kommentarlisten":"Vis kommentarlisten");}
-set(!matchMedia("(max-width:860px)").matches);
-b.addEventListener("click",function(){set(root.classList.contains("closed"));});})();
-</script></body></html>`,
-    { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "referrer-policy": "no-referrer", "x-robots-tag": "noindex, nofollow" } },
-  );
 }
 
 function page(status: number, title: string, text: string) {

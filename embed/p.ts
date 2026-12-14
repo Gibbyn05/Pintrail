@@ -247,7 +247,7 @@ const STR = {
       sideRoot = shellHost.shadowRoot ?? shellHost.attachShadow({ mode: "open" });
       sideRoot.innerHTML = `<style>${CSS}</style><aside class="side docked"></aside>`;
       try {
-        parent.history.replaceState(null, "", location.pathname + location.search + location.hash);
+        parent.history.replaceState(null, "", proxyPrefix + (pagePath() === "/" ? "/" : pagePath()) + location.search + location.hash);
         parent.document.title = document.title;
         addEventListener("pagehide", () => sideRoot.querySelector(".side")?.classList.add("busy"));
       } catch { /* */ }
@@ -870,6 +870,25 @@ function keepInViewer(proxy: URL, origin: string) {
     if (a.target === "_top" || a.target === "_parent") a.removeAttribute("target");
   };
   const scan = (root: ParentNode) => root.querySelectorAll?.("a[href]").forEach((a) => fix(a as HTMLAnchorElement));
+
+  // Med service workeren står siden på den ekte stien, så skript på siden kan styre lenkene selv.
+  // Vi tar bare vanlige klikk som ellers ville forlatt visningen.
+  if ((window as unknown as { __pintrailSW?: number }).__pintrailSW) {
+    const prefixPath = proxy.pathname.replace(/\/+$/, "");
+    addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.hasAttribute("download") || (a.target && a.target !== "_self" && a.target !== "_top" && a.target !== "_parent")) return;
+      let u: URL;
+      try { u = new URL(a.href); } catch { return; }
+      const ours = u.origin === location.origin && !u.pathname.startsWith(prefixPath + "/");
+      if (!ours && !(/^https?:$/.test(u.protocol) && site(u.hostname) === site(target.hostname))) return;
+      if (u.pathname === location.pathname && u.search === location.search && u.hash) return; // anker på samme side
+      e.preventDefault();
+      location.assign(prefix + u.pathname + u.search + u.hash);
+    });
+    return;
+  }
 
   // Ta også lenker som skriptene på siden endrer i farten, rett før de brukes.
   document.addEventListener("click", (e) => {
