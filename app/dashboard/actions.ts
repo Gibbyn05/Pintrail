@@ -6,6 +6,7 @@ import { getWorkspace, activeProjectCount } from "@/lib/workspace";
 import { admin } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email";
 import { ClientInvite } from "@/emails/templates";
+import { claimQuestionBatch, mailQuestions, pendingQuestionCount } from "@/lib/questionNotice";
 import { t } from "@/lib/i18n";
 import { env } from "@/lib/env";
 import { cleanEmails, emailList, MAX_EMAILS } from "@/lib/emails";
@@ -203,8 +204,31 @@ export async function addChecklistItem(_: FormState, f: FormData): Promise<FormS
     kind: kind === "image" || kind === "file" ? kind : "text",
     sort: count ?? 0,
   });
+  // Samles til én e-post til kunden (sendes av cron, eller med «Varsle kunden nå»)
+  if (proj.client_email) {
+    const profile = await ownerProfile(proj.owner_id);
+    const { error: bumpError } = await admin().rpc("bump_notification", { p_project: id, p_kind: "questions", p_actor: profile.studio_name || "Webdesigneren" });
+    if (bumpError) console.error("[spørsmål] kunne ikke samle varsel", bumpError.message);
+  }
   revalidatePath(`/dashboard/projects/${id}`, "layout");
   return { ok: tr.addedOk };
+}
+
+export async function notifyClientNow(projectId: string): Promise<FormState> {
+  const p = await getOwnProject(projectId);
+  const { lang: uiLang } = await getUi();
+  const m = (nb: string, en: string) => (uiLang === "en" ? en : nb);
+  if (!p.client_email) return { error: m("Legg inn kundens e-post først.", "Add the client's email first.") };
+  if (p.last_reminder_at && Date.now() - new Date(p.last_reminder_at).getTime() < 2 * 60 * 1000)
+    return { error: m("Kunden fikk nettopp en e-post. Vent et par minutter.", "The client just got an email. Wait a couple of minutes.") };
+  const fresh = await pendingQuestionCount(projectId);
+  const { sent, open } = await mailQuestions(p, fresh);
+  if (!open) return { error: m("Det er ingen ubesvarte spørsmål å varsle om.", "There are no unanswered questions to notify about.") };
+  if (!sent) return { error: m("Klarte ikke å sende e-posten. Prøv igjen om litt.", "Couldn't send the email. Try again shortly.") };
+  // Først når e-posten er sendt, så bunten ikke går tapt
+  if (fresh) await claimQuestionBatch(projectId);
+  revalidatePath(`/dashboard/projects/${projectId}`, "layout");
+  return { ok: m("Kunden er varslet.", "The client has been notified.") };
 }
 
 export async function deleteChecklistItem(projectId: string, itemId: string) {

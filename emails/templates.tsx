@@ -47,6 +47,29 @@ export function ClientReminder(p: { lang: Lang; studio: string; project: string;
   );
 }
 
+export function questionsSubject(lang: Lang, studio: string, n: number) {
+  return lang === "en"
+    ? `${studio} has ${n === 1 ? "a new question" : `${n} new questions`} for you`
+    : `${studio} har ${n === 1 ? "et nytt spørsmål" : `${n} nye spørsmål`} til deg`;
+}
+
+export function ClientQuestions(p: { lang: Lang; studio: string; project: string; count: number; titles: string[]; url: string }) {
+  const en = p.lang === "en";
+  const more = p.count - p.titles.length;
+  return (
+    <Layout lang={p.lang} sender={p.studio} preview={questionsSubject(p.lang, p.studio, p.count)} cta={{ label: en ? "Answer now" : "Svar nå", url: p.url }} footer={viaPintrail(p.lang, p.studio)}>
+      <H>{en ? (p.count === 1 ? "A new question about the website" : `${p.count} new questions about the website`) : p.count === 1 ? "Et nytt spørsmål om nettsiden" : `${p.count} nye spørsmål om nettsiden`}</H>
+      <P>{en ? `${p.studio} needs a little more from you for ${p.project}. It only takes a few minutes, and everything is saved as you go.` : `${p.studio} trenger litt mer fra deg til ${p.project}. Det tar bare noen minutter, og alt lagres med en gang.`}</P>
+      <Section style={{ margin: "20px 0 0" }}>
+        {p.titles.map((title, i) => (
+          <Text key={i} style={{ margin: "0 0 8px", padding: "10px 14px", fontSize: 15, color: C.ink, backgroundColor: C.white, border: `1.5px solid ${C.ink}`, borderRadius: 10 }}>{title}</Text>
+        ))}
+        {more > 0 && <Text style={{ margin: "4px 0 0", fontSize: 13, color: C.muted }}>{en ? `+ ${more} more` : `+ ${more} til`}</Text>}
+      </Section>
+    </Layout>
+  );
+}
+
 export function ClientResolved(p: { lang: Lang; studio: string; project: string; count: number; url: string }) {
   const en = p.lang === "en";
   return (

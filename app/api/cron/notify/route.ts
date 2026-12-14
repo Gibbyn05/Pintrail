@@ -7,6 +7,7 @@ import { ClientReminder, ClientResolved, OwnerComments } from "@/emails/template
 import { env } from "@/lib/env";
 import { t } from "@/lib/i18n";
 import type { Project } from "@/lib/types";
+import { mailQuestions } from "@/lib/questionNotice";
 
 // Kjøres hvert 5. minutt (vercel.json).
 // 1) Sender samlede varsler når det har gått 10 minutter uten ny aktivitet.
@@ -59,6 +60,8 @@ export async function GET(req: NextRequest) {
           comments: latest ?? [],
         }),
       })) sent++;
+    } else if (b.kind === "questions") {
+      sent += (await mailQuestions(p, b.count)).sent;
     } else if (b.kind === "resolved" && p.client_email) {
       const tr = t(p.language);
       for (const to of emailList(p.client_email)) {
