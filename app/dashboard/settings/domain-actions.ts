@@ -26,7 +26,13 @@ export async function saveDomain(_: DomainState, f: FormData): Promise<DomainSta
     const { data: taken } = await admin().from("profiles").select("id").ilike("custom_domain", domain).neq("id", ws.ownerId).maybeSingle();
     if (taken) return { error: t("Domenet er allerede i bruk.", "That domain is already in use.") };
     const added = await addDomain(domain);
-    if (!added.ok && added.error !== "not_configured") return { error: t("Klarte ikke å legge til domenet. Sjekk at det er skrevet riktig.", "Couldn't add the domain. Check the spelling.") };
+    if (!added.ok && added.error !== "not_configured") {
+      if (added.error === "domain_already_in_use" || added.error === "409")
+        return { error: t(`${domain} er allerede koblet til en annen nettside. Bruk et eget underdomene, for eksempel kunde.${domain.split(".").slice(-2).join(".")}.`, `${domain} is already connected to another website. Use a separate subdomain, for example client.${domain.split(".").slice(-2).join(".")}.`) };
+      if (added.error === "invalid_domain" || added.error === "400")
+        return { error: t("Klarte ikke å legge til domenet. Sjekk at det er skrevet riktig.", "Couldn't add the domain. Check the spelling.") };
+      return { error: t("Klarte ikke å legge til domenet akkurat nå. Prøv igjen om litt.", "Couldn't add the domain right now. Try again shortly.") };
+    }
   }
   if (old) await removeDomain(old);
   const { error: dbError } = await admin().from("profiles").update({ custom_domain: domain, custom_domain_verified: false }).eq("id", ws.ownerId);

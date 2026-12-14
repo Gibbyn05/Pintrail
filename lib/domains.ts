@@ -62,7 +62,7 @@ export async function addDomain(domain: string): Promise<{ ok: boolean; error?: 
     const own = await v.call(`/v9/projects/${v.project}/domains/${domain}`);
     if (own.ok) return { ok: true };
   }
-  console.error("[domene] Vercel svarte", res.status, body.error?.code);
+  console.error("[domene] Vercel svarte", res.status, body.error?.code, domain);
   return { ok: false, error: body.error?.code || String(res.status) };
 }
 

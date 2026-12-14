@@ -18,7 +18,7 @@ export function DomainForm({ lang, domain, verified, target }: { lang: Lang; dom
             <input className="input" name="domain" defaultValue={domain ?? ""} placeholder={en ? "client.youragency.com" : "kunde.dittbyra.no"} style={{ flex: 1 }} />
             <button className="btn btn-outline" disabled={pending}>{pending ? (en ? "Saving …" : "Lagrer …") : en ? "Save" : "Lagre"}</button>
           </div>
-          <span className="hint">{en ? "Leave empty to use pintrail.io." : "La feltet stå tomt for å bruke pintrail.io."}</span>
+          <span className="hint">{en ? "Use a subdomain that isn't used for anything else, like client.youragency.com. Leave empty to use pintrail.io." : "Bruk et underdomene som ikke brukes til noe annet, som kunde.dittbyra.no. La feltet stå tomt for å bruke pintrail.io."}</span>
         </label>
         {state.error && <p className="error" role="alert">{state.error}</p>}
         {state.ok && <p className="ok" role="status">{state.ok}</p>}
