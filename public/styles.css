@@ -71,7 +71,8 @@ p { margin: 0; }
 .logo__pin circle { fill: var(--cream); }
 .topnav { display: flex; gap: 24px; margin-left: auto; font-size: 15px; }
 .topnav a { text-decoration: none; opacity: .8; }
-.topnav a:hover { opacity: 1; }
+.topnav a:hover, .topnav a[aria-current="page"] { opacity: 1; }
+.topnav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
 
 /* ---------- Felles seksjoner ---------- */
 section { padding: 104px 0; }
@@ -387,8 +388,10 @@ details p { padding: 0 40px 24px 0; color: var(--ink-soft); max-width: 60ch; }
   body { font-size: 16px; }
   section { padding: 72px 0; }
   .hero { padding: 48px 0 72px; }
-  .topnav { display: none; }
-  .topbar__inner { justify-content: space-between; gap: 12px; }
+  .topbar__inner { justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; height: auto; padding-top: 12px; padding-bottom: 10px; }
+  /* Menyen får en egen rad under logoen på mobil */
+  .topnav { order: 5; flex-basis: 100%; margin: 0; gap: 18px; font-size: 14px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; padding: 2px 0; }
+  .topnav::-webkit-scrollbar { display: none; }
   .topnav + .langlink { margin-left: auto; margin-right: 0; }
   .problem__grid, .feature-grid, .trail__steps { grid-template-columns: minmax(0, 1fr); }
   .browser { box-shadow: 6px 6px 0 var(--black); }

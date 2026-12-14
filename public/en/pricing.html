@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pricing – Pintrail</title>
+  <meta name="description" content="Solo and Agency. The limit is on active projects, never on comments. Save 20% when billed yearly.">
+  <meta property="og:title" content="Pricing – Pintrail">
+  <meta property="og:description" content="Solo and Agency. The limit is on active projects, never on comments. Save 20% when billed yearly.">
+  <meta property="og:type" content="website">
+  <link rel="alternate" hreflang="nb" href="https://pintrail.io/pris">
+  <link rel="alternate" hreflang="en" href="https://pintrail.io/en/pricing">
+  <link rel="canonical" href="https://pintrail.io/en/pricing">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#innhold">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="logo" href="/en" aria-label="Pintrail, home">
+        <svg class="logo__pin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C5.9 1 1 5.7 1 11.7 1 19.4 12 29 12 29s11-9.6 11-17.3C23 5.7 18.1 1 12 1z"/><circle cx="12" cy="11.5" r="4"/></svg>
+        <span>Pintrail</span>
+      </a>
+      <nav class="topnav" aria-label="Main menu">
+        <a href="/en/how-it-works">How it works</a>
+        <a href="/en/features">Features</a>
+        <a href="/en/pricing" aria-current="page">Pricing</a>
+        <a href="/en/faq">FAQ</a>
+        <a href="/lang?to=en&amp;next=/login">Log in</a>
+      </nav>
+      <a class="langlink" href="/pris" hreflang="nb" lang="nb" title="Les på norsk">NO</a>
+      <a class="btn btn--ghost-light" href="#venteliste">Join the waitlist</a>
+    </div>
+  </header>
+
+  <main id="innhold" class="subpage">
+
+    <!-- PRIS -->
+    <section class="pricing" id="pris">
+      <div class="wrap">
+        <p class="eyebrow">Pricing</p>
+        <h1 class="section-title">The limit is active projects, never comments</h1>
+        <p class="section-lede">No project stops halfway because the client wrote one comment too many.</p>
+
+        <div class="billing">
+          <span class="billing__label" id="billMonthLabel">Monthly</span>
+          <button class="switch" type="button" role="switch" aria-checked="false" id="billSwitch" aria-labelledby="billYearLabel"><span class="switch__knob"></span></button>
+          <span class="billing__label" id="billYearLabel">Yearly <span class="billing__save">save 20%</span></span>
+        </div>
+
+        <div class="plans">
+          <article class="plan">
+            <h3>Free</h3>
+            <p class="plan__price"><span>NOK 0</span></p>
+            <p class="plan__bill">Free forever</p>
+            <p class="plan__fit">To try it on a real project.</p>
+            <ul>
+              <li>1 active project</li>
+              <li>Unlimited clients and comments</li>
+              <li>Comment panel with notes and email alerts</li>
+              <li class="off">Content collection, approval and revision rounds</li>
+            </ul>
+          </article>
+          <article class="plan plan--featured">
+            <p class="plan__badge"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z" fill="currentColor"/></svg>Best value</p>
+            <h3>Solo</h3>
+            <p class="plan__price"><span data-month="199" data-year="159">NOK 199</span>/mo</p>
+            <p class="plan__bill" data-month="Billed monthly" data-year="Billed yearly: NOK 1,908">Billed monthly</p>
+            <p class="plan__fit">For those who work alone.</p>
+            <ul>
+              <li>10 active projects</li>
+              <li>Content checklist with reminders</li>
+              <li>Formal approval with PDF receipt</li>
+              <li>Revision rounds</li>
+              <li>Your own logo and colours</li>
+            </ul>
+          </article>
+          <article class="plan">
+            <h3>Agency</h3>
+            <p class="plan__price"><span data-month="499" data-year="399">NOK 499</span>/mo</p>
+            <p class="plan__bill" data-month="Billed monthly" data-year="Billed yearly: NOK 4,788">Billed monthly</p>
+            <p class="plan__fit">For small agencies of up to five.</p>
+            <ul>
+              <li>Unlimited active projects</li>
+              <li>Everything in Solo, with your own content templates</li>
+              <li>5 team members</li>
+              <li>Your own domain, for example <code>client.youragency.com</code></li>
+              <li>No “Made with Pintrail”</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VENTELISTE -->
+    <section class="waitlist" id="venteliste">
+      <div class="wrap waitlist__grid">
+        <div>
+          <p class="eyebrow">Waitlist</p>
+          <h2 class="section-title">We're building Pintrail together with the first users</h2>
+          <p class="section-lede">Join the list and we'll get in touch before launch. We'd love to hear how you work with your clients today.</p>
+        </div>
+        <form class="form" id="waitlistForm" novalidate>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@youragency.com">
+
+          <fieldset>
+            <legend>How do you work?</legend>
+            <label class="radio"><input type="radio" name="role" value="solo" checked> On my own</label>
+            <label class="radio"><input type="radio" name="role" value="byra"> Agency of 2–5</label>
+            <label class="radio"><input type="radio" name="role" value="annet"> Other</label>
+          </fieldset>
+
+          <label for="platform">What do you mostly build with?</label>
+          <select id="platform" name="platform">
+            <option value="">Choose</option>
+            <option>WordPress</option>
+            <option>Webflow</option>
+            <option>Framer</option>
+            <option value="Egen kode">Custom code</option>
+            <option value="Annet">Other</option>
+          </select>
+
+          <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+          <button class="btn btn--primary" type="submit">Join the waitlist</button>
+          <p class="form__msg" id="formMsg" role="status" aria-live="polite"></p>
+          <p class="form__fine">We only use your email to contact you about Pintrail.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <a class="logo" href="/en" aria-label="Pintrail, home">
+        <svg class="logo__pin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C5.9 1 1 5.7 1 11.7 1 19.4 12 29 12 29s11-9.6 11-17.3C23 5.7 18.1 1 12 1z"/><circle cx="12" cy="11.5" r="4"/></svg>
+        <span>Pintrail</span>
+      </a>
+      <p>The client portal for freelance web designers. Made in Norway.</p>
+      <p class="footer__small">© 2026 Nerlandsrem Systems · Org. no. 938 135 371 · <a href="/en/privacy">Privacy and cookies</a></p>
+    </div>
+  </footer>
+
+  <!-- Lappeditor (gjenbrukes) -->
+  <template id="editorTpl">
+    <form class="editor" aria-label="New comment">
+      <label class="sr" for="noteText">Comment</label>
+      <textarea id="noteText" rows="2" maxlength="120" placeholder="E.g. change the colour of this text" required></textarea>
+      <fieldset class="prio">
+        <legend>How important?</legend>
+        <label><input type="radio" name="prio" value="low"> Low</label>
+        <label><input type="radio" name="prio" value="mid" checked> Medium</label>
+        <label><input type="radio" name="prio" value="high"> High</label>
+      </fieldset>
+      <div class="editor__row">
+        <button type="button" class="chip chip--outline" data-cancel>Cancel</button>
+        <button type="submit" class="chip">Save note</button>
+      </div>
+    </form>
+  </template>
+
+  <div class="cookie-notice" id="cookieNotice" role="region" aria-label="Only essential cookies" hidden>
+    <button class="cookie-notice__close" type="button" id="cookieClose" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <p class="cookie-notice__title">Only essential cookies</p>
+    <p class="cookie-notice__body">We use them to keep you signed in and show comments on the right page. No tracking, no ads. <a href="/en/privacy#cookies">Read more</a></p>
+    <button class="btn btn--dark btn--sm" type="button" id="cookieOk">OK</button>
+  </div>
+  <script src="/main.js" defer></script>
+</body>
+</html>

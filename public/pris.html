@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pris – Pintrail</title>
+  <meta name="description" content="Solo og Byrå. Grensen går på aktive prosjekter, aldri på kommentarer. Spar 20 % med årlig betaling.">
+  <meta property="og:title" content="Pris – Pintrail">
+  <meta property="og:description" content="Solo og Byrå. Grensen går på aktive prosjekter, aldri på kommentarer. Spar 20 % med årlig betaling.">
+  <meta property="og:type" content="website">
+  <link rel="alternate" hreflang="nb" href="https://pintrail.io/pris">
+  <link rel="alternate" hreflang="en" href="https://pintrail.io/en/pricing">
+  <link rel="canonical" href="https://pintrail.io/pris">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#innhold">Hopp til innholdet</a>
+
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="logo" href="/" aria-label="Pintrail, til forsiden">
+        <svg class="logo__pin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C5.9 1 1 5.7 1 11.7 1 19.4 12 29 12 29s11-9.6 11-17.3C23 5.7 18.1 1 12 1z"/><circle cx="12" cy="11.5" r="4"/></svg>
+        <span>Pintrail</span>
+      </a>
+      <nav class="topnav" aria-label="Hovedmeny">
+        <a href="/slik-virker-det">Slik virker det</a>
+        <a href="/funksjoner">Funksjoner</a>
+        <a href="/pris" aria-current="page">Pris</a>
+        <a href="/sporsmal">Spørsmål</a>
+        <a href="/lang?to=nb&amp;next=/login">Logg inn</a>
+      </nav>
+      <a class="langlink" href="/en/pricing" hreflang="en" lang="en" title="Read in English">EN</a>
+      <a class="btn btn--ghost-light" href="#venteliste">Bli med på ventelisten</a>
+    </div>
+  </header>
+
+  <main id="innhold" class="subpage">
+
+    <!-- PRIS -->
+    <section class="pricing" id="pris">
+      <div class="wrap">
+        <p class="eyebrow">Pris</p>
+        <h1 class="section-title">Grensen går på aktive prosjekter, aldri på kommentarer</h1>
+        <p class="section-lede">Ingen prosjekter stopper midt i arbeidet fordi kunden skrev én kommentar for mye.</p>
+
+        <div class="billing">
+          <span class="billing__label" id="billMonthLabel">Månedlig</span>
+          <button class="switch" type="button" role="switch" aria-checked="false" id="billSwitch" aria-labelledby="billYearLabel"><span class="switch__knob"></span></button>
+          <span class="billing__label" id="billYearLabel">Årlig <span class="billing__save">spar 20 %</span></span>
+        </div>
+
+        <div class="plans">
+          <article class="plan">
+            <h3>Gratis</h3>
+            <p class="plan__price"><span>0 kr</span></p>
+            <p class="plan__bill">Gratis for alltid</p>
+            <p class="plan__fit">For å prøve på et ekte prosjekt.</p>
+            <ul>
+              <li>1 aktivt prosjekt</li>
+              <li>Ubegrenset med kunder og kommentarer</li>
+              <li>Kommentarpanel med lapper og e-postvarsler</li>
+              <li class="off">Innsamling, godkjenning og endringsrunder</li>
+            </ul>
+          </article>
+          <article class="plan plan--featured">
+            <p class="plan__badge"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z" fill="currentColor"/></svg>Mest for pengene</p>
+            <h3>Solo</h3>
+            <p class="plan__price"><span data-month="199" data-year="159">199 kr</span>/mnd</p>
+            <p class="plan__bill" data-month="Faktureres månedlig" data-year="Faktureres årlig: 1 908 kr">Faktureres månedlig</p>
+            <p class="plan__fit">For deg som jobber alene.</p>
+            <ul>
+              <li>10 aktive prosjekter</li>
+              <li>Sjekkliste for innhold med påminnelser</li>
+              <li>Formell godkjenning med PDF-kvittering</li>
+              <li>Endringsrunder</li>
+              <li>Egen logo og farger</li>
+            </ul>
+          </article>
+          <article class="plan">
+            <h3>Byrå</h3>
+            <p class="plan__price"><span data-month="499" data-year="399">499 kr</span>/mnd</p>
+            <p class="plan__bill" data-month="Faktureres månedlig" data-year="Faktureres årlig: 4 788 kr">Faktureres månedlig</p>
+            <p class="plan__fit">For små byråer på opptil fem.</p>
+            <ul>
+              <li>Ubegrenset med aktive prosjekter</li>
+              <li>Alt i Solo, med egne maler for innhold</li>
+              <li>5 teammedlemmer</li>
+              <li>Eget domene, for eksempel <code>kunde.dittbyra.no</code></li>
+              <li>Uten «Laget med Pintrail»</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VENTELISTE -->
+    <section class="waitlist" id="venteliste">
+      <div class="wrap waitlist__grid">
+        <div>
+          <p class="eyebrow">Venteliste</p>
+          <h2 class="section-title">Vi bygger Pintrail sammen med de første brukerne</h2>
+          <p class="section-lede">Skriv deg på listen, så tar vi kontakt før lansering. Vi vil gjerne høre hvordan du jobber med kundene dine i dag.</p>
+        </div>
+        <form class="form" id="waitlistForm" novalidate>
+          <label for="email">E-post</label>
+          <input id="email" name="email" type="email" autocomplete="email" required placeholder="deg@dittbyra.no">
+
+          <fieldset>
+            <legend>Hvordan jobber du?</legend>
+            <label class="radio"><input type="radio" name="role" value="solo" checked> Alene</label>
+            <label class="radio"><input type="radio" name="role" value="byra"> Byrå på 2–5</label>
+            <label class="radio"><input type="radio" name="role" value="annet"> Annet</label>
+          </fieldset>
+
+          <label for="platform">Hva bygger du mest i?</label>
+          <select id="platform" name="platform">
+            <option value="">Velg</option>
+            <option>WordPress</option>
+            <option>Webflow</option>
+            <option>Framer</option>
+            <option>Egen kode</option>
+            <option>Annet</option>
+          </select>
+
+          <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+          <button class="btn btn--primary" type="submit">Bli med på ventelisten</button>
+          <p class="form__msg" id="formMsg" role="status" aria-live="polite"></p>
+          <p class="form__fine">Vi bruker e-posten bare til å kontakte deg om Pintrail.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <a class="logo" href="/" aria-label="Pintrail, til forsiden">
+        <svg class="logo__pin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C5.9 1 1 5.7 1 11.7 1 19.4 12 29 12 29s11-9.6 11-17.3C23 5.7 18.1 1 12 1z"/><circle cx="12" cy="11.5" r="4"/></svg>
+        <span>Pintrail</span>
+      </a>
+      <p>Kundeportalen for webfrilansere. Laget i Norge.</p>
+      <p class="footer__small">© 2026 Nerlandsrem Systems · Org.nr. 938 135 371 · <a href="/personvern">Personvern og informasjonskapsler</a></p>
+    </div>
+  </footer>
+
+  <!-- Lappeditor (gjenbrukes) -->
+  <template id="editorTpl">
+    <form class="editor" aria-label="Ny kommentar">
+      <label class="sr" for="noteText">Kommentar</label>
+      <textarea id="noteText" rows="2" maxlength="120" placeholder="F.eks. endre fargen på teksten her" required></textarea>
+      <fieldset class="prio">
+        <legend>Hvor viktig?</legend>
+        <label><input type="radio" name="prio" value="low"> Lav</label>
+        <label><input type="radio" name="prio" value="mid" checked> Middels</label>
+        <label><input type="radio" name="prio" value="high"> Høy</label>
+      </fieldset>
+      <div class="editor__row">
+        <button type="button" class="chip chip--outline" data-cancel>Avbryt</button>
+        <button type="submit" class="chip">Lagre lapp</button>
+      </div>
+    </form>
+  </template>
+
+  <div class="cookie-notice" id="cookieNotice" role="region" aria-label="Bare nødvendige informasjonskapsler" hidden>
+    <button class="cookie-notice__close" type="button" id="cookieClose" aria-label="Lukk"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <p class="cookie-notice__title">Bare nødvendige informasjonskapsler</p>
+    <p class="cookie-notice__body">Vi bruker dem for å holde deg innlogget og vise kommentarene på riktig side. Ingen sporing, ingen annonser. <a href="/personvern#cookies">Les mer</a></p>
+    <button class="btn btn--dark btn--sm" type="button" id="cookieOk">OK</button>
+  </div>
+  <script src="/main.js" defer></script>
+</body>
+</html>

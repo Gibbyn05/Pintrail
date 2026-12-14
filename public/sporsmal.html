@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spørsmål – Pintrail</title>
+  <meta name="description" content="Svar på det folk lurer på om Pintrail: konto, WordPress, Webflow, Framer, mobil og lansering.">
+  <meta property="og:title" content="Spørsmål – Pintrail">
+  <meta property="og:description" content="Svar på det folk lurer på om Pintrail: konto, WordPress, Webflow, Framer, mobil og lansering.">
+  <meta property="og:type" content="website">
+  <link rel="alternate" hreflang="nb" href="https://pintrail.io/sporsmal">
+  <link rel="alternate" hreflang="en" href="https://pintrail.io/en/faq">
+  <link rel="canonical" href="https://pintrail.io/sporsmal">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#innhold">Hopp til innholdet</a>
+
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="logo" href="/" aria-label="Pintrail, til forsiden">
+        <svg class="logo__pin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C5.9 1 1 5.7 1 11.7 1 19.4 12 29 12 29s11-9.6 11-17.3C23 5.7 18.1 1 12 1z"/><circle cx="12" cy="11.5" r="4"/></svg>
+        <span>Pintrail</span>
+      </a>
+      <nav class="topnav" aria-label="Hovedmeny">
+        <a href="/slik-virker-det">Slik virker det</a>
+        <a href="/funksjoner">Funksjoner</a>
+        <a href="/pris">Pris</a>
+        <a href="/sporsmal" aria-current="page">Spørsmål</a>
+        <a href="/lang?to=nb&amp;next=/login">Logg inn</a>
+      </nav>
+      <a class="langlink" href="/en/faq" hreflang="en" lang="en" title="Read in English">EN</a>
+      <a class="btn btn--ghost-light" href="#venteliste">Bli med på ventelisten</a>
+    </div>
+  </header>
+
+  <main id="innhold" class="subpage">
+
+    <!-- SPØRSMÅL -->
+    <section class="faq" id="sporsmal">
+      <div class="wrap faq__wrap">
+        <h1 class="section-title">Spørsmål</h1>
+        <div class="faq__list">
+          <details>
+            <summary>Må kunden installere noe eller lage en konto?</summary>
+            <p>Nei. Kunden åpner lenken du sender, i hvilken som helst nettleser. Du trenger heller ikke legge inn kode på nettsiden.</p>
+          </details>
+          <details>
+            <summary>Fungerer det med WordPress, Webflow og Framer?</summary>
+            <p>Ja. Pintrail viser nettsiden på sitt eget domene, så det fungerer med de fleste offentlige nettsider, også sider du har kodet selv. Sider bak innlogging fungerer ikke ennå.</p>
+          </details>
+          <details>
+            <summary>Hva skjer med lappene når jeg endrer siden?</summary>
+            <p>Hver lapp husker elementet, teksten rundt og posisjonen inni elementet. Finnes ikke elementet igjen, legges lappen i en liste med skjermbilde i stedet for å havne på feil sted.</p>
+          </details>
+          <details>
+            <summary>Hva med kommentarer laget på mobil?</summary>
+            <p>Lappen husker om den ble laget på mobil, nettbrett eller PC. Finnes ikke stedet i visningen du ser på, står det i listen hvor lappen ble laget.</p>
+          </details>
+          <details>
+            <summary>Når kommer Pintrail?</summary>
+            <p>Vi bygger nå og slipper inn de første fra ventelisten først.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- VENTELISTE -->
+    <section class="waitlist" id="venteliste">
+      <div class="wrap waitlist__grid">
+        <div>
+          <p class="eyebrow">Venteliste</p>
+          <h2 class="section-title">Vi bygger Pintrail sammen med de første brukerne</h2>
+          <p class="section-lede">Skriv deg på listen, så tar vi kontakt før lansering. Vi vil gjerne høre hvordan du jobber med kundene dine i dag.</p>
+        </div>
+        <form class="form" id="waitlistForm" novalidate>
+          <label for="email">E-post</label>
+          <input id="email" name="email" type="email" autocomplete="email" required placeholder="deg@dittbyra.no">
+
+          <fieldset>
+            <legend>Hvordan jobber du?</legend>
+            <label class="radio"><input type="radio" name="role" value="solo" checked> Alene</label>
+            <label class="radio"><input type="radio" name="role" value="byra"> Byrå på 2–5</label>
+            <label class="radio"><input type="radio" name="role" value="annet"> Annet</label>
+          </fieldset>
+
+          <label for="platform">Hva bygger du mest i?</label>
+          <select id="platform" name="platform">
+            <option value="">Velg</option>
+            <option>WordPress</option>
+            <option>Webflow</option>
+            <option>Framer</option>
+            <option>Egen kode</option>
+            <option>Annet</option>
+          </select>
+
+          <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+          <button class="btn btn--primary" type="submit">Bli med på ventelisten</button>
+          <p class="form__msg" id="formMsg" role="status" aria-live="polite"></p>
+          <p class="form__fine">Vi bruker e-posten bare til å kontakte deg om Pintrail.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <a class="logo" href="/" aria-label="Pintrail, til forsiden">
+        <svg class="logo__pin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C5.9 1 1 5.7 1 11.7 1 19.4 12 29 12 29s11-9.6 11-17.3C23 5.7 18.1 1 12 1z"/><circle cx="12" cy="11.5" r="4"/></svg>
+        <span>Pintrail</span>
+      </a>
+      <p>Kundeportalen for webfrilansere. Laget i Norge.</p>
+      <p class="footer__small">© 2026 Nerlandsrem Systems · Org.nr. 938 135 371 · <a href="/personvern">Personvern og informasjonskapsler</a></p>
+    </div>
+  </footer>
+
+  <!-- Lappeditor (gjenbrukes) -->
+  <template id="editorTpl">
+    <form class="editor" aria-label="Ny kommentar">
+      <label class="sr" for="noteText">Kommentar</label>
+      <textarea id="noteText" rows="2" maxlength="120" placeholder="F.eks. endre fargen på teksten her" required></textarea>
+      <fieldset class="prio">
+        <legend>Hvor viktig?</legend>
+        <label><input type="radio" name="prio" value="low"> Lav</label>
+        <label><input type="radio" name="prio" value="mid" checked> Middels</label>
+        <label><input type="radio" name="prio" value="high"> Høy</label>
+      </fieldset>
+      <div class="editor__row">
+        <button type="button" class="chip chip--outline" data-cancel>Avbryt</button>
+        <button type="submit" class="chip">Lagre lapp</button>
+      </div>
+    </form>
+  </template>
+
+  <div class="cookie-notice" id="cookieNotice" role="region" aria-label="Bare nødvendige informasjonskapsler" hidden>
+    <button class="cookie-notice__close" type="button" id="cookieClose" aria-label="Lukk"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <p class="cookie-notice__title">Bare nødvendige informasjonskapsler</p>
+    <p class="cookie-notice__body">Vi bruker dem for å holde deg innlogget og vise kommentarene på riktig side. Ingen sporing, ingen annonser. <a href="/personvern#cookies">Les mer</a></p>
+    <button class="btn btn--dark btn--sm" type="button" id="cookieOk">OK</button>
+  </div>
+  <script src="/main.js" defer></script>
+</body>
+</html>

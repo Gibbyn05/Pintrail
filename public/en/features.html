@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Features – Pintrail</title>
+  <meta name="description" content="Content, comments right on the website, revision rounds and formal approval – made for freelance web designers.">
+  <meta property="og:title" content="Features – Pintrail">
+  <meta property="og:description" content="Content, comments right on the website, revision rounds and formal approval – made for freelance web designers.">
+  <meta property="og:type" content="website">
+  <link rel="alternate" hreflang="nb" href="https://pintrail.io/funksjoner">
+  <link rel="alternate" hreflang="en" href="https://pintrail.io/en/features">
+  <link rel="canonical" href="https://pintrail.io/en/features">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#innhold">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="logo" href="/en" aria-label="Pintrail, home">
+        <svg class="logo__pin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C5.9 1 1 5.7 1 11.7 1 19.4 12 29 12 29s11-9.6 11-17.3C23 5.7 18.1 1 12 1z"/><circle cx="12" cy="11.5" r="4"/></svg>
+        <span>Pintrail</span>
+      </a>
+      <nav class="topnav" aria-label="Main menu">
+        <a href="/en/how-it-works">How it works</a>
+        <a href="/en/features" aria-current="page">Features</a>
+        <a href="/en/pricing">Pricing</a>
+        <a href="/en/faq">FAQ</a>
+        <a href="/lang?to=en&amp;next=/login">Log in</a>
+      </nav>
+      <a class="langlink" href="/funksjoner" hreflang="nb" lang="nb" title="Les på norsk">NO</a>
+      <a class="btn btn--ghost-light" href="#venteliste">Join the waitlist</a>
+    </div>
+  </header>
+
+  <main id="innhold" class="subpage">
+
+    <!-- FUNKSJONER -->
+    <section class="features" id="funksjoner">
+      <div class="wrap">
+        <p class="eyebrow">What you get</p>
+        <h1 class="section-title">Built for freelancers with fixed prices and agreed rounds</h1>
+
+        <div class="feature-grid">
+          <article class="feature feature--wide">
+            <div>
+              <h3>Revision rounds you can count</h3>
+              <p>Set the number of rounds per project. When the client goes past the agreement, the round is marked as extra work – so you can bill it instead of doing it for free.</p>
+            </div>
+            <div class="rounds" aria-label="Example: round 3 of 2 agreed is extra work">
+              <div class="round round--done"><span>Round 1</span><small>Included</small></div>
+              <div class="round round--done"><span>Round 2</span><small>Included</small></div>
+              <div class="round round--extra"><span>Round 3</span><small>Extra work</small></div>
+            </div>
+          </article>
+
+          <article class="feature">
+            <h3>Priority on every note</h3>
+            <p>The client picks how important the change is, so you see what to fix first. No “URGENT!!” in the text.</p>
+            <div class="tags" aria-label="The three priority levels">
+              <span class="tag tag--low">Low</span>
+              <span class="tag tag--mid">Medium</span>
+              <span class="tag tag--high">High</span>
+            </div>
+          </article>
+
+          <article class="feature">
+            <h3>Your logo, not ours</h3>
+            <p>The client portal, the emails, the comment panel and the PDF receipt show your logo and your colours – in English or Norwegian.</p>
+          </article>
+
+          <article class="feature">
+            <h3>Notes that stay put</h3>
+            <p>Each note is attached to an element on the page, not to a pixel position. If we can't find the element after a change, the note goes into a list – never in the wrong place.</p>
+          </article>
+
+          <article class="feature">
+            <h3>One email, not fifteen</h3>
+            <p>Notifications are bundled. If the client adds 15 comments, you get one email when they're done: “Ola added 15 comments.”</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SVART SEKSJON: ingen konto -->
+    <section class="noaccount">
+      <div class="wrap noaccount__grid">
+        <div>
+          <h2>Your client never needs an account</h2>
+          <p>No sign-up, no extension, no app. The client opens the link you send and gets going. You don't need to add anything to the website either.</p>
+        </div>
+        <dl class="links">
+          <div><dt>Your overview</dt><dd><code>pintrail.io/dashboard</code><span>Everything: notes, rounds, approvals</span></dd></div>
+          <div><dt>Client link</dt><dd><code>pintrail.io/k/r4m7qz</code><span>Upload, comment, approve</span></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- VENTELISTE -->
+    <section class="waitlist" id="venteliste">
+      <div class="wrap waitlist__grid">
+        <div>
+          <p class="eyebrow">Waitlist</p>
+          <h2 class="section-title">We're building Pintrail together with the first users</h2>
+          <p class="section-lede">Join the list and we'll get in touch before launch. We'd love to hear how you work with your clients today.</p>
+        </div>
+        <form class="form" id="waitlistForm" novalidate>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@youragency.com">
+
+          <fieldset>
+            <legend>How do you work?</legend>
+            <label class="radio"><input type="radio" name="role" value="solo" checked> On my own</label>
+            <label class="radio"><input type="radio" name="role" value="byra"> Agency of 2–5</label>
+            <label class="radio"><input type="radio" name="role" value="annet"> Other</label>
+          </fieldset>
+
+          <label for="platform">What do you mostly build with?</label>
+          <select id="platform" name="platform">
+            <option value="">Choose</option>
+            <option>WordPress</option>
+            <option>Webflow</option>
+            <option>Framer</option>
+            <option value="Egen kode">Custom code</option>
+            <option value="Annet">Other</option>
+          </select>
+
+          <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+          <button class="btn btn--primary" type="submit">Join the waitlist</button>
+          <p class="form__msg" id="formMsg" role="status" aria-live="polite"></p>
+          <p class="form__fine">We only use your email to contact you about Pintrail.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <a class="logo" href="/en" aria-label="Pintrail, home">
+        <svg class="logo__pin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C5.9 1 1 5.7 1 11.7 1 19.4 12 29 12 29s11-9.6 11-17.3C23 5.7 18.1 1 12 1z"/><circle cx="12" cy="11.5" r="4"/></svg>
+        <span>Pintrail</span>
+      </a>
+      <p>The client portal for freelance web designers. Made in Norway.</p>
+      <p class="footer__small">© 2026 Nerlandsrem Systems · Org. no. 938 135 371 · <a href="/en/privacy">Privacy and cookies</a></p>
+    </div>
+  </footer>
+
+  <!-- Lappeditor (gjenbrukes) -->
+  <template id="editorTpl">
+    <form class="editor" aria-label="New comment">
+      <label class="sr" for="noteText">Comment</label>
+      <textarea id="noteText" rows="2" maxlength="120" placeholder="E.g. change the colour of this text" required></textarea>
+      <fieldset class="prio">
+        <legend>How important?</legend>
+        <label><input type="radio" name="prio" value="low"> Low</label>
+        <label><input type="radio" name="prio" value="mid" checked> Medium</label>
+        <label><input type="radio" name="prio" value="high"> High</label>
+      </fieldset>
+      <div class="editor__row">
+        <button type="button" class="chip chip--outline" data-cancel>Cancel</button>
+        <button type="submit" class="chip">Save note</button>
+      </div>
+    </form>
+  </template>
+
+  <div class="cookie-notice" id="cookieNotice" role="region" aria-label="Only essential cookies" hidden>
+    <button class="cookie-notice__close" type="button" id="cookieClose" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <p class="cookie-notice__title">Only essential cookies</p>
+    <p class="cookie-notice__body">We use them to keep you signed in and show comments on the right page. No tracking, no ads. <a href="/en/privacy#cookies">Read more</a></p>
+    <button class="btn btn--dark btn--sm" type="button" id="cookieOk">OK</button>
+  </div>
+  <script src="/main.js" defer></script>
+</body>
+</html>

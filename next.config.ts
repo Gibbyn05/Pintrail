@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
         { source: "/en", destination: "/en/index.html" },
         { source: "/en/", destination: "/en/index.html" },
         { source: "/en/privacy", destination: "/en/privacy.html" },
+        // Egne sider for menypunktene (lages av scripts/landing-pages.mjs)
+        ...["slik-virker-det", "funksjoner", "pris", "sporsmal", "en/how-it-works", "en/features", "en/pricing", "en/faq"].map((p) => ({ source: `/${p}`, destination: `/${p}.html` })),
       ], afterFiles: [], fallback: [] };
   },
   async headers() {
