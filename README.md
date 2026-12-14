@@ -24,7 +24,7 @@ Slik sitter lappene fast: hver lapp lagrer CSS-velger, tekstavtrykk (med 30 tegn
 2. **Auth i Supabase:** under Authentication → URL Configuration, sett Site URL til adressen appen kjører på og legg til `https://DITT-DOMENE/auth/confirm` som redirect-URL.
 3. **Resend:** verifiser domenet du sender fra, og lag en API-nøkkel.
 4. **Miljøvariabler:** kopier `.env.example` til `.env.local` (lokalt) eller legg dem inn i Vercel.
-5. **Vercel:** importer repoet. `vercel.json` kjører varslene hvert 5. minutt. Det krever Pro-planen; på Hobby kan du i stedet kalle `/api/cron/notify` fra en ekstern tjeneste med `Authorization: Bearer $CRON_SECRET`.
+5. **Vercel:** importer repoet. `vercel.json` kjører varslene én gang i døgnet (07:00 UTC), som er det Hobby-planen tillater. På Pro kan du sette `"schedule": "*/5 * * * *"`, eller kalle `/api/cron/notify` oftere fra en ekstern tjeneste med `Authorization: Bearer $CRON_SECRET`.
 
 ## Kjør lokalt
 
