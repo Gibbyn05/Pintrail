@@ -871,6 +871,22 @@ function keepInViewer(proxy: URL, origin: string) {
   };
   const scan = (root: ParentNode) => root.querySelectorAll?.("a[href]").forEach((a) => fix(a as HTMLAnchorElement));
 
+  // Skjema som sender med GET (typisk søk) blir i visningen i stedet for å gå til det ekte nettstedet.
+  const onSubmit = (e: Event) => {
+    if (e.defaultPrevented) return;
+    const f = e.target as HTMLFormElement;
+    if (!(f instanceof HTMLFormElement) || (f.method || "get").toLowerCase() !== "get") return;
+    if (f.target && f.target !== "_self" && f.target !== "_top" && f.target !== "_parent") return;
+    let u: URL;
+    try { u = new URL(f.getAttribute("action") || location.href, document.baseURI); } catch { return; }
+    const ours = u.origin === location.origin && !u.pathname.startsWith(proxy.pathname.replace(/\/+$/, "") + "/");
+    if (!ours && !(/^https?:$/.test(u.protocol) && site(u.hostname) === site(target.hostname))) return;
+    const q = new URLSearchParams();
+    new FormData(f, (e as SubmitEvent).submitter ?? undefined).forEach((v, k) => { if (typeof v === "string") q.append(k, v); });
+    e.preventDefault();
+    location.assign(prefix + u.pathname + (q.toString() ? "?" + q : ""));
+  };
+
   // Med service workeren står siden på den ekte stien, så skript på siden kan styre lenkene selv.
   // Vi tar bare vanlige klikk som ellers ville forlatt visningen.
   if ((window as unknown as { __pintrailSW?: number }).__pintrailSW) {
@@ -887,6 +903,7 @@ function keepInViewer(proxy: URL, origin: string) {
       e.preventDefault();
       location.assign(prefix + u.pathname + u.search + u.hash);
     });
+    addEventListener("submit", onSubmit);
     return;
   }
 
@@ -907,6 +924,7 @@ function keepInViewer(proxy: URL, origin: string) {
       }
     }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
   };
+  addEventListener("submit", onSubmit);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   else run();
 }

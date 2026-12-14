@@ -10,6 +10,13 @@ export async function proxy(request: NextRequest) {
   const app = host(process.env.NEXT_PUBLIC_APP_URL);
   if (viewer && app && viewer !== app && reqHost(request) === viewer) {
     if (path.startsWith("/v/")) return NextResponse.next();
+    // Adresser sidens egne skript har laget (søk, skjema): tilbake inn i visningen av prosjektet.
+    const t = request.cookies.get("pt_view")?.value;
+    if (t && /^[a-z0-9]{6,64}$/i.test(t)) {
+      const to = new URL(`/v/${t}${path}${request.nextUrl.search}`, request.nextUrl);
+      to.host = viewer;
+      return NextResponse.redirect(to, request.method === "GET" || request.method === "HEAD" ? 302 : 307);
+    }
     return NextResponse.redirect(new URL(path + request.nextUrl.search, process.env.NEXT_PUBLIC_APP_URL), 308);
   }
   if (!/^\/(dashboard|login|signup|auth)(\/|$)/.test(path)) return NextResponse.next();

@@ -46,7 +46,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
     const inner = new URL(req.nextUrl.pathname, env.viewerUrl());
     inner.search = req.nextUrl.search;
     inner.searchParams.set("pintrail_frame", "1");
-    return shell(p.name, inner.pathname + inner.search, `/v/${token}/`);
+    return remember(shell(p.name, inner.pathname + inner.search, `/v/${token}/`), token, reqHost, viewer.host);
   }
 
   // Siden som skal vises: samme nettsted, stien fra visnings-URL-en.
@@ -104,7 +104,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
     script: `<script src="${attr(app)}/p.js" data-project="${attr(p.embed_key)}" data-token="${attr(token)}" data-proxy="${attr(viewerBase)}" data-origin="${attr(final.origin)}" defer></script>`,
   });
 
-  return new Response(html, {
+  return remember(new Response(html, {
     status: res.status,
     headers: {
       "content-type": "text/html; charset=utf-8",
@@ -112,7 +112,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
       "referrer-policy": "no-referrer",
       "x-robots-tag": "noindex, nofollow",
     },
-  });
+  }), token, reqHost, viewer.host);
 }
 
 function rewrite(html: string, o: { base: string; early: string; script: string }) {
@@ -146,29 +146,65 @@ async function raw(req: NextRequest, base: URL, rest: string[]) {
     "accept-language": req.headers.get("accept-language") || "nb-NO,nb;q=0.9",
     referer: base.origin + "/",
   };
-  const range = req.headers.get("range");
-  if (range) headers.range = range;
+  // Det sidens egne skript trenger for søk og innhold som lastes i farten (f.eks. Next.js og vanlige API-kall).
+  for (const h of ["range", "content-type", "if-none-match", "if-modified-since", "x-requested-with", "rsc", "next-router-state-tree", "next-router-prefetch", "next-router-segment-prefetch", "next-url", "next-action", "x-inertia", "x-inertia-version", "hx-request", "x-csrf-token"]) {
+    const v = req.headers.get(h);
+    if (v) headers[h] = v;
+  }
+  const hasBody = req.method !== "GET" && req.method !== "HEAD";
+  if (hasBody) headers.origin = base.origin;
 
   let res: Response;
   try {
-    res = await fetch(target, { headers, redirect: "follow", cache: "no-store", signal: AbortSignal.timeout(20000) });
+    res = await fetch(target, {
+      method: req.method,
+      headers,
+      body: hasBody ? await req.arrayBuffer() : undefined,
+      redirect: "follow",
+      cache: "no-store",
+      signal: AbortSignal.timeout(20000),
+    });
   } catch {
     return new Response(null, { status: 502 });
   }
   if (!sameSite(new URL(res.url || target.toString()), base)) return Response.redirect(res.url, 302);
 
   const out = new Headers({ "x-robots-tag": "noindex", "access-control-allow-origin": "*" });
-  for (const h of ["content-type", "cache-control", "etag", "last-modified", "content-language", "content-range", "accept-ranges", "expires"]) {
+  for (const h of ["content-type", "cache-control", "etag", "last-modified", "content-language", "content-range", "accept-ranges", "expires", "vary", "x-nextjs-postponed", "x-nextjs-rewritten-path", "x-action-revalidated", "x-action-redirect"]) {
     const v = res.headers.get(h);
     if (v) out.set(h, v);
   }
   if (!out.has("cache-control")) out.set("cache-control", "private, max-age=300");
   // En HTML-fil åpnet direkte herfra får ikke kjøre som Pintrail.
   if (/html|xml|svg/i.test(out.get("content-type") || "")) out.set("content-security-policy", "sandbox");
-  return new Response(req.method === "HEAD" ? null : res.body, { status: res.status, headers: out });
+  return new Response(req.method === "HEAD" || res.status === 204 || res.status === 304 ? null : res.body, { status: res.status, headers: out });
 }
 
 export const HEAD = GET;
+
+// Skjema og API-kall fra siden (søk, filtre osv.) går bare til sidens egne filer via Pintrail.
+async function other(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...path]]">) {
+  const { token, path } = await ctx.params;
+  if (path?.[0] !== RAW) return new Response(null, { status: 405 });
+  const found = await projectByToken(token);
+  if (!found || found.project.status !== "active" || !found.project.staging_url) return new Response(null, { status: 404 });
+  let base: URL;
+  try { base = new URL(found.project.staging_url); } catch { return new Response(null, { status: 400 }); }
+  return raw(req, base, path.slice(1));
+}
+export const POST = other;
+export const PUT = other;
+export const PATCH = other;
+export const DELETE = other;
+
+// På visningsdomenet husker vi hvilket prosjekt som vises, så adresser sidens skript lager selv
+// (f.eks. /sok?q=… etter et søk) kan sendes tilbake inn i visningen. Se proxy.ts.
+function remember(res: Response, token: string, reqHost: string, viewerHost: string) {
+  if (reqHost === viewerHost && /^[a-z0-9]{6,64}$/i.test(token)) {
+    res.headers.append("set-cookie", `pt_view=${token}; Path=/; Max-Age=86400; Secure; HttpOnly; SameSite=Lax`);
+  }
+  return res;
+}
 
 // Bare offentlige adresser (ikke localhost eller interne nett).
 async function isPublic(u: URL) {

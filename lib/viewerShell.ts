@@ -23,14 +23,15 @@ const site=h=>h.toLowerCase().replace(/^www\\./,"");
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",e=>{const r=e.request;
-if(r.mode==="navigate"||(r.method!=="GET"&&r.method!=="HEAD"))return;
+if(r.mode==="navigate")return;
 let u;try{u=new URL(r.url)}catch{return}
 let mine=false;
 if(u.origin===self.location.origin){if(u.pathname.startsWith(P)||u.pathname==="/p.js"||u.pathname.startsWith("/api/embed/"))return;mine=true}
 else if(/^https?:$/.test(u.protocol)&&site(u.hostname)===site(O.hostname))mine=true;
 if(!mine)return;
 const to=P+"${RAW}"+u.pathname+u.search;
-e.respondWith(fetch(to,{method:r.method,headers:r.headers,credentials:"same-origin",redirect:"follow",signal:r.signal}).catch(()=>fetch(r)));
+const body=r.method==="GET"||r.method==="HEAD"?Promise.resolve(undefined):r.clone().arrayBuffer();
+e.respondWith(body.then(b=>fetch(to,{method:r.method,headers:r.headers,body:b,credentials:"same-origin",redirect:"follow",signal:r.signal})).catch(()=>fetch(r)));
 });`;
   return new Response(js, {
     headers: {
