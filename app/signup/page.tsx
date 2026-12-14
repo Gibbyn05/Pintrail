@@ -1,3 +1,4 @@
+import CookieNotice from "@/components/ui/cookies";
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/AuthForm";
 import { Logo } from "@/components/Logo";
@@ -15,6 +16,7 @@ export default function SignupPage() {
         <AuthForm action={signup} mode="signup" />
         <p className="small muted">Har du konto? <a href="/login">Logg inn</a></p>
       </div>
+      <CookieNotice />
     </main>
   );
 }

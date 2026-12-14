@@ -1,3 +1,4 @@
+import CookieNotice from "@/components/ui/cookies";
 import { Logo } from "@/components/Logo";
 import { SideNav } from "@/components/Tabs";
 import { requireUser, getProfile } from "@/lib/data";
@@ -24,6 +25,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </div>
       </aside>
       <main className="main">{children}</main>
+      <CookieNotice />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import CookieNotice from "@/components/ui/cookies";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { projectByToken, ownerProfile, logoUrl, signedUrls } from "@/lib/data";
@@ -103,6 +104,7 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
           <span className="mini-pin"><PinIcon /></span>{tr.madeWith}
         </a>
       </footer>
+      <CookieNotice lang={p.language} />
     </div>
   );
 }

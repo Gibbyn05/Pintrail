@@ -246,3 +246,17 @@
     }
   });
 })();
+
+/* Melding om informasjonskapsler (samme nøkkel som i appen) */
+(() => {
+  const box = document.getElementById("cookieNotice");
+  if (!box) return;
+  try {
+    if (localStorage.getItem("pt_cookie_notice")) return;
+  } catch { return; }
+  box.hidden = false;
+  document.getElementById("cookieOk").addEventListener("click", () => {
+    try { localStorage.setItem("pt_cookie_notice", "1"); } catch {}
+    box.hidden = true;
+  });
+})();

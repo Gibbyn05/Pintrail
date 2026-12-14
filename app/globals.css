@@ -198,3 +198,9 @@ label.btn { user-select: none; }
   .tabs a { border: 1.5px solid var(--black); border-radius: 999px; margin: 0; padding: 8px 12px; font-size: 13px; }
   .tabs a[aria-current="page"] { background: var(--black); color: var(--cream); }
 }
+
+/* Melding om informasjonskapsler */
+.cookie-notice { position: fixed; left: 16px; bottom: 16px; z-index: 50; width: min(360px, calc(100vw - 32px)); background: var(--cream); border: 1.5px solid var(--black); border-radius: var(--radius); box-shadow: 6px 6px 0 var(--black); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.cookie-notice__title { font: 600 16px/1.25 var(--f-display), Arial, sans-serif; }
+.cookie-notice__body { font-size: 14px; color: var(--ink-soft); }
+.cookie-notice .btn { margin-top: 4px; }

@@ -57,6 +57,7 @@ p { margin: 0; }
 .btn--primary { background: var(--blue); color: #fff; }          /* den eneste blå hovedknappen */
 .btn--primary:hover { background: #1a43bd; }
 .btn--dark { background: var(--black); color: var(--cream); }
+.btn--sm { padding: 10px 18px; font-size: 14px; }
 .btn--ghost-light { color: var(--cream); border-color: rgba(255, 253, 242, .45); padding: 10px 16px; font-size: 14px; }
 .btn--ghost-light:hover { border-color: var(--cream); }
 .textlink { color: var(--blue); font-weight: 600; text-underline-offset: 4px; }
@@ -306,6 +307,10 @@ details p { padding: 0 40px 24px 0; color: var(--ink-soft); max-width: 60ch; }
 .hero__shot .browser { display: block; text-decoration: none; color: inherit; }
 .hero__shot .browser__bar { display: flex; }
 .hero__shot img { display: block; width: 100%; height: auto; }
+
+.cookie-notice { position: fixed; left: 16px; bottom: 16px; z-index: 50; width: min(360px, calc(100vw - 32px)); background: var(--cream); border: 1.5px solid var(--black); border-radius: var(--radius); box-shadow: 6px 6px 0 var(--black); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.cookie-notice__title { font: 600 16px/1.25 var(--f-display); }
+.cookie-notice__body { font-size: 14px; color: var(--ink-soft); }
 
 /* ---------- Responsivt ---------- */
 @media (max-width: 1000px) {

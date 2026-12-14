@@ -1,3 +1,4 @@
+import CookieNotice from "@/components/ui/cookies";
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/AuthForm";
 import { Logo } from "@/components/Logo";
@@ -17,6 +18,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
         <AuthForm action={login} mode="login" next={next} initialError={linkError} />
         <p className="small muted">Ingen konto ennå? <a href="/signup">Lag en gratis konto</a></p>
       </div>
+      <CookieNotice />
     </main>
   );
 }
