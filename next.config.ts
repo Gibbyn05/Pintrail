@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
     ];
   },
   serverExternalPackages: ["pdf-lib"],
+  // Kommentarvisningen (/v/…) speiler kundens adresser nøyaktig, også avsluttende skråstrek.
+  skipTrailingSlashRedirect: true,
   // Logoopplasting går via en serverhandling
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
 };

@@ -130,28 +130,40 @@ const STR = {
   const API = new URL(script.src).origin;
   const STORE = `pintrail:${key}`;
 
+  // Kommentarvisningen på Pintrail-domenet (/v/<token>/…) setter disse.
+  const proxy = script.dataset.proxy ? new URL(script.dataset.proxy) : null;
+  const origin = script.dataset.origin || "";
+  const proxyPrefix = proxy ? proxy.pathname.replace(/\/+$/, "") : "";
+
   // ---------- Token fra lenken ----------
   const url = new URL(location.href);
-  const fromUrl = url.searchParams.get("pintrail");
+  const fromUrl = proxy ? null : url.searchParams.get("pintrail");
   const focusId = url.searchParams.get("pintrail_note");
-  if (fromUrl) {
-    try { localStorage.setItem(STORE, fromUrl); } catch { /* privat modus */ }
+  if (fromUrl || focusId) {
+    if (fromUrl) try { localStorage.setItem(STORE, fromUrl); } catch { /* privat modus */ }
     url.searchParams.delete("pintrail");
     url.searchParams.delete("pintrail_note");
     history.replaceState(history.state, "", url.toString());
   }
-  let token = fromUrl;
+  let token = proxy ? script.dataset.token || null : fromUrl;
   if (!token) try { token = localStorage.getItem(STORE); } catch { token = null; }
   if (!token) return; // vanlige besøkende ser ingenting
 
+  // Stien på kundens nettsted (i visningen: uten /v/<token>-prefikset).
+  const pagePath = () => {
+    let path = location.pathname;
+    if (proxy && path.startsWith(proxyPrefix)) path = path.slice(proxyPrefix.length);
+    return path.replace(/\/+$/, "") || "/";
+  };
+  // Den ekte adressen til siden, uten Pintrail-parametre.
   const cleanHref = () => {
-    const u = new URL(location.href);
+    const u = proxy ? new URL(pagePath() + location.search, origin) : new URL(location.href);
     u.searchParams.delete("pintrail");
     u.searchParams.delete("pintrail_note");
     u.hash = "";
     return u.toString();
   };
-  const pagePath = () => location.pathname.replace(/\/+$/, "") || "/";
+  if (proxy) keepInViewer(proxy, origin);
   const device = (): Device => (innerWidth < 768 ? "mobile" : innerWidth < 1024 ? "tablet" : "desktop");
 
   // ---------- API ----------
@@ -379,7 +391,7 @@ const STR = {
         ${onPage.length ? `<h4>${L.onPage}</h4><ul>${onPage.map(item).join("")}</ul>` : ""}
         ${loose.length ? `<h4>${L.loose}</h4><p class="help">${L.looseHelp}</p><ul>${loose.map(item).join("")}</ul>` : ""}
         ${!onPage.length && !loose.length ? `<p class="help">${L.empty}</p>` : ""}
-        ${byPage.size ? `<h4>${L.otherPages}</h4><ul>${[...byPage].map(([path, c]) => `<li><a class="li" href="${esc(path)}"><span class="txt">${esc(path)}</span><span class="badge">${c}</span></a></li>`).join("")}</ul>` : ""}`;
+        ${byPage.size ? `<h4>${L.otherPages}</h4><ul>${[...byPage].map(([path, c]) => `<li><a class="li" href="${esc(proxy ? proxy.origin + proxyPrefix + path : path)}"><span class="txt">${esc(path)}</span><span class="badge">${c}</span></a></li>`).join("")}</ul>` : ""}`;
       list.querySelector("[data-close]")!.addEventListener("click", () => { listOpen = false; draw(); });
       list.querySelector(".chk input")!.addEventListener("change", (e) => {
         showResolved = (e.target as HTMLInputElement).checked;
@@ -720,7 +732,48 @@ function esc(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-const PIN_SVG = `<svg viewBox="0 0 26 32" aria-hidden="true"><path d="M13 1C6.4 1 1 6.1 1 12.6 1 21 13 31 13 31s12-10 12-18.4C25 6.1 19.6 1 13 1z"/></svg>`;
+// I visningen peker sidens lenker (via <base>) til det ekte nettstedet.
+// Skriv dem om slik at kunden blir i visningen og panelet følger med.
+function keepInViewer(proxy: URL, origin: string) {
+  const site = (h: string) => h.toLowerCase().replace(/^www\./, "");
+  let target: URL;
+  try { target = new URL(origin); } catch { return; }
+  const prefix = proxy.origin + proxy.pathname.replace(/\/+$/, "");
+
+  const fix = (a: HTMLAnchorElement) => {
+    const raw = a.getAttribute("href");
+    if (!raw || /^(javascript|mailto|tel|sms|data|blob):/i.test(raw) || a.hasAttribute("download")) return;
+    let u: URL;
+    try { u = new URL(raw, document.baseURI); } catch { return; }
+    if (!/^https?:$/.test(u.protocol) || site(u.hostname) !== site(target.hostname)) return;
+    const next = prefix + u.pathname + u.search + u.hash;
+    if (raw !== next) a.setAttribute("href", next);
+    if (a.target === "_top" || a.target === "_parent") a.removeAttribute("target");
+  };
+  const scan = (root: ParentNode) => root.querySelectorAll?.("a[href]").forEach((a) => fix(a as HTMLAnchorElement));
+
+  // Ta også lenker som skriptene på siden endrer i farten, rett før de brukes.
+  document.addEventListener("click", (e) => {
+    const a = (e.target as Element | null)?.closest?.("a[href]");
+    if (a) fix(a as HTMLAnchorElement);
+  }, true);
+  const run = () => {
+    scan(document);
+    new MutationObserver((list) => {
+      for (const m of list) {
+        if (m.type === "attributes" && m.target instanceof HTMLAnchorElement) fix(m.target);
+        m.addedNodes.forEach((n) => {
+          if (n instanceof HTMLAnchorElement) fix(n);
+          else if (n instanceof Element) scan(n);
+        });
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+  else run();
+}
+
+const PIN_SVG =`<svg viewBox="0 0 26 32" aria-hidden="true"><path d="M13 1C6.4 1 1 6.1 1 12.6 1 21 13 31 13 31s12-10 12-18.4C25 6.1 19.6 1 13 1z"/></svg>`;
 
 const CSS = `
 :host { all: initial; }

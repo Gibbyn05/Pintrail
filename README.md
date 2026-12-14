@@ -10,7 +10,8 @@ Kundeportalen for webfrilansere: samle inn innhold, få tilbakemelding rett på 
 | Innlogging | `/signup`, `/login` | Konto for selgeren (e-post og passord via Supabase Auth) |
 | Dashbord | `/dashboard` | Prosjekter, sjekkliste, kommentarer, endringsrunder, godkjenninger, logo og innstillinger |
 | Kundeportal | `/k/[kode]` | Kunden laster opp tekst og bilder, ser kommentarene sine og godkjenner |
-| Kommentarpanelet | `embed/p.ts` → `public/p.js` | Én linje skript på testsiden. Kunden klikker på siden og skriver lapper med prioritet |
+| Kommentarvisningen | `/v/[token]/…` | Pintrail henter kundens side og viser den på eget domene med panelet oppå. Ingenting legges på den ekte nettsiden |
+| Kommentarpanelet | `embed/p.ts` → `public/p.js` | Panelet i visningen. Kan også legges inn som én linje skript på en egen testside. Kunden klikker på siden og skriver lapper med prioritet |
 | Varsler | `/api/cron/notify` | Samler varsler til én e-post etter 10 minutter uten aktivitet, og minner kunden på innhold som mangler |
 | PDF-kvittering | `/api/projects/[id]/approvals/[id]/pdf` | Kvittering for hver godkjenning |
 

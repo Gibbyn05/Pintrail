@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { projectByToken, ownerProfile, logoUrl, signedUrls } from "@/lib/data";
 import { admin } from "@/lib/supabase/admin";
+import { env } from "@/lib/env";
+import { viewerUrl } from "@/lib/viewer";
 import { t, formatDateTime } from "@/lib/i18n";
 import { PortalChecklist } from "@/components/PortalChecklist";
 import { ApproveForm } from "@/components/ApproveForm";
@@ -30,7 +32,7 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
   const myComments = (comments.data ?? []) as Pick<Comment, "id" | "body" | "priority" | "status" | "page_path" | "round" | "created_at">[];
   const studio = profile.studio_name || "Webdesigneren din";
 
-  const draftUrl = p.staging_url ? withParam(p.staging_url, "pintrail", p.client_token) : null;
+  const draftUrl = viewerUrl(env.appUrl(), p.client_token, p.staging_url);
 
   return (
     <div className="portal" lang={p.language === "en" ? "en" : "nb"}>
@@ -103,14 +105,4 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
       </footer>
     </div>
   );
-}
-
-function withParam(url: string, key: string, value: string) {
-  try {
-    const u = new URL(url);
-    u.searchParams.set(key, value);
-    return u.toString();
-  } catch {
-    return url;
-  }
 }

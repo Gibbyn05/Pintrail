@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getOwnProject, getProjectData, signedUrls } from "@/lib/data";
 import { formatDateTime } from "@/lib/i18n";
+import { env } from "@/lib/env";
+import { viewerUrl } from "@/lib/viewer";
 import { ActionButton } from "@/components/ActionButton";
 import { setCommentStatus } from "@/app/dashboard/actions";
 import { isExtraRound, PRIORITY_RANK, type Comment, type Project } from "@/lib/types";
@@ -136,13 +138,7 @@ function CommentRow({ c, p, shot }: { c: Comment; p: Project; shot?: string }) {
   );
 }
 
+// Åpner lappen i kommentarvisningen (som selger).
 function viewLink(c: Comment, p: Project) {
-  try {
-    const u = new URL(c.page_url);
-    u.searchParams.set("pintrail", p.owner_token);
-    u.searchParams.set("pintrail_note", c.id);
-    return u.toString();
-  } catch {
-    return null;
-  }
+  return viewerUrl(env.appUrl(), p.owner_token, p.staging_url, c.page_url, c.id);
 }

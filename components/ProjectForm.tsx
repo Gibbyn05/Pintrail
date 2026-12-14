@@ -33,9 +33,9 @@ export function ProjectForm({
         <span className="hint">Brukes til lenken, påminnelser om innhold og beskjed når du har rettet noe.</span>
       </label>
       <label className="field">
-        <span>Adressen til testsiden</span>
-        <input className="input" name="staging_url" defaultValue={project?.staging_url ?? ""} placeholder="https://test.hansenror.no" />
-        <span className="hint">Kan legges inn senere, når utkastet er klart.</span>
+        <span>Adressen til nettsiden</span>
+        <input className="input" name="staging_url" defaultValue={project?.staging_url ?? ""} placeholder="https://hansenror.no" />
+        <span className="hint">Kunden kommenterer en kopi av siden på Pintrail. Du trenger ikke legge inn noe på selve nettsiden. Kan legges inn senere.</span>
       </label>
       <div className="grid-2">
         <label className="field">

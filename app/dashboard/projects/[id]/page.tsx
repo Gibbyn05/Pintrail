@@ -3,6 +3,7 @@ import { getOwnProject, getProjectData } from "@/lib/data";
 import { env } from "@/lib/env";
 import { formatDateTime } from "@/lib/i18n";
 import { isExtraRound } from "@/lib/types";
+import { viewerUrl } from "@/lib/viewer";
 import { CopyField } from "@/components/CopyField";
 import { ActionButton } from "@/components/ActionButton";
 import { sendInvite, startNextRound } from "@/app/dashboard/actions";
@@ -22,6 +23,7 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
 
   const clientLink = `${app}/k/${p.client_token}`;
   const script = `<script src="${app}/p.js" data-project="${p.embed_key}" defer></script>`;
+  const ownerView = viewerUrl(app, p.owner_token, p.staging_url);
   const ownerPanel = p.staging_url ? withParam(p.staging_url, "pintrail", p.owner_token) : null;
 
   return (
@@ -98,22 +100,26 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
       </section>
 
       <section className="card stack">
-        <h2>Kommentarpanelet på testsiden</h2>
+        <h2>Kommentarvisningen</h2>
         <p className="muted small">
-          Lim inn denne linjen rett før <code>&lt;/body&gt;</code> på testsiden. I WordPress, Webflow og Framer legger du den inn som egen kode i bunnteksten.
+          Pintrail viser nettsiden på sitt eget domene med kommentarpanelet oppå. Du trenger ikke legge inn noe på nettsiden, og besøkende på den ekte siden ser aldri lappene. Kunden kommer hit fra «Åpne utkastet» på sin lenke.
         </p>
-        <CopyField value={script} label="Skriptlinjen" />
-        <p className="muted small">
-          Panelet vises bare for den som kommer via en Pintrail-lenke. Vanlige besøkende på testsiden ser ingenting.
-        </p>
-        {ownerPanel ? (
+        {ownerView ? (
           <div className="row">
-            <a className="btn btn-sm" href={ownerPanel} target="_blank" rel="noreferrer">Åpne testsiden med panelet</a>
+            <a className="btn btn-sm" href={ownerView} target="_blank" rel="noreferrer">Åpne kommentarvisningen</a>
             <span className="small muted">Som selger ser du alle lapper og kan merke dem som rettet.</span>
           </div>
         ) : (
-          <p className="small">Legg inn adressen til testsiden under <Link href={`/dashboard/projects/${id}/innstillinger`}>Innstillinger</Link>.</p>
+          <p className="small">Legg inn adressen til nettsiden under <Link href={`/dashboard/projects/${id}/innstillinger`}>Innstillinger</Link>.</p>
         )}
+        <details className="stack-sm">
+          <summary className="small">Alternativ: panelet direkte på en egen testside</summary>
+          <p className="muted small">
+            Har du en testside som bare du og kunden bruker, kan du i stedet lime inn denne linjen rett før <code>&lt;/body&gt;</code>. Panelet vises bare for den som kommer via en Pintrail-lenke. Ikke bruk dette på en nettside som er publisert for alle hvis du vil holde lappene unna.
+          </p>
+          <CopyField value={script} label="Skriptlinjen" />
+          {ownerPanel && <a className="small" href={ownerPanel} target="_blank" rel="noreferrer">Åpne testsiden med panelet</a>}
+        </details>
       </section>
     </div>
   );
