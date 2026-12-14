@@ -1,5 +1,6 @@
 import { Section, Text } from "@react-email/components";
 import { C, Facts, H, Layout, P, Steps, type Lang } from "./Layout";
+import { money, receiptDate, receiptText, SELLER, total, type Purchase } from "@/lib/receipt";
 
 const PRIO = { nb: { low: "Lav", medium: "Middels", high: "Høy" }, en: { low: "Low", medium: "Medium", high: "High" } } as const;
 const PRIO_COLOR = { low: "#6B6B66", medium: "#C2410C", high: "#B91C1C" } as const;
@@ -88,6 +89,43 @@ export function OwnerApproved(p: { name: string; what: string; project: string; 
       <H>{`${p.name} har godkjent ${p.what}`}</H>
       <P muted>{p.project}</P>
       <Facts rows={[["Tidspunkt", p.when], ["Endringsrunde", `${p.round} av ${p.rounds} avtalte${extra ? " (tilleggsarbeid)" : ""}`]]} />
+    </Layout>
+  );
+}
+
+// ---------- Kvittering for kjøp av Pintrail ----------
+
+export function PurchaseReceipt(p: { purchase: Purchase; url: string }) {
+  const { purchase } = p;
+  const en = purchase.lang === "en";
+  const t = receiptText[purchase.lang];
+  const sum = money(total(purchase.items), purchase.lang);
+  return (
+    <Layout lang={purchase.lang} sender="Pintrail" preview={en ? `Receipt ${purchase.order}: ${sum}` : `Kvittering ${purchase.order}: ${sum}`} cta={{ label: en ? "Open Pintrail" : "Åpne Pintrail", url: p.url }} footer={`${SELLER.name}, ${t.orgNo} ${SELLER.orgNo}. ${en ? "Questions?" : "Spørsmål?"} ${SELLER.contact}`}>
+      <H>{t.thanks}</H>
+      <P>{en ? "Here is your receipt. Keep this email for your records." : "Her er kvitteringen din. Ta vare på denne e-posten."}</P>
+      <Section style={{ margin: "24px 0 0", border: `1.5px solid ${C.ink}`, borderRadius: 8, padding: "20px 20px 16px", fontFamily: "ui-monospace, Menlo, Consolas, monospace" }}>
+        <Text style={{ margin: 0, fontSize: 13, fontWeight: 700, letterSpacing: 2, textAlign: "center" }}>PINTRAIL</Text>
+        <Text style={{ margin: "2px 0 0", fontSize: 12, color: C.muted, textAlign: "center" }}>{t.order} {purchase.order} · {receiptDate(purchase.date, purchase.lang)}</Text>
+        <div style={{ borderTop: `1px dashed ${C.muted}`, margin: "14px 0" }} />
+        <table width="100%" cellPadding={0} cellSpacing={0} role="presentation" style={{ fontSize: 13, lineHeight: "20px" }}>
+          <tbody>
+            {purchase.items.map((i) => (
+              <tr key={i.name}>
+                <td>{i.quantity} × {i.name}</td>
+                <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{money(i.quantity * i.price, purchase.lang)}</td>
+              </tr>
+            ))}
+            <tr><td colSpan={2}><div style={{ borderTop: `1px dashed ${C.muted}`, margin: "10px 0" }} /></td></tr>
+            <tr style={{ fontWeight: 700, fontSize: 15 }}>
+              <td>{t.total}</td>
+              <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{sum}</td>
+            </tr>
+          </tbody>
+        </table>
+        <Text style={{ margin: "10px 0 0", fontSize: 12, color: C.muted }}>{t.noVat}</Text>
+        {(purchase.buyer || purchase.email) && <Text style={{ margin: "2px 0 0", fontSize: 12, color: C.muted }}>{t.paidBy} {purchase.buyer || purchase.email}</Text>}
+      </Section>
     </Layout>
   );
 }

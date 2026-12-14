@@ -1,0 +1,43 @@
+import type { Lang } from "./types";
+
+// Et kjøp i Pintrail, slik det vises på kvitteringen og i e-posten.
+// Nerlandsrem Systems er ikke MVA-registrert, så kvitteringen har ingen MVA-linje.
+export type ReceiptItem = { name: string; quantity: number; price: number };
+
+export type Purchase = {
+  order: string; // kvitteringsnummer, f.eks. «PT-1042»
+  date: string; // ISO-tidspunkt
+  email: string; // kjøperens e-post
+  buyer?: string; // firmanavnet
+  items: ReceiptItem[];
+  lang: Lang;
+};
+
+export const SELLER = { name: "Nerlandsrem Systems", orgNo: "938 135 371", brand: "Pintrail", contact: "personvern@pintrail.io" };
+
+export const PLAN_PRICES = {
+  solo: { month: 199, year: 159 * 12 },
+  byra: { month: 499, year: 399 * 12 },
+} as const;
+
+export function planItem(plan: keyof typeof PLAN_PRICES, period: "month" | "year", lang: Lang): ReceiptItem {
+  const name = plan === "solo" ? "Solo" : lang === "en" ? "Agency" : "Byrå";
+  const what = period === "month" ? (lang === "en" ? "1 month" : "1 måned") : lang === "en" ? "12 months" : "12 måneder";
+  return { name: `Pintrail ${name}, ${what}`, quantity: 1, price: PLAN_PRICES[plan][period] };
+}
+
+export const total = (items: ReceiptItem[]) => items.reduce((s, i) => s + i.quantity * i.price, 0);
+
+export function money(n: number, lang: Lang) {
+  const v = new Intl.NumberFormat(lang === "en" ? "en-GB" : "nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  return lang === "en" ? `NOK ${v}` : `${v} kr`;
+}
+
+export function receiptDate(iso: string, lang: Lang) {
+  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "nb-NO", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Oslo" }).format(new Date(iso));
+}
+
+export const receiptText = {
+  nb: { order: "Kvittering", total: "Totalt", thanks: "Takk for kjøpet!", noVat: "Ikke MVA-registrert", orgNo: "Org.nr.", paidBy: "Betalt av", ready: "Klar", printing: "Skriver ut …", pull: "Dra ned for å rive av", tear: "Riv av kvitteringen", print: "Skriv ut kvittering", again: "Skriv ut en til", label: (o: string) => `Kvittering ${o} fra Pintrail` },
+  en: { order: "Receipt", total: "Total", thanks: "Thank you for your purchase!", noVat: "Not VAT registered", orgNo: "Org. no.", paidBy: "Paid by", ready: "Ready", printing: "Printing …", pull: "Pull down to tear", tear: "Tear off receipt", print: "Print receipt", again: "Print another", label: (o: string) => `Receipt ${o} from Pintrail` },
+};

@@ -210,3 +210,49 @@ label.btn { user-select: none; }
 .cookie-notice__close:hover { background: rgba(0,0,0,.07); }
 .cookie-notice__close:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 
+
+/* Lasteskjelett: grå blokker som pulserer mens siden lastes */
+.sk { display: block; background: linear-gradient(90deg, var(--sk-a, #EFEBDD) 0%, var(--sk-b, #F7F4E8) 40%, var(--sk-a, #EFEBDD) 80%); background-size: 300% 100%; border-radius: 8px; animation: sk 1.4s ease-in-out infinite; }
+.sk-card { border: 1.5px solid var(--line, #E4E1D6); border-radius: var(--radius, 14px); padding: 22px; display: flex; flex-direction: column; gap: 12px; background: #fff; }
+.sk-line { height: 14px; }
+.sk-title { height: 30px; width: 55%; }
+.sk-btn { height: 38px; width: 140px; border-radius: 999px; }
+@keyframes sk { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+
+/* Kvitteringsmaskin */
+.rp { position: relative; height: 34rem; width: 19rem; max-width: 100%; user-select: none; overflow: hidden; border-radius: 24px; border: 1.5px solid var(--black, #000); background: var(--cream-dim, #F4F1E4); box-shadow: 6px 6px 0 var(--black, #000); }
+.rp-feed { position: absolute; left: 0; right: 0; bottom: 0; }
+.rp-paper { position: absolute; top: 0; left: 50%; width: 15rem; margin-left: -7.5rem; background: #fff; transform-origin: 0 0; transform: translate3d(0, -100%, 0); touch-action: none; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 8px 24px -12px rgb(0 0 0 / .25); }
+.rp-paper.is-grab { cursor: grab; }
+.rp-paper.is-grab:active, .rp-paper.is-held { cursor: grabbing; }
+.rp-paper.is-gone { visibility: hidden; }
+.rp-perf { position: absolute; left: 4px; right: 4px; top: 4px; border-top: 2px dotted #c9c6bb; }
+.rp-receipt { padding: 24px 20px 32px; font: 400 11px/15px var(--f-mono, ui-monospace, monospace); color: #222; }
+.rp-receipt p { margin: 0; }
+.rp-merchant { text-align: center; font-weight: 600; font-size: 12px; letter-spacing: .2em; margin-bottom: 2px !important; }
+.rp-center { text-align: center; }
+.rp-muted { color: #6b6a63; }
+.rp-dash { margin: 7px 0 !important; overflow: hidden; white-space: nowrap; color: #a9a79d; }
+.rp-row { display: flex; justify-content: space-between; gap: 12px; }
+.rp-name { overflow: hidden; text-overflow: ellipsis; }
+.rp-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rp-total { font-weight: 600; font-size: 13px; margin-top: 4px !important; }
+.rp-paid { margin-top: 2px !important; overflow-wrap: anywhere; }
+.rp-bars { margin-top: 16px; display: flex; height: 36px; justify-content: center; gap: 1px; }
+.rp-bars span { display: block; }
+.rp-thanks { margin-top: 12px !important; }
+.rp-housing { position: absolute; left: 0; right: 0; top: 0; height: 64px; background: #fff; border-bottom: 1.5px solid var(--black, #000); }
+.rp-housing__row { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0; font-size: 12px; }
+.rp-brand { font-weight: 600; }
+.rp-status { color: var(--ink-soft, #55554F); font-family: var(--f-mono, monospace); font-size: 11px; }
+.rp-slot { position: absolute; left: 32px; right: 32px; bottom: 8px; height: 4px; border-radius: 999px; background: #111; }
+.rp-tear { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rp-tear:focus { width: auto; height: auto; clip: auto; right: 16px; bottom: 16px; padding: 6px 12px; border-radius: 999px; background: var(--black, #000); color: var(--cream, #FFFDF2); font-size: 12px; border: 0; }
+.rp-actions { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding: 20px; transition: opacity .2s ease-out; }
+.rp-actions.is-hidden { opacity: 0; pointer-events: none; }
+.rp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 24px; }
+.chip { padding: 6px 12px; border: 1.5px solid var(--black, #000); border-radius: 999px; font-size: 13px; color: inherit; text-decoration: none; background: #fff; }
+.chip.is-on { background: var(--black, #000); color: var(--cream, #FFFDF2); }
+.rp-stage { display: flex; justify-content: flex-start; padding-bottom: 8px; }
+.rp-send { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
