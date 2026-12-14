@@ -33,7 +33,7 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
       <section className="grid-3">
         <Link href={`/dashboard/projects/${id}/innhold`} className="card stat">
           <span className="label">Innhold</span>
-          <strong>{items.length ? `${done} av ${items.length}` : "Ingen sjekkliste"}</strong>
+          <strong>{items.length ? `${done} av ${items.length}` : "Ingen spørsmål"}</strong>
           {items.length > 0 && <div className="progress"><span style={{ width: `${Math.round((done / items.length) * 100)}%` }} /></div>}
         </Link>
         <Link href={`/dashboard/projects/${id}/kommentarer`} className="card stat">

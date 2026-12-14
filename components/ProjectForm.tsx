@@ -2,6 +2,7 @@
 import { useActionState } from "react";
 import type { FormState } from "@/app/dashboard/actions";
 import type { Project } from "@/lib/types";
+import { QuestionsEditor } from "@/components/QuestionsEditor";
 
 export function ProjectForm({
   action,
@@ -59,9 +60,7 @@ export function ProjectForm({
           </select>
         </label>
       ) : (
-        <label className="row small">
-          <input type="checkbox" name="use_template" defaultChecked /> Start med standard sjekkliste (forside, om oss, tjenester, kontakt og logo)
-        </label>
+        <QuestionsEditor />
       )}
       {state.error && <p className="error" role="alert">{state.error}</p>}
       {state.ok && <p className="ok" role="status">{state.ok}</p>}

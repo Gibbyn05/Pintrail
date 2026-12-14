@@ -8,16 +8,16 @@ export function AddItemForm({ projectId, pages }: { projectId: string; pages: st
   useEffect(() => { if (state.ok) ref.current?.reset(); }, [state]);
   return (
     <form ref={ref} action={action} className="card stack">
-      <h2>Legg til i sjekklisten</h2>
+      <h2>Legg til spørsmål</h2>
       <input type="hidden" name="project_id" value={projectId} />
       <div className="grid-2">
         <label className="field">
-          <span>Side</span>
-          <input className="input" name="page" list="pages" required maxLength={80} placeholder="Om oss" />
+          <span>Side (valgfritt)</span>
+          <input className="input" name="page" list="pages" maxLength={80} placeholder="Om oss" />
           <datalist id="pages">{pages.map((p) => <option key={p} value={p} />)}</datalist>
         </label>
         <label className="field">
-          <span>Type</span>
+          <span>Svaret skal være</span>
           <select className="select" name="kind" defaultValue="text">
             <option value="text">Tekst</option>
             <option value="image">Bilde</option>
@@ -26,11 +26,11 @@ export function AddItemForm({ projectId, pages }: { projectId: string; pages: st
         </label>
       </div>
       <label className="field">
-        <span>Hva skal kunden levere?</span>
-        <input className="input" name="title" required maxLength={120} placeholder="Tekst om bedriften" />
+        <span>Spørsmål eller hva kunden skal levere</span>
+        <input className="input" name="title" required maxLength={120} placeholder="Hva gjør bedriften, og hvem er kundene deres?" />
       </label>
       <label className="field">
-        <span>Krav eller hjelpetekst</span>
+        <span>Hjelpetekst (valgfritt)</span>
         <input className="input" name="hint" maxLength={200} placeholder="150–300 ord" />
       </label>
       {state.error && <p className="error" role="alert">{state.error}</p>}

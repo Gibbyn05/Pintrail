@@ -19,7 +19,7 @@ export default async function ContentPage(props: PageProps<"/dashboard/projects/
     <div className="stack" style={{ gap: 28 }}>
       <div className="spread">
         <p className="muted">
-          {items.length ? `${done} av ${items.length} ferdig.` : "Sjekklisten er tom."}
+          {items.length ? `${done} av ${items.length} ferdig.` : "Ingen spørsmål ennå. Kunden ser ikke innholdsdelen før du legger til et."}
           {p.last_client_activity_at && ` Kunden var sist aktiv ${formatDateTime(p.last_client_activity_at, "nb")}.`}
         </p>
         {items.length > 0 && <div className="progress" style={{ width: 220 }}><span style={{ width: `${Math.round((done / items.length) * 100)}%` }} /></div>}

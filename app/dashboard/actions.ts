@@ -3,7 +3,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser, getOwnProject, ownerProfile } from "@/lib/data";
 import { admin } from "@/lib/supabase/admin";
-import { DEFAULT_CHECKLIST } from "@/lib/templates";
 import { sendEmail } from "@/lib/email";
 import { t } from "@/lib/i18n";
 import { env } from "@/lib/env";
@@ -60,9 +59,10 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
     .single();
   if (error || !data) return { error: "Kunne ikke lage prosjektet. Prøv igjen." };
 
-  if (f.get("use_template") === "on") {
+  const items = questions(f.get("items"));
+  if (items.length) {
     await supabase.from("checklist_items").insert(
-      DEFAULT_CHECKLIST.map((it, i) => ({ project_id: data.id, page: it.page, title: it.title, hint: it.hint ?? null, kind: it.kind, sort: i })),
+      items.map((it, i) => ({ project_id: data.id, page: it.page || "Generelt", title: it.title, hint: it.hint || null, kind: it.kind, sort: i })),
     );
   }
   redirect(`/dashboard/projects/${data.id}`);
@@ -171,10 +171,10 @@ export async function addChecklistItem(_: FormState, f: FormData): Promise<FormS
   const id = str(f, "project_id", 40);
   await getOwnProject(id);
   const { supabase } = await requireUser();
-  const page = str(f, "page", 80);
+  const page = str(f, "page", 80) || "Generelt";
   const title = str(f, "title", 120);
   const kind = str(f, "kind");
-  if (!page || !title) return { error: "Fyll ut side og hva kunden skal levere." };
+  if (!title) return { error: "Skriv spørsmålet eller hva kunden skal levere." };
   const { count } = await supabase.from("checklist_items").select("id", { count: "exact", head: true }).eq("project_id", id);
   await supabase.from("checklist_items").insert({
     project_id: id,
@@ -248,4 +248,19 @@ export async function updateProfile(_: FormState, f: FormData): Promise<FormStat
   if (error) return { error: "Kunne ikke lagre." };
   revalidatePath("/dashboard", "layout");
   return { ok: "Lagret." };
+}
+
+// Spørsmålene fra skjemaet for nytt prosjekt (JSON fra QuestionsEditor).
+function questions(v: FormDataEntryValue | null) {
+  let raw: unknown;
+  try { raw = JSON.parse(typeof v === "string" ? v : "[]"); } catch { return []; }
+  if (!Array.isArray(raw)) return [];
+  const clip = (x: unknown, n: number) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, n) : "");
+  return raw.slice(0, 50).flatMap((r) => {
+    const o = (r ?? {}) as Record<string, unknown>;
+    const title = clip(o.title, 120);
+    if (!title) return [];
+    const kind = o.kind === "image" || o.kind === "file" ? o.kind : ("text" as const);
+    return [{ page: clip(o.page, 80), title, hint: clip(o.hint, 200), kind }];
+  });
 }
