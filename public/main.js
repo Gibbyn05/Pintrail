@@ -237,7 +237,7 @@
       });
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
-      show("Takk! Du står på ventelisten, og vi tar kontakt før lansering.");
+      show("Takk, du står på ventelisten. Vi tar kontakt før lansering.");
     } catch (err) {
       show("Vi fikk ikke lagret påmeldingen. Prøv igjen om litt.", true);
     } finally {

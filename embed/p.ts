@@ -903,7 +903,7 @@ const CSS = `
 .pin { position: absolute; transform: translate(-50%, -100%); width: 26px; height: 32px; border: 0; padding: 0; background: none; cursor: pointer; pointer-events: auto; }
 .pin svg { width: 26px; height: 32px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.3)); }
 .pin path { fill: #1D4ED8; stroke: #000; stroke-width: 1.2; }
-.pin span { position: absolute; left: 0; right: 0; top: 6px; text-align: center; color: #fff; font: 700 11px/1 system-ui, sans-serif; }
+.pin span { position: absolute; left: 0; right: 0; top: 6px; text-align: center; color: #fff; font: 600 11px/1 system-ui, sans-serif; }
 .pin.done path { fill: #878787; }
 .pin.active svg { transform: scale(1.15); transform-origin: 50% 100%; }
 .pin:focus-visible, button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 2px; }
@@ -932,9 +932,9 @@ const CSS = `
 .editor fieldset input { margin: 0; accent-color: #000; }
 .bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; background: #FFFDF2; border: 1.5px solid #000; border-radius: 999px; pointer-events: auto; max-width: calc(100vw - 24px); flex-wrap: wrap; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
 .bar.mini { padding: 0; border: 0; background: none; box-shadow: none; left: auto; right: 16px; transform: none; }
-.fab { display: flex; align-items: center; gap: 4px; padding: 8px 12px 8px 10px; border-radius: 999px; border: 1.5px solid #000; background: #FFFDF2; cursor: pointer; font: 700 13px/1 system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+.fab { display: flex; align-items: center; gap: 4px; padding: 8px 12px 8px 10px; border-radius: 999px; border: 1.5px solid #000; background: #FFFDF2; cursor: pointer; font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
 .fab svg { width: 16px; height: 20px; } .fab path { fill: #1D4ED8; stroke: #000; }
-.brand b { font-weight: 800; letter-spacing: -.02em; }
+.brand b { font-weight: 600; }
 .brand img { max-height: 24px; max-width: 120px; object-fit: contain; display: block; }
 .count { border: 0; background: none; font: 500 13px/1 ui-monospace, Menlo, monospace; cursor: pointer; padding: 6px; text-decoration: underline; text-underline-offset: 3px; color: #000; }
 .link { font-size: 13px; color: #1D4ED8; padding: 0 4px; }
@@ -954,18 +954,17 @@ const CSS = `
 .tabs button:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 2px; }
 .items { flex: 1; overflow: auto; overscroll-behavior: contain; }
 .items ul { list-style: none; margin: 0; padding: 0; }
-.group { margin: 0; padding: 14px 16px 6px; font: 500 11px/1.3 ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .06em; color: #3a3a36; }
-.group span { text-transform: none; }
+.group { margin: 0; padding: 16px 16px 8px; font: 400 12px/1.3 ui-monospace, Menlo, monospace; color: #3a3a36; }
 .item { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 26px 1fr; column-gap: 12px; row-gap: 5px; width: 100%; padding: 14px 16px; border-bottom: 1px solid rgba(0,0,0,.1); cursor: pointer; }
 .item:hover { background: rgba(29,78,216,.05); }
 .item.active { background: rgba(29,78,216,.09); box-shadow: inset 3px 0 0 #1D4ED8; }
 .item:focus-visible { outline: 3px solid #1D4ED8; outline-offset: -3px; }
 .item > :not(.num) { grid-column: 2; }
-.num { grid-row: 1 / span 3; width: 24px; height: 24px; border-radius: 50%; background: #1D4ED8; color: #fff; font: 700 11px/22px system-ui, sans-serif; text-align: center; border: 1px solid #000; }
+.num { grid-row: 1 / span 3; width: 24px; height: 24px; border-radius: 50%; background: #1D4ED8; color: #fff; font: 600 11px/22px system-ui, sans-serif; text-align: center; border: 1px solid #000; font-variant-numeric: tabular-nums; }
 .num.done { background: #878787; }
 .num.off { background: #fff; color: #000; }
 .who { font-size: 13px; }
-.who b { font-weight: 700; }
+.who b { font-weight: 600; }
 .who small { color: #878787; font-size: 12px; margin-left: 8px; }
 .item .txt { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; word-break: break-word; }
 .tags { display: flex; gap: 6px; flex-wrap: wrap; }
