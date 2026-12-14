@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pintrail – the client portal for freelance web designers</title>
+  <meta name="description" content="Collect content, get feedback on drafts and get the website formally approved – with one link per project. Your client needs no account.">
+  <meta property="og:title" content="Pintrail – the client portal for freelance web designers">
+  <meta property="og:description" content="Content, feedback and approval in place without chasing your client by email.">
+  <meta property="og:type" content="website">
+  <link rel="alternate" hreflang="nb" href="https://pintrail.io/">
+  <link rel="alternate" hreflang="en" href="https://pintrail.io/en">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#innhold">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="logo" href="#" aria-label="Pintrail, back to top">
+        <svg class="logo__pin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C5.9 1 1 5.7 1 11.7 1 19.4 12 29 12 29s11-9.6 11-17.3C23 5.7 18.1 1 12 1z"/><circle cx="12" cy="11.5" r="4"/></svg>
+        <span>Pintrail</span>
+      </a>
+      <nav class="topnav" aria-label="Main menu">
+        <a href="#lopet">How it works</a>
+        <a href="#funksjoner">Features</a>
+        <a href="#pris">Pricing</a>
+        <a href="#sporsmal">FAQ</a>
+        <a href="/lang?to=en&amp;next=/login">Log in</a>
+      </nav>
+      <a class="langlink" href="/" hreflang="nb" lang="nb" title="Les på norsk">NO</a>
+      <a class="btn btn--ghost-light" href="#venteliste">Join the waitlist</a>
+    </div>
+  </header>
+
+  <main id="innhold">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow">Client portal for freelance web designers</p>
+          <h1>One link.<br>The whole client journey</h1>
+          <p class="lede">Collect copy and images, get feedback right on the draft and get the website formally approved – without chasing your client by email and text.</p>
+          <div class="hero__actions">
+            <a class="btn btn--dark" href="#venteliste">Join the waitlist</a>
+            <a class="textlink" href="#lopet">See how it works</a>
+          </div>
+        </div>
+
+        <!-- Interaktiv demo: kommentarvisningen med ekte nettside -->
+        <figure class="demo" aria-label="Try the comment view: a real website with comments from the client">
+          <div class="browser">
+            <div class="browser__bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="browser__url">view.pintrail.io</span>
+            </div>
+            <div class="browser__stage" id="stage">
+              <div class="vw">
+                <aside class="vw__side" aria-label="Comment list">
+                  <p class="vw__studio">Nerlandsrem Systems</p>
+                  <div class="vw__tabs" role="tablist">
+                    <button type="button" role="tab" class="vw__tab" data-tab="open" aria-selected="true"><span id="openCount">3</span> active</button>
+                    <button type="button" role="tab" class="vw__tab" data-tab="done" aria-selected="false"><span id="doneCount">0</span> fixed</button>
+                  </div>
+                  <p class="vw__group">This page · /</p>
+                  <ol class="vw__list" id="list"></ol>
+                </aside>
+                <div class="shot" id="site">
+                  <img src="/demo-kling.webp" width="2000" height="1003" fetchpriority="high" decoding="async" alt="The front page of a client's website: Smarter systems. Simpler work. (in Norwegian)">
+                <span class="hot hot--logo" data-pin-target style="left:9.6%;top:2.2%;width:8%;height:7%" aria-label="The logo"></span>
+                <span class="hot hot--nav" data-pin-target style="left:68%;top:3.6%;width:5.2%;height:3.8%" aria-label="The menu item Løsninger (Solutions)"></span>
+                <span class="hot hot--btn" data-pin-target style="left:82.9%;top:2.4%;width:7.5%;height:6%" aria-label="The button Ta en prat (Let's talk)"></span>
+                <span class="hot hot--h1" data-pin-target style="left:9.4%;top:20%;width:75%;height:30%" aria-label="The headline"></span>
+                <span class="hot hot--lede" data-pin-target style="left:9.4%;top:52%;width:32.5%;height:9.5%" aria-label="The intro text"></span>
+                <span class="hot hot--cta" data-pin-target style="left:9.6%;top:64.8%;width:23.9%;height:8.6%" aria-label="The main call-to-action button"></span>
+                <span class="hot hot--link" data-pin-target style="left:35.2%;top:66.2%;width:11%;height:4.8%" aria-label="The link Se hva vi bygger (See what we build)"></span>
+                <span class="hot hot--card" data-pin-target style="left:9.7%;top:86.3%;width:80.6%;height:13.7%" aria-label="The box Arbeidsflyt i praksis (Workflow in practice)"></span>
+                </div>
+              </div>
+              <div class="pins" id="pins" aria-live="polite"></div>
+              <div class="stamp" id="stamp" hidden>
+                <span class="stamp__title">Approved</span>
+                <span class="stamp__meta" id="stampMeta"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panelet nederst -->
+          <div class="glass" role="toolbar" aria-label="The Pintrail panel">
+            <div class="glass__brand"><span class="glass__logo">Pintrail</span><span class="glass__count" id="count">3 comments</span></div>
+            <div class="glass__actions">
+              <button class="chip" id="addBtn" type="button" aria-pressed="false">Add comment</button>
+              <button class="chip chip--outline" id="approveBtn" type="button">Approve page</button>
+            </div>
+          </div>
+          <figcaption class="demo__hint" id="hint">Try it: press “Add comment” and click anywhere on the page.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- PROBLEMET -->
+    <section class="problem">
+      <div class="wrap">
+        <h2 class="section-title">The project isn't stuck because of the code</h2>
+        <div class="problem__grid">
+          <article class="pain">
+            <p class="pain__quote">“Did you get a chance to send the copy for the About page?”</p>
+            <p>Week three, fourth reminder. The website is done, but it's missing the content only the client has.</p>
+          </article>
+          <article class="pain">
+            <p class="pain__quote">“Can the blue be a bit more blue? See my text.”</p>
+            <p>Feedback arrives by email, text and phone – with no screenshot, no page and no sense of what's urgent.</p>
+          </article>
+          <article class="pain">
+            <p class="pain__quote">“Just one more small thing …”</p>
+            <p>You agreed on two revision rounds. This is the fifth, and nobody is keeping count.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- LØPET -->
+    <section class="trail" id="lopet">
+      <div class="wrap">
+        <p class="eyebrow">How it works</p>
+        <h2 class="section-title">From “send me the copy” to “approved” on the same link</h2>
+        <p class="section-lede">You send the client one link per project. The client never logs in, and everything ends up in one place for you.</p>
+
+        <ol class="trail__steps">
+          <li class="step">
+            <span class="step__pin" aria-hidden="true"><span>1</span></span>
+            <h3>Collection</h3>
+            <p>The client uploads copy and images from a checklist for each page. Reminders go out automatically if nothing happens.</p>
+            <div class="mini mini--checklist" aria-hidden="true">
+              <div class="mini__row"><span class="tick tick--on"></span>Home: title and intro</div>
+              <div class="mini__row"><span class="tick tick--on"></span>About: 150–300 words</div>
+              <div class="mini__row"><span class="tick"></span>About: 1 portrait photo</div>
+              <div class="bar"><span style="width:66%"></span></div>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__pin" aria-hidden="true"><span>2</span></span>
+            <h3>Draft</h3>
+            <p>Add the website address. The client sees it on Pintrail with the comment panel on top, and visitors to the real site see nothing.</p>
+            <code class="mini mini--code" aria-label="Example of the address the client gets">pintrail.io/v/r4m7qz/about</code>
+          </li>
+          <li class="step">
+            <span class="step__pin" aria-hidden="true"><span>3</span></span>
+            <h3>Feedback</h3>
+            <p>The client clicks right on the page and writes a note. Screenshot, page and screen size are saved automatically.</p>
+            <div class="mini mini--note" aria-hidden="true">
+              <span class="tag tag--high">High</span>
+              <span>Swap in the photo of our van</span>
+              <small>/services · 1440 px · Desktop</small>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__pin" aria-hidden="true"><span>4</span></span>
+            <h3>Approval</h3>
+            <p>The client presses “Approved” per page or for the whole website. Name and time are saved, and you get a PDF receipt.</p>
+            <div class="mini mini--receipt" aria-hidden="true">
+              <b>Receipt</b>
+              <span>Home page, version 3</span>
+              <span>Approved by Ola Hansen</span>
+              <span>13 Dec 2026, 14:32</span>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- FUNKSJONER -->
+    <section class="features" id="funksjoner">
+      <div class="wrap">
+        <p class="eyebrow">What you get</p>
+        <h2 class="section-title">Built for freelancers with fixed prices and agreed rounds</h2>
+
+        <div class="feature-grid">
+          <article class="feature feature--wide">
+            <div>
+              <h3>Revision rounds you can count</h3>
+              <p>Set the number of rounds per project. When the client goes past the agreement, the round is marked as extra work – so you can bill it instead of doing it for free.</p>
+            </div>
+            <div class="rounds" aria-label="Example: round 3 of 2 agreed is extra work">
+              <div class="round round--done"><span>Round 1</span><small>Included</small></div>
+              <div class="round round--done"><span>Round 2</span><small>Included</small></div>
+              <div class="round round--extra"><span>Round 3</span><small>Extra work</small></div>
+            </div>
+          </article>
+
+          <article class="feature">
+            <h3>Priority on every note</h3>
+            <p>The client picks how important the change is, so you see what to fix first. No “URGENT!!” in the text.</p>
+            <div class="tags" aria-label="The three priority levels">
+              <span class="tag tag--low">Low</span>
+              <span class="tag tag--mid">Medium</span>
+              <span class="tag tag--high">High</span>
+            </div>
+          </article>
+
+          <article class="feature">
+            <h3>Your logo, not ours</h3>
+            <p>The client portal, the emails, the comment panel and the PDF receipt show your logo and your colours – in English or Norwegian.</p>
+          </article>
+
+          <article class="feature">
+            <h3>Notes that stay put</h3>
+            <p>Each note is attached to an element on the page, not to a pixel position. If we can't find the element after a change, the note goes into a list – never in the wrong place.</p>
+          </article>
+
+          <article class="feature">
+            <h3>One email, not fifteen</h3>
+            <p>Notifications are bundled. If the client adds 15 comments, you get one email when they're done: “Ola added 15 comments.”</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SVART SEKSJON: ingen konto -->
+    <section class="noaccount">
+      <div class="wrap noaccount__grid">
+        <div>
+          <h2>Your client never needs an account</h2>
+          <p>No sign-up, no extension, no app. The client opens the link you send and gets going. You don't need to add anything to the website either.</p>
+        </div>
+        <dl class="links">
+          <div><dt>Your overview</dt><dd><code>pintrail.io/dashboard</code><span>Everything: notes, rounds, approvals</span></dd></div>
+          <div><dt>Client link</dt><dd><code>pintrail.io/k/r4m7qz</code><span>Upload, comment, approve</span></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- PRIS -->
+    <section class="pricing" id="pris">
+      <div class="wrap">
+        <p class="eyebrow">Pricing</p>
+        <h2 class="section-title">The limit is active projects, never comments</h2>
+        <p class="section-lede">No project stops halfway because the client wrote one comment too many.</p>
+
+        <div class="billing">
+          <span class="billing__label" id="billMonthLabel">Monthly</span>
+          <button class="switch" type="button" role="switch" aria-checked="false" id="billSwitch" aria-labelledby="billYearLabel"><span class="switch__knob"></span></button>
+          <span class="billing__label" id="billYearLabel">Yearly <span class="billing__save">save 20%</span></span>
+        </div>
+
+        <div class="plans">
+          <article class="plan">
+            <h3>Free</h3>
+            <p class="plan__price"><span>NOK 0</span></p>
+            <p class="plan__bill">Free forever</p>
+            <p class="plan__fit">To try it on a real project.</p>
+            <ul>
+              <li>1 active project</li>
+              <li>Unlimited clients and comments</li>
+              <li>Comment panel with notes and email alerts</li>
+              <li class="off">Content collection, approval and revision rounds</li>
+            </ul>
+          </article>
+          <article class="plan plan--featured">
+            <p class="plan__badge"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z" fill="currentColor"/></svg>Best value</p>
+            <h3>Solo</h3>
+            <p class="plan__price"><span data-month="199" data-year="159">NOK 199</span>/mo</p>
+            <p class="plan__bill" data-month="Billed monthly" data-year="Billed yearly: NOK 1,908">Billed monthly</p>
+            <p class="plan__fit">For those who work alone.</p>
+            <ul>
+              <li>10 active projects</li>
+              <li>Content checklist with reminders</li>
+              <li>Formal approval with PDF receipt</li>
+              <li>Revision rounds</li>
+              <li>Your own logo and colours</li>
+            </ul>
+          </article>
+          <article class="plan">
+            <h3>Agency</h3>
+            <p class="plan__price"><span data-month="499" data-year="399">NOK 499</span>/mo</p>
+            <p class="plan__bill" data-month="Billed monthly" data-year="Billed yearly: NOK 4,788">Billed monthly</p>
+            <p class="plan__fit">For small agencies of up to five.</p>
+            <ul>
+              <li>Unlimited active projects</li>
+              <li>Everything in Solo, with your own content templates</li>
+              <li>5 team members</li>
+              <li>Your own domain, for example <code>client.youragency.com</code></li>
+              <li>No “Made with Pintrail”</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VENTELISTE -->
+    <section class="waitlist" id="venteliste">
+      <div class="wrap waitlist__grid">
+        <div>
+          <p class="eyebrow">Waitlist</p>
+          <h2 class="section-title">We're building Pintrail together with the first users</h2>
+          <p class="section-lede">Join the list and we'll get in touch before launch. We'd love to hear how you work with your clients today.</p>
+        </div>
+        <form class="form" id="waitlistForm" novalidate>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@youragency.com">
+
+          <fieldset>
+            <legend>How do you work?</legend>
+            <label class="radio"><input type="radio" name="role" value="solo" checked> On my own</label>
+            <label class="radio"><input type="radio" name="role" value="byra"> Agency of 2–5</label>
+            <label class="radio"><input type="radio" name="role" value="annet"> Other</label>
+          </fieldset>
+
+          <label for="platform">What do you mostly build with?</label>
+          <select id="platform" name="platform">
+            <option value="">Choose</option>
+            <option>WordPress</option>
+            <option>Webflow</option>
+            <option>Framer</option>
+            <option value="Egen kode">Custom code</option>
+            <option value="Annet">Other</option>
+          </select>
+
+          <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+          <button class="btn btn--primary" type="submit">Join the waitlist</button>
+          <p class="form__msg" id="formMsg" role="status" aria-live="polite"></p>
+          <p class="form__fine">We only use your email to contact you about Pintrail.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- SPØRSMÅL -->
+    <section class="faq" id="sporsmal">
+      <div class="wrap faq__wrap">
+        <h2 class="section-title">Questions</h2>
+        <div class="faq__list">
+          <details>
+            <summary>Does the client need to install anything or create an account?</summary>
+            <p>No. The client opens the link you send in any browser. You don't need to add code to the website either.</p>
+          </details>
+          <details>
+            <summary>Does it work with WordPress, Webflow and Framer?</summary>
+            <p>Yes. Pintrail shows the website on its own domain, so it works with most public websites, including sites you coded yourself. Pages behind a login don't work yet.</p>
+          </details>
+          <details>
+            <summary>What happens to the notes when I change the page?</summary>
+            <p>Each note remembers the element, the text around it and its position inside the element. If the element is gone, the note goes into a list with a screenshot instead of ending up in the wrong place.</p>
+          </details>
+          <details>
+            <summary>What about comments made on mobile?</summary>
+            <p>The note remembers whether it was made on a phone, tablet or desktop. If the spot doesn't exist in the view you're looking at, the list shows where the note was made.</p>
+          </details>
+          <details>
+            <summary>When is Pintrail coming?</summary>
+            <p>We're building it now and will let the first people from the waitlist in first.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <a class="logo" href="#" aria-label="Pintrail, back to top">
+        <svg class="logo__pin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C5.9 1 1 5.7 1 11.7 1 19.4 12 29 12 29s11-9.6 11-17.3C23 5.7 18.1 1 12 1z"/><circle cx="12" cy="11.5" r="4"/></svg>
+        <span>Pintrail</span>
+      </a>
+      <p>The client portal for freelance web designers. Made in Norway.</p>
+      <p class="footer__small">© 2026 Nerlandsrem Systems · Org. no. 938 135 371 · <a href="/en/privacy">Privacy and cookies</a></p>
+    </div>
+  </footer>
+
+  <!-- Lappeditor (gjenbrukes) -->
+  <template id="editorTpl">
+    <form class="editor" aria-label="New comment">
+      <label class="sr" for="noteText">Comment</label>
+      <textarea id="noteText" rows="2" maxlength="120" placeholder="E.g. change the colour of this text" required></textarea>
+      <fieldset class="prio">
+        <legend>How important?</legend>
+        <label><input type="radio" name="prio" value="low"> Low</label>
+        <label><input type="radio" name="prio" value="mid" checked> Medium</label>
+        <label><input type="radio" name="prio" value="high"> High</label>
+      </fieldset>
+      <div class="editor__row">
+        <button type="button" class="chip chip--outline" data-cancel>Cancel</button>
+        <button type="submit" class="chip">Save note</button>
+      </div>
+    </form>
+  </template>
+
+  <div class="cookie-notice" id="cookieNotice" role="region" aria-label="Only essential cookies" hidden>
+    <button class="cookie-notice__close" type="button" id="cookieClose" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <p class="cookie-notice__title">Only essential cookies</p>
+    <p class="cookie-notice__body">We use them to keep you signed in and show comments on the right page. No tracking, no ads. <a href="/en/privacy#cookies">Read more</a></p>
+    <button class="btn btn--dark btn--sm" type="button" id="cookieOk">OK</button>
+  </div>
+  <script src="/main.js" defer></script>
+</body>
+</html>

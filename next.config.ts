@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
     return { beforeFiles: [
         { source: "/", destination: "/index.html" },
         { source: "/personvern", destination: "/personvern.html" },
+        { source: "/en", destination: "/en/index.html" },
+        { source: "/en/", destination: "/en/index.html" },
+        { source: "/en/privacy", destination: "/en/privacy.html" },
       ], afterFiles: [], fallback: [] };
   },
   async headers() {

@@ -1,31 +1,37 @@
+import { Suspense } from "react";
 import CookieNotice from "@/components/ui/cookies";
 import { Logo } from "@/components/Logo";
 import { SideNav } from "@/components/Tabs";
+import { LangSwitch } from "@/components/LangSwitch";
 import { requireUser, getProfile } from "@/lib/data";
+import { getUi } from "@/lib/uiLang";
 import { logout } from "@/app/auth/actions";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user } = await requireUser();
   const profile = await getProfile();
+  const { lang, tr } = await getUi();
   return (
     <div className="shell">
       <aside className="side">
         <Logo href="/dashboard" />
         <SideNav
+          label={tr.mainMenu}
           items={[
-            { href: "/dashboard", label: "Prosjekter" },
-            { href: "/dashboard/settings", label: "Innstillinger" },
+            { href: "/dashboard", label: tr.projects },
+            { href: "/dashboard/settings", label: tr.settings },
           ]}
         />
         <div className="foot">
           <span>{profile.studio_name || user.email}</span>
+          <Suspense><LangSwitch lang={lang} /></Suspense>
           <form action={logout}>
-            <button type="submit">Logg ut</button>
+            <button type="submit">{tr.logout}</button>
           </form>
         </div>
       </aside>
       <main className="main">{children}</main>
-      <CookieNotice />
+      <CookieNotice lang={lang} />
     </div>
   );
 }

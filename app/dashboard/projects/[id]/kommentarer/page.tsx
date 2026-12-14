@@ -5,10 +5,9 @@ import { env } from "@/lib/env";
 import { viewerUrl } from "@/lib/viewer";
 import { ActionButton } from "@/components/ActionButton";
 import { setCommentStatus } from "@/app/dashboard/actions";
-import { isExtraRound, PRIORITY_RANK, type Comment, type Project } from "@/lib/types";
-
-const PRIO = { high: "Høy", mid: "Middels", low: "Lav" } as const;
-const DEVICE = { desktop: "PC", tablet: "Nettbrett", mobile: "Mobil" } as const;
+import { isExtraRound, PRIORITY_RANK, type Comment, type Lang, type Project } from "@/lib/types";
+import type { UI } from "@/lib/ui";
+import { getUi } from "@/lib/uiLang";
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
 
 export default async function CommentsPage(props: PageProps<"/dashboard/projects/[id]/kommentarer">) {
@@ -16,6 +15,7 @@ export default async function CommentsPage(props: PageProps<"/dashboard/projects
   const sp = await props.searchParams;
   const p = await getOwnProject(id);
   const { comments } = await getProjectData(id);
+  const { lang, tr } = await getUi();
 
   const f = {
     status: one(sp.status) || "open",
@@ -41,97 +41,97 @@ export default async function CommentsPage(props: PageProps<"/dashboard/projects
   return (
     <div className="stack" style={{ gap: 24 }}>
       <form className="filters" method="get">
-        <label className="field"><span>Status</span>
+        <label className="field"><span>{tr.status}</span>
           <select className="select" name="status" defaultValue={f.status}>
-            <option value="open">Åpne ({openCount})</option>
-            <option value="resolved">Rettet</option>
-            <option value="alle">Alle</option>
+            <option value="open">{tr.openN(openCount)}</option>
+            <option value="resolved">{tr.resolved}</option>
+            <option value="alle">{tr.all}</option>
           </select>
         </label>
-        <label className="field"><span>Prioritet</span>
+        <label className="field"><span>{tr.priority}</span>
           <select className="select" name="prio" defaultValue={f.prio}>
-            <option value="">Alle</option>
-            <option value="high">Høy</option>
-            <option value="mid">Middels</option>
-            <option value="low">Lav</option>
+            <option value="">{tr.all}</option>
+            <option value="high">{tr.prio.high}</option>
+            <option value="mid">{tr.prio.mid}</option>
+            <option value="low">{tr.prio.low}</option>
           </select>
         </label>
-        <label className="field"><span>Visning</span>
+        <label className="field"><span>{tr.view}</span>
           <select className="select" name="enhet" defaultValue={f.enhet}>
-            <option value="">Alle</option>
-            <option value="desktop">PC</option>
-            <option value="tablet">Nettbrett</option>
-            <option value="mobile">Mobil</option>
+            <option value="">{tr.all}</option>
+            <option value="desktop">{tr.device.desktop}</option>
+            <option value="tablet">{tr.device.tablet}</option>
+            <option value="mobile">{tr.device.mobile}</option>
           </select>
         </label>
-        <label className="field"><span>Runde</span>
+        <label className="field"><span>{tr.roundLabel}</span>
           <select className="select" name="runde" defaultValue={f.runde}>
-            <option value="">Alle</option>
-            {rounds.map((r) => <option key={r} value={r}>Runde {r}{isExtraRound(r, p.rounds_included) ? " (tillegg)" : ""}</option>)}
+            <option value="">{tr.all}</option>
+            {rounds.map((r) => <option key={r} value={r}>{tr.round(r)}{isExtraRound(r, p.rounds_included) ? tr.extraParen : ""}</option>)}
           </select>
         </label>
-        <label className="field"><span>Side</span>
+        <label className="field"><span>{tr.page}</span>
           <select className="select" name="side" defaultValue={f.side}>
-            <option value="">Alle</option>
+            <option value="">{tr.all}</option>
             {pages.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>
-        <button className="btn btn-outline">Filtrer</button>
+        <button className="btn btn-outline">{tr.filter}</button>
       </form>
 
       {list.length === 0 ? (
         <div className="empty">
-          <h2>{comments.length === 0 ? "Ingen kommentarer ennå" : "Ingen kommentarer passer filteret"}</h2>
+          <h2>{comments.length === 0 ? tr.noComments : tr.noMatch}</h2>
           {comments.length === 0 ? (
-            <p className="muted">Når kunden klikker på testsiden og skriver en lapp, dukker den opp her.</p>
+            <p className="muted">{tr.noCommentsLede}</p>
           ) : (
-            <Link href={`/dashboard/projects/${id}/kommentarer?status=alle`}>Vis alle kommentarer</Link>
+            <Link href={`/dashboard/projects/${id}/kommentarer?status=alle`}>{tr.showAllComments}</Link>
           )}
         </div>
       ) : (
         <div className="list">
-          {list.map((c) => <CommentRow key={c.id} c={c} p={p} shot={c.screenshot_path ? shots[c.screenshot_path] : undefined} />)}
+          {list.map((c) => <CommentRow key={c.id} c={c} p={p} shot={c.screenshot_path ? shots[c.screenshot_path] : undefined} tr={tr} lang={lang} />)}
         </div>
       )}
     </div>
   );
 }
 
-function CommentRow({ c, p, shot }: { c: Comment; p: Project; shot?: string }) {
+function CommentRow({ c, p, shot, tr, lang }: { c: Comment; p: Project; shot?: string; tr: UI; lang: Lang }) {
   const link = viewLink(c, p);
   return (
     <article className="comment">
       <div className="stack-sm" style={{ gap: 10 }}>
         <div className="row" style={{ gap: 8 }}>
-          <span className={`tag tag-${c.priority}`}>{PRIO[c.priority]}</span>
+          <span className={`tag tag-${c.priority}`}>{tr.prio[c.priority]}</span>
           <span className={`badge ${isExtraRound(c.round, p.rounds_included) ? "badge-extra" : ""}`}>
-            Runde {c.round}{isExtraRound(c.round, p.rounds_included) ? " · tillegg" : ""}
+            {tr.round(c.round)}{isExtraRound(c.round, p.rounds_included) ? tr.extraDot : ""}
           </span>
-          {c.status === "resolved" && <span className="badge badge-done">Rettet</span>}
+          {c.status === "resolved" && <span className="badge badge-done">{tr.resolved}</span>}
         </div>
         <p className="note comment-body">{c.body}</p>
         <p className="small muted">
-          {c.author_name}{c.author_role === "owner" ? " (deg)" : ""} · {formatDateTime(c.created_at, "nb")} · <code>{c.page_path}</code>
-          {c.device && ` · ${DEVICE[c.device]}`}{c.viewport_w ? ` ${c.viewport_w} px` : ""}
+          {c.author_name}{c.author_role === "owner" ? tr.you : ""} · {formatDateTime(c.created_at, lang)} · <code>{c.page_path}</code>
+          {c.device && ` · ${tr.device[c.device]}`}{c.viewport_w ? ` ${c.viewport_w} px` : ""}
         </p>
-        {c.text_snippet && <p className="small muted">På teksten: «{c.text_snippet.slice(0, 80)}»</p>}
+        {c.text_snippet && <p className="small muted">{tr.onText(c.text_snippet.slice(0, 80))}</p>}
         <div className="row" style={{ gap: 8 }}>
           {c.status === "open" ? (
-            <ActionButton action={setCommentStatus.bind(null, p.id, c.id, "resolved")} className="btn btn-sm" pendingText="Lagrer …">
-              Merk som rettet
+            <ActionButton action={setCommentStatus.bind(null, p.id, c.id, "resolved")} className="btn btn-sm" pendingText={tr.saving}>
+              {tr.markResolved}
             </ActionButton>
           ) : (
-            <ActionButton action={setCommentStatus.bind(null, p.id, c.id, "open")} pendingText="Lagrer …">
-              Åpne igjen
+            <ActionButton action={setCommentStatus.bind(null, p.id, c.id, "open")} pendingText={tr.saving}>
+              {tr.reopen}
             </ActionButton>
           )}
-          {link && <a className="btn btn-outline btn-sm" href={link} target="_blank" rel="noreferrer">Vis på siden</a>}
+          {link && <a className="btn btn-outline btn-sm" href={link} target="_blank" rel="noreferrer">{tr.showOnPage}</a>}
         </div>
       </div>
       {shot && (
-        <a href={shot} target="_blank" rel="noreferrer" aria-label="Åpne skjermbildet i full størrelse">
+        <a href={shot} target="_blank" rel="noreferrer" aria-label={tr.openShot}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="thumb" src={shot} alt={`Skjermbilde av området kunden kommenterte på ${c.page_path}`} />
+          <img className="thumb" src={shot} alt={tr.shotAlt(c.page_path)} />
         </a>
       )}
     </article>

@@ -1,37 +1,49 @@
 "use client";
 import { useActionState } from "react";
 import { updateProfile, type FormState } from "@/app/dashboard/actions";
-import type { Profile } from "@/lib/types";
+import type { Lang, Profile } from "@/lib/types";
+import { ui } from "@/lib/ui";
 
-export function ProfileForm({ profile, logo }: { profile: Profile; logo: string | null }) {
+export function ProfileForm({ profile, logo, lang = "nb" }: { profile: Profile; logo: string | null; lang?: Lang }) {
+  const tr = ui(lang);
   const [state, action, pending] = useActionState<FormState, FormData>(updateProfile, {});
   return (
     <form action={action} className="stack" style={{ maxWidth: 560 }}>
       <label className="field">
-        <span>Firmanavn</span>
+        <span>{tr.studio}</span>
         <input className="input" name="studio_name" required maxLength={80} defaultValue={profile.studio_name} />
-        <span className="hint">Vises i kundeportalen, i e-poster til kunden og i kommentarpanelet.</span>
+        <span className="hint">{tr.studioSettingsHint}</span>
       </label>
       <div className="field">
-        <span className="label">Logo</span>
+        <span className="label">{tr.logo}</span>
         {logo && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={logo} alt="Logoen din" style={{ maxHeight: 56, maxWidth: 220, objectFit: "contain", alignSelf: "flex-start" }} />
+          <img src={logo} alt={tr.logoAlt} style={{ maxHeight: 56, maxWidth: 220, objectFit: "contain", alignSelf: "flex-start" }} />
         )}
-        <input className="input" type="file" name="logo" accept="image/png,image/jpeg,image/svg+xml,image/webp" aria-label="Last opp logo" />
-        <span className="hint">PNG, JPG, SVG eller WebP, maks 2 MB.</span>
-        {logo && <label className="row small"><input type="checkbox" name="remove_logo" /> Fjern logoen</label>}
+        <input className="input" type="file" name="logo" accept="image/png,image/jpeg,image/svg+xml,image/webp" aria-label={tr.uploadLogo} />
+        <span className="hint">{tr.logoHint}</span>
+        {logo && <label className="row small"><input type="checkbox" name="remove_logo" /> {tr.removeLogo}</label>}
       </div>
-      <label className="field" style={{ maxWidth: 260 }}>
-        <span>Standardspråk for nye prosjekter</span>
-        <select className="select" name="language" defaultValue={profile.language}>
-          <option value="nb">Norsk</option>
-          <option value="en">Engelsk</option>
-        </select>
-      </label>
+      <div className="grid-2" style={{ maxWidth: 560 }}>
+        <label className="field">
+          <span>{tr.defaultLang}</span>
+          <select className="select" name="language" defaultValue={profile.language}>
+            <option value="nb">{tr.langNb}</option>
+            <option value="en">{tr.langEn}</option>
+          </select>
+        </label>
+        <label className="field">
+          <span>{tr.appLang}</span>
+          <select className="select" name="ui_lang" defaultValue={lang}>
+            <option value="nb">Norsk</option>
+            <option value="en">English</option>
+          </select>
+          <span className="hint">{tr.appLangHint}</span>
+        </label>
+      </div>
       {state.error && <p className="error" role="alert">{state.error}</p>}
       {state.ok && <p className="ok" role="status">{state.ok}</p>}
-      <div><button className="btn btn-primary" disabled={pending}>{pending ? "Lagrer …" : "Lagre"}</button></div>
+      <div><button className="btn btn-primary" disabled={pending}>{pending ? tr.saving : tr.save}</button></div>
     </form>
   );
 }

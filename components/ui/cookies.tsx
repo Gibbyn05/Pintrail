@@ -21,7 +21,7 @@ const text = {
     body: "We use them to keep you signed in and show comments on the right page. No tracking, no ads.",
     ok: "OK",
     close: "Close",
-    more: "Read more (Norwegian)",
+    more: "Read more",
   },
 };
 
@@ -55,7 +55,7 @@ export default function CookieNotice({ lang = "nb" }: { lang?: Lang }) {
       </button>
       <p className="cookie-notice__title">{tr.title}</p>
       <p className="cookie-notice__body">
-        {tr.body} <a href="/personvern#cookies">{tr.more}</a>
+        {tr.body} <a href={lang === "en" ? "/en/privacy#cookies" : "/personvern#cookies"}>{tr.more}</a>
       </p>
       <button
         type="button"

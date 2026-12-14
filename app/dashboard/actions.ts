@@ -9,6 +9,9 @@ import { t } from "@/lib/i18n";
 import { env } from "@/lib/env";
 import { cleanEmails, emailList, MAX_EMAILS } from "@/lib/emails";
 import type { Lang } from "@/lib/types";
+import { getUi } from "@/lib/uiLang";
+import { cookies } from "next/headers";
+import { ui, UI_COOKIE } from "@/lib/ui";
 
 export type FormState = { error?: string; ok?: string };
 
@@ -40,10 +43,11 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
   const client = str(f, "client_name", 120);
   const email = cleanEmails(str(f, "client_email", 2000));
   const staging = cleanUrl(str(f, "staging_url", 500));
-  if (!name) return { error: "Gi prosjektet et navn." };
-  if (!client) return { error: "Skriv inn navnet på kunden." };
-  if (email === false) return { error: `En av e-postadressene ser ikke riktig ut (maks ${MAX_EMAILS}, skill dem med komma).` };
-  if (staging === false) return { error: "Adressen til testsiden ser ikke riktig ut. Eksempel: https://test.kunde.no" };
+  const { tr } = await getUi();
+  if (!name) return { error: tr.errProjectName };
+  if (!client) return { error: tr.errClientName };
+  if (email === false) return { error: tr.errEmails(MAX_EMAILS) };
+  if (staging === false) return { error: tr.errStaging };
 
   const { data, error } = await supabase
     .from("projects")
@@ -58,12 +62,12 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
     })
     .select("id")
     .single();
-  if (error || !data) return { error: "Kunne ikke lage prosjektet. Prøv igjen." };
+  if (error || !data) return { error: tr.errCreateProject };
 
   const items = questions(f.get("items"));
   if (items.length) {
     await supabase.from("checklist_items").insert(
-      items.map((it, i) => ({ project_id: data.id, page: it.page || "Generelt", title: it.title, hint: it.hint || null, kind: it.kind, sort: i })),
+      items.map((it, i) => ({ project_id: data.id, page: it.page || generalPage(lang(str(f, "language"))), title: it.title, hint: it.hint || null, kind: it.kind, sort: i })),
     );
   }
   redirect(`/dashboard/projects/${data.id}`);
@@ -77,9 +81,10 @@ export async function updateProject(_: FormState, f: FormData): Promise<FormStat
   const client = str(f, "client_name", 120);
   const email = cleanEmails(str(f, "client_email", 2000));
   const staging = cleanUrl(str(f, "staging_url", 500));
-  if (!name || !client) return { error: "Prosjektnavn og kundens navn må fylles ut." };
-  if (email === false) return { error: `En av e-postadressene ser ikke riktig ut (maks ${MAX_EMAILS}, skill dem med komma).` };
-  if (staging === false) return { error: "Adressen til testsiden ser ikke riktig ut." };
+  const { tr } = await getUi();
+  if (!name || !client) return { error: tr.errNameClient };
+  if (email === false) return { error: tr.errEmails(MAX_EMAILS) };
+  if (staging === false) return { error: tr.errStaging };
   const { error } = await supabase
     .from("projects")
     .update({
@@ -92,9 +97,9 @@ export async function updateProject(_: FormState, f: FormData): Promise<FormStat
       language: lang(str(f, "language")),
     })
     .eq("id", id);
-  if (error) return { error: "Kunne ikke lagre endringene." };
+  if (error) return { error: tr.errSave };
   revalidatePath(`/dashboard/projects/${id}`, "layout");
-  return { ok: "Lagret." };
+  return { ok: tr.saved };
 }
 
 export async function setArchived(id: string, archived: boolean) {
@@ -139,8 +144,9 @@ export async function sendInvite(_: FormState, f: FormData): Promise<FormState> 
   const id = str(f, "id", 40);
   const p = await getOwnProject(id);
   const email = cleanEmails(str(f, "emails", 2000));
-  if (email === null) return { error: "Skriv inn minst én e-postadresse." };
-  if (email === false) return { error: `En av e-postadressene ser ikke riktig ut (maks ${MAX_EMAILS}, skill dem med komma).` };
+  const msg = (await getUi()).tr;
+  if (email === null) return { error: msg.errOneEmail };
+  if (email === false) return { error: msg.errEmails(MAX_EMAILS) };
   const { supabase, user } = await requireUser();
   // Husk adressene, så påminnelser og «rettet»-beskjeder går til de samme
   if (email !== p.client_email) {
@@ -160,21 +166,22 @@ export async function sendInvite(_: FormState, f: FormData): Promise<FormState> 
   })));
   const ok = to.filter((_, i) => results[i]);
   const failed = to.filter((_, i) => !results[i]);
-  if (!ok.length) return { error: "E-posten ble ikke sendt. Sjekk at RESEND_API_KEY er satt." };
-  if (failed.length) return { error: `Sendt til ${ok.join(", ")}, men ikke til ${failed.join(", ")}.` };
-  return { ok: `Lenken er sendt til ${ok.join(", ")}.` };
+  if (!ok.length) return { error: msg.errMailNotSent };
+  if (failed.length) return { error: msg.partlySent(ok.join(", "), failed.join(", ")) };
+  return { ok: msg.linkSent(ok.join(", ")) };
 }
 
 // ---------- Sjekkliste ----------
 
 export async function addChecklistItem(_: FormState, f: FormData): Promise<FormState> {
   const id = str(f, "project_id", 40);
-  await getOwnProject(id);
+  const proj = await getOwnProject(id);
   const { supabase } = await requireUser();
-  const page = str(f, "page", 80) || "Generelt";
+  const { tr } = await getUi();
+  const page = str(f, "page", 80) || generalPage(proj.language);
   const title = str(f, "title", 120);
   const kind = str(f, "kind");
-  if (!title) return { error: "Skriv spørsmålet eller hva kunden skal levere." };
+  if (!title) return { error: tr.errQuestion };
   const { count } = await supabase.from("checklist_items").select("id", { count: "exact", head: true }).eq("project_id", id);
   await supabase.from("checklist_items").insert({
     project_id: id,
@@ -185,7 +192,7 @@ export async function addChecklistItem(_: FormState, f: FormData): Promise<FormS
     sort: count ?? 0,
   });
   revalidatePath(`/dashboard/projects/${id}`, "layout");
-  return { ok: "Lagt til." };
+  return { ok: tr.addedOk };
 }
 
 export async function deleteChecklistItem(projectId: string, itemId: string) {
@@ -229,26 +236,34 @@ export async function setCommentStatus(projectId: string, commentId: string, sta
 export async function updateProfile(_: FormState, f: FormData): Promise<FormState> {
   const { supabase, user } = await requireUser();
   const studio = str(f, "studio_name", 80);
-  if (!studio) return { error: "Skriv inn firmanavnet ditt." };
+  const uiLang = lang(str(f, "ui_lang"));
+  const tr = ui(f.has("ui_lang") ? uiLang : (await getUi()).lang);
+  if (!studio) return { error: tr.errStudioName };
   const update: Record<string, unknown> = { studio_name: studio, language: lang(str(f, "language")) };
 
   const logo = f.get("logo");
   if (logo instanceof File && logo.size > 0) {
-    if (logo.size > 2 * 1024 * 1024) return { error: "Logoen kan være maks 2 MB." };
-    if (!/^image\/(png|jpeg|svg\+xml|webp)$/.test(logo.type)) return { error: "Logoen må være PNG, JPG, SVG eller WebP." };
+    if (logo.size > 2 * 1024 * 1024) return { error: tr.errLogoSize };
+    if (!/^image\/(png|jpeg|svg\+xml|webp)$/.test(logo.type)) return { error: tr.errLogoType };
     const ext = logo.type === "image/svg+xml" ? "svg" : logo.type.split("/")[1].replace("jpeg", "jpg");
     const path = `${user.id}/logo-${Date.now()}.${ext}`;
     const { error } = await admin().storage.from("logos").upload(path, logo, { contentType: logo.type, upsert: true });
-    if (error) return { error: "Kunne ikke laste opp logoen." };
+    if (error) return { error: tr.errLogoUpload };
     update.logo_path = path;
   }
   if (f.get("remove_logo") === "on") update.logo_path = null;
 
   const { error } = await supabase.from("profiles").update(update).eq("id", user.id);
-  if (error) return { error: "Kunne ikke lagre." };
-  revalidatePath("/dashboard", "layout");
-  return { ok: "Lagret." };
+  if (error) return { error: tr.errSaveShort };
+  if (f.has("ui_lang")) {
+    (await cookies()).set(UI_COOKIE, uiLang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", secure: env.appUrl().startsWith("https:") });
+  }
+  revalidatePath("/", "layout");
+  return { ok: tr.saved };
 }
+
+// Standardsiden for spørsmål uten side, på kundens språk.
+const generalPage = (l: Lang) => (l === "en" ? "General" : "Generelt");
 
 // Spørsmålene fra skjemaet for nytt prosjekt (JSON fra QuestionsEditor).
 function questions(v: FormDataEntryValue | null) {

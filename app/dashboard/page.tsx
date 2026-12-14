@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/data";
 import { isExtraRound, type Project } from "@/lib/types";
+import { getUi } from "@/lib/uiLang";
 
-export const metadata: Metadata = { title: "Prosjekter" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { tr } = await getUi();
+  return { title: tr.projects };
+}
 
 type Agg = { done: number; total: number; high: number; mid: number; low: number; approved: boolean };
 
@@ -11,6 +15,7 @@ export default async function ProjectsPage(props: PageProps<"/dashboard">) {
   const sp = await props.searchParams;
   const showArchived = sp.vis === "arkiv";
   const { supabase } = await requireUser();
+  const { tr } = await getUi();
   const { data } = await supabase
     .from("projects")
     .select("*")
@@ -35,19 +40,19 @@ export default async function ProjectsPage(props: PageProps<"/dashboard">) {
     <>
       <div className="page-head">
         <div className="stack-sm">
-          <h1>{showArchived ? "Arkiverte prosjekter" : "Prosjekter"}</h1>
+          <h1>{showArchived ? tr.archivedProjects : tr.projects}</h1>
           <p className="muted small">
-            {showArchived ? <Link href="/dashboard">Vis aktive prosjekter</Link> : <Link href="/dashboard?vis=arkiv">Vis arkiverte</Link>}
+            {showArchived ? <Link href="/dashboard">{tr.showActive}</Link> : <Link href="/dashboard?vis=arkiv">{tr.showArchived}</Link>}
           </p>
         </div>
-        {!showArchived && <Link className="btn btn-primary" href="/dashboard/projects/new">Nytt prosjekt</Link>}
+        {!showArchived && <Link className="btn btn-primary" href="/dashboard/projects/new">{tr.newProject}</Link>}
       </div>
 
       {projects.length === 0 ? (
         <div className="empty">
-          <h2>{showArchived ? "Ingen arkiverte prosjekter" : "Lag ditt første prosjekt"}</h2>
+          <h2>{showArchived ? tr.noArchived : tr.firstProject}</h2>
           {!showArchived && (
-            <p className="muted">Du får én lenke til kunden og én skriptlinje til testsiden. Kunden trenger ingen konto.</p>
+            <p className="muted">{tr.firstProjectLede}</p>
           )}
         </div>
       ) : (
@@ -63,22 +68,22 @@ export default async function ProjectsPage(props: PageProps<"/dashboard">) {
                   <span className="muted small">{p.client_name}</span>
                 </div>
                 <div className="stack-sm" style={{ gap: 6 }}>
-                  <span className="small">Innhold {a.total ? `${a.done}/${a.total}` : "–"}</span>
+                  <span className="small">{tr.contentShort} {a.total ? `${a.done}/${a.total}` : "–"}</span>
                   <div className="progress" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
                 </div>
                 <div className="row" style={{ gap: 6 }}>
-                  {open === 0 ? <span className="small muted">Ingen åpne kommentarer</span> : (
+                  {open === 0 ? <span className="small muted">{tr.noOpenComments}</span> : (
                     <>
-                      {a.high > 0 && <span className="tag tag-high">{a.high} høy</span>}
-                      {a.mid > 0 && <span className="tag tag-mid">{a.mid} middels</span>}
-                      {a.low > 0 && <span className="tag tag-low">{a.low} lav</span>}
+                      {a.high > 0 && <span className="tag tag-high">{a.high} {tr.prioCount.high}</span>}
+                      {a.mid > 0 && <span className="tag tag-mid">{a.mid} {tr.prioCount.mid}</span>}
+                      {a.low > 0 && <span className="tag tag-low">{a.low} {tr.prioCount.low}</span>}
                     </>
                   )}
                 </div>
                 <div className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
-                  {a.approved ? <span className="badge badge-done">Godkjent</span> : (
+                  {a.approved ? <span className="badge badge-done">{tr.approved}</span> : (
                     <span className={`badge ${isExtraRound(p.current_round, p.rounds_included) ? "badge-extra" : ""}`}>
-                      Runde {p.current_round} av {p.rounds_included}
+                      {tr.roundOf(p.current_round, p.rounds_included)}
                     </span>
                   )}
                 </div>

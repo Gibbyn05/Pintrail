@@ -1,7 +1,10 @@
 "use client";
 import { useState } from "react";
+import type { Lang } from "@/lib/types";
+import { ui } from "@/lib/ui";
 
-export function CopyField({ value, label }: { value: string; label: string }) {
+export function CopyField({ value, label, lang = "nb" }: { value: string; label: string; lang?: Lang }) {
+  const tr = ui(lang);
   const [copied, setCopied] = useState(false);
   return (
     <div className="copy">
@@ -19,7 +22,7 @@ export function CopyField({ value, label }: { value: string; label: string }) {
           }
         }}
       >
-        {copied ? "Kopiert" : "Kopier"}
+        {copied ? tr.copied : tr.copy}
       </button>
     </div>
   );

@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   const ok = await sendEmail({
     to,
     subject: `Ny på ventelisten: ${email}`,
-    text: `E-post: ${email}\nJobber: ${clean(body.role, 20) || "-"}\nPlattform: ${clean(body.platform, 40) || "-"}`,
+    text: `E-post: ${email}\nJobber: ${clean(body.role, 20) || "-"}\nPlattform: ${clean(body.platform, 40) || "-"}\nSpråk: ${body.lang === "en" ? "engelsk" : "norsk"}`,
     replyTo: email,
   });
   return ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "Kunne ikke lagre påmeldingen." }, { status: 502 });

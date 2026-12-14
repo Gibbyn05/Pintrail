@@ -1,6 +1,11 @@
 /* Pintrail – interaktiv demo av kommentarvisningen + ventelisteskjema */
+
+// Landingssiden finnes på norsk (/) og engelsk (/en). L(norsk, engelsk) velger tekst etter sidens språk.
+const EN = document.documentElement.lang === "en";
+const L = (nb, en) => (EN ? en : nb);
+
 (() => {
-  const PRIO_LABEL = { low: "Lav", mid: "Middels", high: "Høy" };
+  const PRIO_LABEL = L({ low: "Lav", mid: "Middels", high: "Høy" }, { low: "Low", mid: "Medium", high: "High" });
   const PIN_PATH = "M13 1C6.4 1 1 6.1 1 12.6 1 21 13 31 13 31s12-10 12-18.4C25 6.1 19.6 1 13 1z";
 
   const stage = document.getElementById("stage");
@@ -24,9 +29,9 @@
   // Hver lapp er knyttet til et område på siden og en posisjon i prosent inni det,
   // slik produktet gjør det – derfor følger lappene med når demoen endrer størrelse.
   const notes = [
-    { el: ".hot--card", x: 0.62, y: 0.45, text: "Endre fargen til rød.", prio: "mid", when: "for 3 timer siden" },
-    { el: ".hot--link", x: 0.18, y: 0.02, text: "Endre til «Se hva vi kan gjøre»", prio: "high", when: "for 3 timer siden" },
-    { el: ".hot--cta", x: 0.6, y: 0.04, text: "Sentrer teksten", prio: "high", when: "for 2 timer siden" },
+    { el: ".hot--card", x: 0.62, y: 0.45, text: L("Endre fargen til rød.", "Change the colour to red."), prio: "mid", when: L("for 3 timer siden", "3 hours ago") },
+    { el: ".hot--link", x: 0.18, y: 0.02, text: L("Endre til «Se hva vi kan gjøre»", "Change to “See what we can do”"), prio: "high", when: L("for 3 timer siden", "3 hours ago") },
+    { el: ".hot--cta", x: 0.6, y: 0.04, text: L("Sentrer teksten", "Centre the text"), prio: "high", when: L("for 2 timer siden", "2 hours ago") },
   ].map((n) => ({ ...n, el: site.querySelector(n.el), done: false }));
 
   let openIndex = 1;
@@ -69,7 +74,7 @@
     if (!shown.length) {
       const li = document.createElement("li");
       li.className = "vw__empty";
-      li.textContent = tab === "done" ? "Ingen rettede ennå." : "Ingen åpne kommentarer.";
+      li.textContent = tab === "done" ? L("Ingen rettede ennå.", "Nothing fixed yet.") : L("Ingen åpne kommentarer.", "No open comments.");
       list.appendChild(li);
     }
     for (const [note, i] of shown) {
@@ -87,7 +92,7 @@
     const active = notes.filter((n) => !n.done).length;
     openCount.textContent = active;
     doneCount.textContent = notes.length - active;
-    countEl.textContent = `${active} ${active === 1 ? "kommentar" : "kommentarer"}`;
+    countEl.textContent = `${active} ${active === 1 ? L("kommentar", "comment") : L("kommentarer", "comments")}`;
     tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === tab)));
   }
 
@@ -102,7 +107,7 @@
       pin.className = "pin" + (i === newIndex ? " is-new" : "");
       pin.style.left = p.x + "px";
       pin.style.top = p.y + "px";
-      pin.setAttribute("aria-label", `Kommentar ${i + 1}, prioritet ${PRIO_LABEL[note.prio].toLowerCase()}: ${note.text}`);
+      pin.setAttribute("aria-label", `${L("Kommentar", "Comment")} ${i + 1}, ${L("prioritet", "priority")} ${PRIO_LABEL[note.prio].toLowerCase()}: ${note.text}`);
       pin.setAttribute("aria-expanded", String(openIndex === i));
       pin.innerHTML = pinSvg(i + 1);
       pin.addEventListener("click", (e) => { e.stopPropagation(); open(i); });
@@ -113,19 +118,19 @@
         box.className = "note";
         const head = document.createElement("div");
         head.className = "note__head";
-        head.innerHTML = `<span>Ola Hansen · Runde 1</span><span class="tag tag--${note.prio}">${PRIO_LABEL[note.prio]}</span>`;
+        head.innerHTML = `<span>Ola Hansen · ${L("Runde 1", "Round 1")}</span><span class="tag tag--${note.prio}">${PRIO_LABEL[note.prio]}</span>`;
         const body = document.createElement("p");
         body.textContent = note.text;
         const done = document.createElement("button");
         done.type = "button";
         done.className = "chip note__done";
-        done.textContent = "Merk som rettet";
+        done.textContent = L("Merk som rettet", "Mark as fixed");
         done.addEventListener("click", (e) => {
           e.stopPropagation();
           note.done = true;
           openIndex = -1;
           render();
-          hint.textContent = "Rettet. Kunden får beskjed på e-post om at endringene er gjort.";
+          hint.textContent = L("Rettet. Kunden får beskjed på e-post om at endringene er gjort.", "Fixed. The client gets an email saying the changes are done.");
         });
         box.append(head, body, done);
         box.addEventListener("click", (e) => e.stopPropagation());
@@ -141,10 +146,10 @@
     targets().forEach((t) => (on ? t.setAttribute("tabindex", "0") : t.removeAttribute("tabindex")));
     stage.classList.toggle("is-adding", on);
     addBtn.setAttribute("aria-pressed", String(on));
-    addBtn.textContent = on ? "Klikk på siden …" : "Legg til kommentar";
+    addBtn.textContent = on ? L("Klikk på siden …", "Click the page …") : L("Legg til kommentar", "Add comment");
     hint.textContent = on
-      ? "Klikk der du vil kommentere på nettsiden. Trykk Esc for å avbryte."
-      : "Prøv selv: trykk «Legg til kommentar» og klikk et sted på siden.";
+      ? L("Klikk der du vil kommentere på nettsiden. Trykk Esc for å avbryte.", "Click where you want to comment on the website. Press Esc to cancel.")
+      : L("Prøv selv: trykk «Legg til kommentar» og klikk et sted på siden.", "Try it: press “Add comment” and click anywhere on the page.");
     if (on) { closeEditor(); openIndex = -1; render(); }
   }
 
@@ -180,12 +185,12 @@
       const text = ta.value.trim();
       if (!text) { ta.focus(); return; }
       const prio = editor.querySelector('input[name="prio"]:checked').value;
-      notes.push({ el, x: rx, y: ry, text, prio, when: "akkurat nå", done: false });
+      notes.push({ el, x: rx, y: ry, text, prio, when: L("akkurat nå", "just now"), done: false });
       openIndex = notes.length - 1;
       tab = "open";
       closeEditor();
       render(openIndex);
-      hint.textContent = "Lagret. Lappen står i listen, og selgeren får én samlet e-post når kunden er ferdig.";
+      hint.textContent = L("Lagret. Lappen står i listen, og selgeren får én samlet e-post når kunden er ferdig.", "Saved. The note is in the list, and the designer gets one combined email when the client is done.");
       addBtn.focus();
     });
     ta.addEventListener("keydown", (e) => {
@@ -232,17 +237,17 @@
   approveBtn.addEventListener("click", () => {
     if (!stamp.hidden) {
       stamp.hidden = true;
-      approveBtn.textContent = "Godkjenn siden";
-      hint.textContent = "Godkjenningen er trukket tilbake.";
+      approveBtn.textContent = L("Godkjenn siden", "Approve page");
+      hint.textContent = L("Godkjenningen er trukket tilbake.", "The approval has been withdrawn.");
       return;
     }
     const d = new Date();
     const pad = (v) => String(v).padStart(2, "0");
-    stampMeta.textContent = `Ola Hansen\n${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} kl. ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    stampMeta.textContent = `Ola Hansen\n${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${L("kl. ", "")}${pad(d.getHours())}:${pad(d.getMinutes())}`;
     stampMeta.style.whiteSpace = "pre-line";
     stamp.hidden = false;
-    approveBtn.textContent = "Angre godkjenning";
-    hint.textContent = "Godkjent. Navn og tidspunkt lagres, og selgeren får en kvittering i PDF.";
+    approveBtn.textContent = L("Angre godkjenning", "Undo approval");
+    hint.textContent = L("Godkjent. Navn og tidspunkt lagres, og selgeren får en kvittering i PDF.", "Approved. Name and time are saved, and the designer gets a PDF receipt.");
   });
 
   if ("ResizeObserver" in window) new ResizeObserver(() => { if (!editor) render(); }).observe(stage);
@@ -269,13 +274,13 @@
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!email.value.trim() || !email.checkValidity()) {
-      show("Skriv inn en gyldig e-postadresse, for eksempel navn@firma.no.", true);
+      show(L("Skriv inn en gyldig e-postadresse, for eksempel navn@firma.no.", "Enter a valid email address, for example name@company.com."), true);
       email.focus();
       return;
     }
-    const data = Object.fromEntries(new FormData(form));
+    const data = { ...Object.fromEntries(new FormData(form)), lang: EN ? "en" : "nb" };
     btn.disabled = true;
-    show("Sender …");
+    show(L("Sender …", "Sending …"));
     try {
       const res = await fetch("/api/waitlist", {
         method: "POST",
@@ -284,9 +289,9 @@
       });
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
-      show("Takk, du står på ventelisten. Vi tar kontakt før lansering.");
+      show(L("Takk, du står på ventelisten. Vi tar kontakt før lansering.", "Thanks, you're on the waitlist. We'll be in touch before launch."));
     } catch (err) {
-      show("Vi fikk ikke lagret påmeldingen. Prøv igjen om litt.", true);
+      show(L("Vi fikk ikke lagret påmeldingen. Prøv igjen om litt.", "We couldn't save your sign-up. Please try again shortly."), true);
     } finally {
       btn.disabled = false;
     }
@@ -318,10 +323,10 @@
   const prices = Array.from(document.querySelectorAll(".plan__price span[data-month]"));
   const bills = Array.from(document.querySelectorAll(".plan__bill[data-month]"));
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const fmt = (v) => `${Math.round(v)} kr`;
+  const fmt = (v) => (EN ? `NOK ${Math.round(v)}` : `${Math.round(v)} kr`);
 
   function animate(el, to) {
-    const from = parseFloat(el.textContent) || 0;
+    const from = parseFloat(el.textContent.replace(/[^\d.]/g, "")) || 0;
     if (calm) { el.textContent = fmt(to); return; }
     const t0 = performance.now();
     const step = (t) => {

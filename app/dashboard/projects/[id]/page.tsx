@@ -8,12 +8,14 @@ import { CopyField } from "@/components/CopyField";
 import { ActionButton } from "@/components/ActionButton";
 import { startNextRound } from "@/app/dashboard/actions";
 import { SendInviteForm } from "@/components/SendInviteForm";
+import { getUi } from "@/lib/uiLang";
 
 export default async function ProjectOverview(props: PageProps<"/dashboard/projects/[id]">) {
   const { id } = await props.params;
   const p = await getOwnProject(id);
   const { items, comments, approvals } = await getProjectData(id);
   const app = env.appUrl();
+  const { lang, tr } = await getUi();
 
   const done = items.filter((i) => i.done).length;
   const open = comments.filter((c) => c.status === "open");
@@ -32,24 +34,24 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
       {/* Status */}
       <section className="grid-3">
         <Link href={`/dashboard/projects/${id}/innhold`} className="card stat">
-          <span className="label">Innhold</span>
-          <strong>{items.length ? `${done} av ${items.length}` : "Ingen spørsmål"}</strong>
+          <span className="label">{tr.content}</span>
+          <strong>{items.length ? tr.xOfY(done, items.length) : tr.noQuestions}</strong>
           {items.length > 0 && <div className="progress"><span style={{ width: `${Math.round((done / items.length) * 100)}%` }} /></div>}
         </Link>
         <Link href={`/dashboard/projects/${id}/kommentarer`} className="card stat">
-          <span className="label">Åpne kommentarer</span>
+          <span className="label">{tr.openComments}</span>
           <strong>{open.length}</strong>
           <span className="row" style={{ gap: 6 }}>
             {(["high", "mid", "low"] as const).map((pr) => {
               const n = open.filter((c) => c.priority === pr).length;
-              return n ? <span key={pr} className={`tag tag-${pr}`}>{n} {pr === "high" ? "høy" : pr === "mid" ? "middels" : "lav"}</span> : null;
+              return n ? <span key={pr} className={`tag tag-${pr}`}>{n} {tr.prioCount[pr]}</span> : null;
             })}
           </span>
         </Link>
         <Link href={`/dashboard/projects/${id}/godkjenning`} className="card stat">
-          <span className="label">Godkjenning</span>
-          <strong>{fullApproval ? "Godkjent" : approvals.length ? `${approvals.length} ${approvals.length === 1 ? "side" : "sider"} godkjent` : "Ikke godkjent ennå"}</strong>
-          {fullApproval && <span className="small muted">{fullApproval.approver_name}, {formatDateTime(fullApproval.approved_at, "nb")}</span>}
+          <span className="label">{tr.approval}</span>
+          <strong>{fullApproval ? tr.approved : approvals.length ? tr.pagesApproved(approvals.length) : tr.notApproved}</strong>
+          {fullApproval && <span className="small muted">{fullApproval.approver_name}, {formatDateTime(fullApproval.approved_at, lang)}</span>}
         </Link>
       </section>
 
@@ -57,19 +59,19 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
       <section className="card stack">
         <div className="spread">
           <div className="stack-sm" style={{ gap: 4 }}>
-            <h2>Endringsrunde {p.current_round} av {p.rounds_included} avtalte</h2>
+            <h2>{tr.roundHeading(p.current_round, p.rounds_included)}</h2>
             <p className="muted small">
-              {thisRound.length} {thisRound.length === 1 ? "kommentar" : "kommentarer"} i denne runden.
-              {extra && " Denne runden er utover avtalen og merkes som tilleggsarbeid."}
+              {tr.commentsThisRound(thisRound.length)}
+              {extra && tr.extraRoundNote}
             </p>
           </div>
-          {extra ? <span className="badge badge-extra">Tilleggsarbeid</span> : <span className="badge">Inkludert</span>}
+          {extra ? <span className="badge badge-extra">{tr.extraWork}</span> : <span className="badge">{tr.included}</span>}
         </div>
-        <div className="rounds-bar" aria-label="Runder">
+        <div className="rounds-bar" aria-label={tr.roundsAria}>
           {Array.from({ length: Math.max(p.rounds_included, p.current_round) }, (_, i) => i + 1).map((r) => (
             <span key={r} className={`round-chip ${r === p.current_round ? "is-current" : ""} ${isExtraRound(r, p.rounds_included) ? "is-extra" : ""}`}>
-              Runde {r}
-              <small>{isExtraRound(r, p.rounds_included) ? "Tillegg" : "Inkludert"}</small>
+              {tr.round(r)}
+              <small>{isExtraRound(r, p.rounds_included) ? tr.extra : tr.included}</small>
             </span>
           ))}
         </div>
@@ -77,47 +79,47 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
           <ActionButton
             action={startNextRound.bind(null, id)}
             className="btn btn-outline"
-            pendingText="Starter …"
+            pendingText={tr.starting}
             confirm={nextExtra
-              ? `Runde ${p.current_round + 1} er utover de ${p.rounds_included} avtalte rundene og blir merket som tilleggsarbeid. Starte den?`
-              : `Starte runde ${p.current_round + 1}? Nye kommentarer havner i den nye runden.`}
+              ? tr.confirmExtraRound(p.current_round + 1, p.rounds_included)
+              : tr.confirmRound(p.current_round + 1)}
           >
-            Start runde {p.current_round + 1}
+            {tr.startRound(p.current_round + 1)}
           </ActionButton>
         </div>
       </section>
 
       {/* Lenker */}
       <section className="card stack">
-        <h2>Kundens lenke</h2>
-        <p className="muted small">Kunden leverer innhold, ser utkastet og godkjenner her. Ingen konto trengs.</p>
-        <CopyField value={clientLink} label="Kundens lenke" />
+        <h2>{tr.clientLink}</h2>
+        <p className="muted small">{tr.clientLinkLede}</p>
+        <CopyField value={clientLink} label={tr.clientLink} lang={lang} />
         <div className="row">
-          <a className="btn btn-outline btn-sm" href={clientLink} target="_blank" rel="noreferrer">Se det kunden ser</a>
+          <a className="btn btn-outline btn-sm" href={clientLink} target="_blank" rel="noreferrer">{tr.seeAsClient}</a>
         </div>
-        <SendInviteForm projectId={id} emails={p.client_email ?? ""} />
+        <SendInviteForm projectId={id} emails={p.client_email ?? ""} lang={lang} />
       </section>
 
       <section className="card stack">
-        <h2>Kommentarvisningen</h2>
+        <h2>{tr.viewerHeading}</h2>
         <p className="muted small">
-          Pintrail viser nettsiden på sitt eget domene med kommentarpanelet oppå. Du trenger ikke legge inn noe på nettsiden, og besøkende på den ekte siden ser aldri lappene. Kunden kommer hit fra «Åpne utkastet» på sin lenke.
+          {tr.viewerLede}
         </p>
         {ownerView ? (
           <div className="row">
-            <a className="btn btn-sm" href={ownerView} target="_blank" rel="noreferrer">Åpne kommentarvisningen</a>
-            <span className="small muted">Som selger ser du alle lapper og kan merke dem som rettet.</span>
+            <a className="btn btn-sm" href={ownerView} target="_blank" rel="noreferrer">{tr.openViewer}</a>
+            <span className="small muted">{tr.viewerOwnerNote}</span>
           </div>
         ) : (
-          <p className="small">Legg inn adressen til nettsiden under <Link href={`/dashboard/projects/${id}/innstillinger`}>Innstillinger</Link>.</p>
+          <p className="small">{tr.addSiteUrlA}<Link href={`/dashboard/projects/${id}/innstillinger`}>{tr.settings}</Link>{tr.addSiteUrlB}</p>
         )}
         <details className="stack-sm">
-          <summary className="small">Alternativ: panelet direkte på en egen testside</summary>
+          <summary className="small">{tr.altEmbed}</summary>
           <p className="muted small">
-            Har du en testside som bare du og kunden bruker, kan du i stedet lime inn denne linjen rett før <code>&lt;/body&gt;</code>. Panelet vises bare for den som kommer via en Pintrail-lenke. Ikke bruk dette på en nettside som er publisert for alle hvis du vil holde lappene unna.
+            {tr.altEmbedA}<code>&lt;/body&gt;</code>{tr.altEmbedB}
           </p>
-          <CopyField value={script} label="Skriptlinjen" />
-          {ownerPanel && <a className="small" href={ownerPanel} target="_blank" rel="noreferrer">Åpne testsiden med panelet</a>}
+          <CopyField value={script} label={tr.scriptLine} lang={lang} />
+          {ownerPanel && <a className="small" href={ownerPanel} target="_blank" rel="noreferrer">{tr.openTestPage}</a>}
         </details>
       </section>
     </div>
