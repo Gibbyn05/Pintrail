@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { emailList } from "@/lib/emails";
 import { admin } from "@/lib/supabase/admin";
-import { ownerProfile } from "@/lib/data";
+import { ownerProfile, clientBase } from "@/lib/data";
 import { sendEmail } from "@/lib/email";
 import { ClientReminder, ClientResolved, OwnerComments } from "@/emails/templates";
 import { env } from "@/lib/env";
@@ -65,7 +65,7 @@ export async function GET(req: NextRequest) {
         if (await sendEmail({
           to,
           subject: tr.mailResolvedSubject(studio),
-          react: ClientResolved({ lang: p.language, studio, project: p.name, count: b.count, url: `${app}/k/${p.client_token}` }),
+          react: ClientResolved({ lang: p.language, studio, project: p.name, count: b.count, url: `${clientBase(profile)}/k/${p.client_token}` }),
         })) sent++;
       }
     }
@@ -93,7 +93,7 @@ export async function GET(req: NextRequest) {
       if (await sendEmail({
         to,
         subject: tr.mailReminderSubject(p.name),
-        react: ClientReminder({ lang: p.language, studio, project: p.name, missing: count, total: total ?? count, url: `${app}/k/${p.client_token}` }),
+        react: ClientReminder({ lang: p.language, studio, project: p.name, missing: count, total: total ?? count, url: `${clientBase(profile)}/k/${p.client_token}` }),
       })) reminded++;
     }
   }

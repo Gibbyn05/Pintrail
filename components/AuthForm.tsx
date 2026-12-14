@@ -10,15 +10,17 @@ type Props = {
   next?: string;
   initialError?: string;
   lang?: Lang;
+  email?: string; // forhåndsutfylt (invitasjon)
+  invited?: boolean; // invitert til et team: trenger ikke studionavn
 };
 
-export function AuthForm({ action, mode, next, initialError, lang = "nb" }: Props) {
+export function AuthForm({ action, mode, next, initialError, lang = "nb", email, invited }: Props) {
   const tr = ui(lang);
   const [state, formAction, pending] = useActionState(action, { error: initialError });
   if (state.info) return <p className="note">{state.info}</p>;
   return (
     <form action={formAction} className="stack">
-      {mode === "signup" && (
+      {mode === "signup" && !invited && (
         <label className="field">
           <span>{tr.studio}</span>
           <input className="input" name="studio" required autoComplete="organization" placeholder={tr.studioPlaceholder} />
@@ -27,7 +29,7 @@ export function AuthForm({ action, mode, next, initialError, lang = "nb" }: Prop
       )}
       <label className="field">
         <span>{tr.email}</span>
-        <input className="input" name="email" type="email" required autoComplete="email" />
+        <input className="input" name="email" type="email" required autoComplete="email" defaultValue={email} />
       </label>
       <label className="field">
         <span>{tr.password}</span>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getOwnProject, getProjectData } from "@/lib/data";
+import { getOwnProject, getProjectData, ownerProfile, clientBase } from "@/lib/data";
 import { env } from "@/lib/env";
 import { formatDateTime } from "@/lib/i18n";
 import { isExtraRound } from "@/lib/types";
@@ -24,7 +24,7 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
   const nextExtra = isExtraRound(p.current_round + 1, p.rounds_included);
   const fullApproval = approvals.find((a) => a.page_path === null);
 
-  const clientLink = `${app}/k/${p.client_token}`;
+  const clientLink = `${clientBase(await ownerProfile(p.owner_id))}/k/${p.client_token}`;
   const script = `<script src="${app}/p.js" data-project="${p.embed_key}" defer></script>`;
   const ownerView = viewerUrl(env.viewerUrl(), p.owner_token, p.staging_url);
   const ownerPanel = p.staging_url ? withParam(p.staging_url, "pintrail", p.owner_token) : null;

@@ -265,3 +265,18 @@ label.btn { user-select: none; }
 .paid__note { display: inline-block; margin-bottom: 16px; padding: 4px 12px; border-radius: 999px; background: var(--note); font-size: 13px; font-weight: 500; }
 .paid__next { margin-top: 8px; }
 .paid .rp-actions { padding-bottom: 0; }
+
+/* Abonnement */
+.plan-note { margin: -8px 0 20px; font-size: 14px; color: var(--ink-soft); }
+.plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.plan-card { display: flex; flex-direction: column; gap: 14px; background: #fff; }
+.plan-card.is-current { box-shadow: 5px 5px 0 var(--black); }
+.plan-price { font: 600 28px/1 var(--f-display), Arial, sans-serif; margin: 0; }
+.plan-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.plan-list li { padding-left: 22px; position: relative; }
+.plan-list li::before { content: "✓"; position: absolute; left: 0; font-weight: 600; }
+.locked { border: 1px dashed var(--black); border-radius: var(--radius); padding: 14px 16px; background: #fff; font-size: 14px; }
+@media (max-width: 900px) { .plan-grid { grid-template-columns: minmax(0, 1fr); } }
+.dns { width: 100%; border-collapse: collapse; font: 400 13px/1.4 var(--f-mono), monospace; }
+.dns th, .dns td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.dns th { font-weight: 500; color: var(--ink-soft); }

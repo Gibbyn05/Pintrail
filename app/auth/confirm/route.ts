@@ -16,7 +16,8 @@ export async function GET(request: NextRequest) {
 
   const to = url.clone();
   to.search = "";
-  to.pathname = ok ? "/dashboard" : "/login";
+  const next = url.searchParams.get("next") ?? "";
+  to.pathname = ok ? (/^\/invitasjon\/[a-z0-9]+$/.test(next) ? next : "/dashboard") : "/login";
   if (!ok) to.searchParams.set("feil", "lenke");
   return NextResponse.redirect(to);
 }

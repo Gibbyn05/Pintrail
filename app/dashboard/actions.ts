@@ -1,7 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireUser, getOwnProject, ownerProfile } from "@/lib/data";
+import { requireUser, getOwnProject, ownerProfile, clientBase } from "@/lib/data";
+import { getWorkspace, activeProjectCount } from "@/lib/workspace";
 import { admin } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email";
 import { ClientInvite } from "@/emails/templates";
@@ -38,12 +39,14 @@ function intIn(v: string, min: number, max: number, fallback: number) {
 // ---------- Prosjekter ----------
 
 export async function createProject(_: FormState, f: FormData): Promise<FormState> {
-  const { supabase, user } = await requireUser();
+  const { supabase } = await requireUser();
+  const ws = await getWorkspace();
   const name = str(f, "name", 120);
   const client = str(f, "client_name", 120);
   const email = cleanEmails(str(f, "client_email", 2000));
   const staging = cleanUrl(str(f, "staging_url", 500));
-  const { tr } = await getUi();
+  const { lang: uiLang, tr } = await getUi();
+  if ((await activeProjectCount(ws.ownerId)) >= ws.limits.projects) return { error: limitMsg(uiLang, ws.limits.projects) };
   if (!name) return { error: tr.errProjectName };
   if (!client) return { error: tr.errClientName };
   if (email === false) return { error: tr.errEmails(MAX_EMAILS) };
@@ -52,7 +55,7 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
   const { data, error } = await supabase
     .from("projects")
     .insert({
-      owner_id: user.id,
+      owner_id: ws.ownerId,
       name,
       client_name: client,
       client_email: email,
@@ -62,6 +65,7 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
     })
     .select("id")
     .single();
+  if (error?.message?.includes("project_limit")) return { error: limitMsg(uiLang, ws.limits.projects) };
   if (error || !data) return { error: tr.errCreateProject };
 
   const items = questions(f.get("items"));
@@ -105,7 +109,9 @@ export async function updateProject(_: FormState, f: FormData): Promise<FormStat
 export async function setArchived(id: string, archived: boolean) {
   await getOwnProject(id);
   const { supabase } = await requireUser();
-  await supabase.from("projects").update({ status: archived ? "archived" : "active" }).eq("id", id);
+  const { error } = await supabase.from("projects").update({ status: archived ? "archived" : "active" }).eq("id", id);
+  // Grensen for aktive prosjekter: gjenåpning stoppes, og brukeren sendes til abonnementet.
+  if (error?.message?.includes("project_limit")) redirect("/dashboard/abonnement?grense=1");
   revalidatePath("/dashboard");
   revalidatePath(`/dashboard/projects/${id}`, "layout");
 }
@@ -127,6 +133,12 @@ export async function deleteProject(id: string) {
   await supabase.from("projects").delete().eq("id", id);
   revalidatePath("/dashboard");
   redirect("/dashboard");
+}
+
+function limitMsg(l: Lang, n: number) {
+  return l === "en"
+    ? `Your plan includes ${n} active ${n === 1 ? "project" : "projects"}. Archive a project or upgrade to create more.`
+    : `Abonnementet ditt har ${n} ${n === 1 ? "aktivt prosjekt" : "aktive prosjekter"}. Arkiver et prosjekt eller oppgrader for å lage flere.`;
 }
 
 // ---------- Endringsrunder ----------
@@ -162,7 +174,7 @@ export async function sendInvite(_: FormState, f: FormData): Promise<FormState> 
   const results = await Promise.all(to.map((addr) => sendEmail({
     to: addr,
     subject: tr.mailInviteSubject(studio, p.name),
-    react: ClientInvite({ lang: p.language, studio, project: p.name, url: `${env.appUrl()}/k/${p.client_token}`, hasQuestions }),
+    react: ClientInvite({ lang: p.language, studio, project: p.name, url: `${clientBase(profile)}/k/${p.client_token}`, hasQuestions }),
   })));
   const ok = to.filter((_, i) => results[i]);
   const failed = to.filter((_, i) => !results[i]);
@@ -235,14 +247,23 @@ export async function setCommentStatus(projectId: string, commentId: string, sta
 
 export async function updateProfile(_: FormState, f: FormData): Promise<FormState> {
   const { supabase, user } = await requireUser();
-  const studio = str(f, "studio_name", 80);
+  const ws = await getWorkspace();
   const uiLang = lang(str(f, "ui_lang"));
   const tr = ui(f.has("ui_lang") ? uiLang : (await getUi()).lang);
+  const setLangCookie = async () => (await cookies()).set(UI_COOKIE, uiLang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", secure: env.appUrl().startsWith("https:") });
+  // Teammedlemmer endrer bare sitt eget språk. Studio, logo og domene hører til eieren.
+  if (!ws.isOwner) {
+    if (f.has("ui_lang")) await setLangCookie();
+    revalidatePath("/", "layout");
+    return { ok: tr.saved };
+  }
+  const studio = str(f, "studio_name", 80);
   if (!studio) return { error: tr.errStudioName };
   const update: Record<string, unknown> = { studio_name: studio, language: lang(str(f, "language")) };
 
   const logo = f.get("logo");
   if (logo instanceof File && logo.size > 0) {
+    if (!ws.limits.logo) return { error: uiLang === "en" ? "Your own logo is included in Solo and Agency." : "Egen logo er med i Solo og Byrå." };
     if (logo.size > 2 * 1024 * 1024) return { error: tr.errLogoSize };
     if (!/^image\/(png|jpeg|svg\+xml|webp)$/.test(logo.type)) return { error: tr.errLogoType };
     const ext = logo.type === "image/svg+xml" ? "svg" : logo.type.split("/")[1].replace("jpeg", "jpg");
@@ -255,9 +276,7 @@ export async function updateProfile(_: FormState, f: FormData): Promise<FormStat
 
   const { error } = await supabase.from("profiles").update(update).eq("id", user.id);
   if (error) return { error: tr.errSaveShort };
-  if (f.has("ui_lang")) {
-    (await cookies()).set(UI_COOKIE, uiLang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", secure: env.appUrl().startsWith("https:") });
-  }
+  if (f.has("ui_lang")) await setLangCookie();
   revalidatePath("/", "layout");
   return { ok: tr.saved };
 }

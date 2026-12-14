@@ -2,6 +2,8 @@ import "server-only";
 import { notFound, redirect } from "next/navigation";
 import { getUser } from "./supabase/server";
 import { admin } from "./supabase/admin";
+import { asPlan, PLAN_LIMITS } from "./plans";
+import { env } from "./env";
 import type { Approval, ChecklistItem, Comment, Profile, Project } from "./types";
 
 export async function requireUser() {
@@ -67,7 +69,21 @@ export async function projectByToken(token: string): Promise<{ project: Project;
   return { project, role: project.owner_token === token ? "owner" : "client" };
 }
 
-export async function ownerProfile(ownerId: string): Promise<Profile> {
+// Eierens profil slik kunden ser den: logoen vises bare med Solo eller Byrå.
+export async function ownerProfile(ownerId: string): Promise<Profile & { branding: boolean; domain: string | null }> {
   const { data } = await admin().from("profiles").select("*").eq("id", ownerId).maybeSingle();
-  return (data as Profile | null) ?? { id: ownerId, studio_name: "", logo_path: null, language: "nb" };
+  const p = (data as Profile | null) ?? { id: ownerId, studio_name: "", logo_path: null, language: "nb" as const };
+  // Før databaseoppdateringen (ingen plan-kolonne) stenges ingenting.
+  const limits = "plan" in p ? PLAN_LIMITS[asPlan(p.plan)] : { logo: true, branding: true, domain: false };
+  return {
+    ...p,
+    logo_path: limits.logo ? p.logo_path : null,
+    branding: limits.branding,
+    domain: limits.domain && p.custom_domain && p.custom_domain_verified ? p.custom_domain : null,
+  };
+}
+
+// Adressen kunden får lenken på: eget domene (Byrå) eller pintrail.io.
+export function clientBase(owner: { domain: string | null }) {
+  return owner.domain ? `https://${owner.domain}` : env.appUrl();
 }

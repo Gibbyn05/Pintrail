@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/data";
+import { getWorkspace } from "@/lib/workspace";
+import { planName } from "@/lib/plans";
 import { isExtraRound, type Project } from "@/lib/types";
 import { getUi } from "@/lib/uiLang";
 
@@ -15,10 +17,12 @@ export default async function ProjectsPage(props: PageProps<"/dashboard">) {
   const sp = await props.searchParams;
   const showArchived = sp.vis === "arkiv";
   const { supabase } = await requireUser();
-  const { tr } = await getUi();
+  const ws = await getWorkspace();
+  const { lang, tr } = await getUi();
   const { data } = await supabase
     .from("projects")
     .select("*")
+    .eq("owner_id", ws.ownerId)
     .eq("status", showArchived ? "archived" : "active")
     .order("created_at", { ascending: false });
   const projects = (data ?? []) as Project[];
@@ -47,6 +51,14 @@ export default async function ProjectsPage(props: PageProps<"/dashboard">) {
         </div>
         {!showArchived && <Link className="btn btn-primary" href="/dashboard/projects/new">{tr.newProject}</Link>}
       </div>
+      {ws.ready && !showArchived && Number.isFinite(ws.limits.projects) && (
+        <p className="plan-note">
+          {lang === "en"
+            ? `${planName(ws.plan, lang)}: ${projects.length} of ${ws.limits.projects} active ${ws.limits.projects === 1 ? "project" : "projects"}.`
+            : `${planName(ws.plan, lang)}: ${projects.length} av ${ws.limits.projects} aktive prosjekter.`}{" "}
+          {projects.length >= ws.limits.projects && <Link href="/dashboard/abonnement">{lang === "en" ? "Upgrade for more" : "Oppgrader for flere"}</Link>}
+        </p>
+      )}
 
       {projects.length === 0 ? (
         <div className="empty">

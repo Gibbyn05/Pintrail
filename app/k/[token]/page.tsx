@@ -1,6 +1,7 @@
 import CookieNotice from "@/components/ui/cookies";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { onRightHost } from "@/lib/domains";
 import { projectByToken, ownerProfile, logoUrl, signedUrls } from "@/lib/data";
 import { admin } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
@@ -19,6 +20,7 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
   if (!found || found.role !== "client" || found.project.status !== "active") notFound();
   const p = found.project;
   const tr = t(p.language);
+  await onRightHost(p.owner_id, `/k/${token}`);
   const db = admin();
 
   const [profile, items, comments, approvals] = await Promise.all([
@@ -100,10 +102,12 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
       </main>
 
       <footer className="portal-foot">
-        <a href="/" className="row small" style={{ gap: 6, textDecoration: "none" }}>
-          <span className="mini-pin"><PinIcon /></span>{tr.madeWith}
-        </a>
-        <a href={p.language === "en" ? "/en/privacy" : "/personvern"} className="small" style={{ marginLeft: 16 }}>{p.language === "en" ? "Privacy" : "Personvern"}</a>
+        {profile.branding && (
+          <a href={`${env.appUrl()}${p.language === "en" ? "/en" : "/"}`} className="row small" style={{ gap: 6, textDecoration: "none", marginRight: 16 }}>
+            <span className="mini-pin"><PinIcon /></span>{tr.madeWith}
+          </a>
+        )}
+        <a href={`${env.appUrl()}${p.language === "en" ? "/en/privacy" : "/personvern"}`} className="small">{p.language === "en" ? "Privacy" : "Personvern"}</a>
       </footer>
       <CookieNotice lang={p.language} />
     </div>

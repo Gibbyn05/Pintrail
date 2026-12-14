@@ -2,7 +2,17 @@ export type Lang = "nb" | "en";
 export type Priority = "low" | "mid" | "high";
 export type Device = "mobile" | "tablet" | "desktop";
 
-export type Profile = { id: string; studio_name: string; logo_path: string | null; language: Lang };
+export type Profile = {
+  id: string;
+  studio_name: string;
+  logo_path: string | null;
+  language: Lang;
+  // Fra 0002_plans_teams.sql (mangler før databaseoppdateringen er kjørt)
+  plan?: "free" | "solo" | "byra";
+  plan_renews_at?: string | null;
+  custom_domain?: string | null;
+  custom_domain_verified?: boolean;
+};
 
 export type Project = {
   id: string;

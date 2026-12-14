@@ -129,3 +129,16 @@ export function PurchaseReceipt(p: { purchase: Purchase; url: string }) {
     </Layout>
   );
 }
+
+// ---------- Invitasjon til team (Byrå) ----------
+
+export function TeamInvite(p: { lang: Lang; studio: string; inviter: string; url: string }) {
+  const en = p.lang === "en";
+  return (
+    <Layout lang={p.lang} sender="Pintrail" preview={en ? `Join ${p.studio} in Pintrail` : `Bli med i ${p.studio} i Pintrail`} cta={{ label: en ? "Accept the invitation" : "Godta invitasjonen", url: p.url }} footer={en ? "The invitation expires in 7 days." : "Invitasjonen gjelder i 7 dager."}>
+      <H>{en ? `Join ${p.studio}` : `Bli med i ${p.studio}`}</H>
+      <P>{en ? `${p.inviter} has invited you to work on ${p.studio}'s projects in Pintrail. You'll see the same projects, comments and approvals as the rest of the team.` : `${p.inviter} har invitert deg til å jobbe med prosjektene til ${p.studio} i Pintrail. Du ser de samme prosjektene, kommentarene og godkjenningene som resten av teamet.`}</P>
+      <P muted>{en ? "Use this email address when you sign up or log in." : "Bruk denne e-postadressen når du lager konto eller logger inn."}</P>
+    </Layout>
+  );
+}

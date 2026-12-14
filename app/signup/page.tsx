@@ -12,16 +12,19 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: tr.signup };
 }
 
-export default async function SignupPage() {
+export default async function SignupPage(props: { searchParams: Promise<{ next?: string; email?: string }> }) {
   const { lang, tr } = await getUi();
+  const sp = await props.searchParams;
+  const next = typeof sp.next === "string" && /^\/invitasjon\/[a-z0-9]+$/.test(sp.next) ? sp.next : undefined;
+  const email = typeof sp.email === "string" ? sp.email.slice(0, 254) : undefined;
   return (
     <main className="center">
       <div className="auth stack">
         <div className="spread"><Logo href={lang === "en" ? "/en" : "/"} /><Suspense><LangSwitch lang={lang} /></Suspense></div>
         <h1>{tr.signup}</h1>
         <p className="muted">{tr.signupLede}</p>
-        <AuthForm action={signup} mode="signup" lang={lang} />
-        <p className="small muted">{tr.haveAccount} <a href="/login">{tr.login}</a></p>
+        <AuthForm action={signup} mode="signup" lang={lang} next={next} email={email} invited={!!next} />
+        <p className="small muted">{tr.haveAccount} <a href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}>{tr.login}</a></p>
       </div>
       <CookieNotice lang={lang} />
     </main>
