@@ -302,6 +302,11 @@ details p { padding: 0 40px 24px 0; color: var(--ink-soft); max-width: 60ch; }
 .footer p { opacity: .7; font-size: 15px; }
 .footer__small { margin-left: auto; font-family: var(--f-mono); font-size: 13px !important; }
 
+.showcase { border-top: 1.5px solid var(--black); }
+.showcase__lede { max-width: 60ch; color: var(--ink-soft); margin-top: 16px; font-size: 18px; }
+.showcase__shot { margin: 48px 0 0; }
+.showcase__shot img { display: block; width: 100%; height: auto; }
+
 /* ---------- Responsivt ---------- */
 @media (max-width: 1000px) {
   .hero__grid, .noaccount__grid, .waitlist__grid, .faq__wrap { grid-template-columns: 1fr; gap: 48px; }
