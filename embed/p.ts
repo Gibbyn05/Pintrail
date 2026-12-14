@@ -83,6 +83,14 @@ const STR = {
     escHint: "Esc avbryter",
     you: "deg",
     close: "Lukk",
+    search: "Søk i kommentarer",
+    active: (n: number) => `${n} aktive`,
+    done: (n: number) => `${n} rettet`,
+    thisPage: "Denne siden",
+    noMatch: "Ingen treff.",
+    noneDone: "Ingen rettede kommentarer ennå.",
+    now: "nå nettopp",
+    hideSide: "Skjul listen",
     name: "Navnet ditt",
     namePh: "Skriv navnet ditt",
   },
@@ -119,6 +127,14 @@ const STR = {
     escHint: "Esc cancels",
     you: "you",
     close: "Close",
+    search: "Search comments",
+    active: (n: number) => `${n} active`,
+    done: (n: number) => `${n} fixed`,
+    thisPage: "This page",
+    noMatch: "No matches.",
+    noneDone: "No fixed comments yet.",
+    now: "just now",
+    hideSide: "Hide list",
     name: "Your name",
     namePh: "Type your name",
   },
@@ -143,10 +159,11 @@ const STR = {
   const url = new URL(location.href);
   const fromUrl = proxy ? null : url.searchParams.get("pintrail");
   const focusId = url.searchParams.get("pintrail_note");
-  if (fromUrl || focusId) {
+  if (fromUrl || focusId || url.searchParams.has("pintrail_frame")) {
     if (fromUrl) try { localStorage.setItem(STORE, fromUrl); } catch { /* privat modus */ }
     url.searchParams.delete("pintrail");
     url.searchParams.delete("pintrail_note");
+    url.searchParams.delete("pintrail_frame");
     history.replaceState(history.state, "", url.toString());
   }
   let token = proxy ? script.dataset.token || null : fromUrl;
@@ -164,6 +181,7 @@ const STR = {
     const u = proxy ? new URL(pagePath() + location.search, origin) : new URL(location.href);
     u.searchParams.delete("pintrail");
     u.searchParams.delete("pintrail_note");
+    u.searchParams.delete("pintrail_frame");
     u.hash = "";
     return u.toString();
   };
@@ -197,8 +215,10 @@ const STR = {
     let placed: Placed[] = [];
     let adding = false;
     let openId: string | null = focusId;
-    let listOpen = false;
-    let showResolved = false;
+    let sideOpen = false; // flytende liste (når panelet ligger rett på nettsiden)
+    let tab: "open" | "resolved" = "open";
+    let query = "";
+    let expandedId: string | null = null;
     let minimized = sessionStorage.getItem(STORE + ":min") === "1";
     let editor: { el: Element; x: number; y: number; cx: number; cy: number } | null = null;
     const NAME = "pintrail:name";
@@ -213,18 +233,37 @@ const STR = {
       <div class="layer" part="layer"></div>
       <div class="hover" hidden></div>
       <div class="pop" hidden></div>
-      <aside class="list" hidden></aside>
       <div class="bar" role="toolbar"></div>`;
     document.documentElement.appendChild(host);
+
+    // I kommentarvisningen ligger siden i en iframe, og listen står fast til venstre i rammen rundt.
+    const shellHost = (() => {
+      if (!proxy) return null;
+      try { return window.parent !== window ? (parent.document.getElementById("pintrail-side") as HTMLElement | null) : null; } catch { return null; }
+    })();
+    const docked = !!shellHost;
+    let sideRoot: ShadowRoot;
+    if (shellHost) {
+      sideRoot = shellHost.shadowRoot ?? shellHost.attachShadow({ mode: "open" });
+      sideRoot.innerHTML = `<style>${CSS}</style><aside class="side docked"></aside>`;
+      try {
+        parent.history.replaceState(null, "", location.pathname + location.search + location.hash);
+        parent.document.title = document.title;
+        addEventListener("pagehide", () => sideRoot.querySelector(".side")?.classList.add("busy"));
+      } catch { /* */ }
+    } else {
+      sideRoot = root;
+      root.insertBefore(Object.assign(document.createElement("aside"), { className: "side float", hidden: true }), root.querySelector(".bar"));
+    }
+    const side = sideRoot.querySelector(".side") as HTMLElement;
 
     const layer = root.querySelector(".layer") as HTMLDivElement;
     const hoverBox = root.querySelector(".hover") as HTMLDivElement;
     const pop = root.querySelector(".pop") as HTMLDivElement;
-    const list = root.querySelector(".list") as HTMLElement;
     const bar = root.querySelector(".bar") as HTMLDivElement;
 
     const isOurs = (e: Event) => e.composedPath().includes(host);
-    const pageNotes = () => notes.filter((n) => n.page_path === pagePath() && (showResolved || n.status === "open"));
+    const pageNotes = () => notes.filter((n) => n.page_path === pagePath());
     const openOnPage = () => notes.filter((n) => n.page_path === pagePath() && n.status === "open").length;
 
     // ---------- Finn igjen ----------
@@ -242,7 +281,7 @@ const STR = {
     function renderPins() {
       layer.textContent = "";
       placed.forEach((p) => {
-        if (!p.el) return;
+        if (!p.el || (p.note.status !== tab && p.note.id !== openId)) return;
         const r = p.el.getBoundingClientRect();
         const x = r.left + r.width * (p.note.x_pct ?? 0.5);
         const y = r.top + r.height * (p.note.y_pct ?? 0.5);
@@ -382,56 +421,122 @@ const STR = {
       });
     }
 
-    function renderList() {
-      list.hidden = !listOpen;
-      if (!listOpen) return;
-      const here = placed;
-      const loose = here.filter((p) => !p.el);
-      const onPage = here.filter((p) => p.el);
-      const others = notes.filter((n) => n.page_path !== pagePath() && (showResolved || n.status === "open"));
-      const byPage = new Map<string, number>();
-      others.forEach((n) => byPage.set(n.page_path, (byPage.get(n.page_path) ?? 0) + 1));
-      const item = (p: Placed) => `<li><button class="li" data-id="${p.note.id}">
-          <span class="tag ${p.note.priority}">${L.prio[p.note.priority]}</span>
-          <span class="txt">${p.el ? `<b>${numberOf(p.note)}.</b> ` : ""}${esc(p.note.body)}</span>
-          ${p.note.status === "resolved" ? `<span class="badge">${L.resolved}</span>` : ""}
-          ${p.reason === "device" && p.note.device ? `<span class="badge">${L.madeOn(p.note.device)}</span>` : ""}
-          ${p.reason === "hidden" ? `<span class="badge">${L.hidden}</span>` : ""}
-        </button></li>`;
-      list.innerHTML = `<div class="lhead"><strong>${L.notes(openOnPage())}</strong>
-          <label class="chk"><input type="checkbox" ${showResolved ? "checked" : ""}> ${L.showResolved}</label>
-          <button class="x" data-close aria-label="${L.close}">×</button></div>
-        ${onPage.length ? `<h4>${L.onPage}</h4><ul>${onPage.map(item).join("")}</ul>` : ""}
-        ${loose.length ? `<h4>${L.loose}</h4><p class="help">${L.looseHelp}</p><ul>${loose.map(item).join("")}</ul>` : ""}
-        ${!onPage.length && !loose.length ? `<p class="help">${L.empty}</p>` : ""}
-        ${byPage.size ? `<h4>${L.otherPages}</h4><ul>${[...byPage].map(([path, c]) => `<li><a class="li" href="${esc(proxy ? proxy.origin + proxyPrefix + path : path)}"><span class="txt">${esc(path)}</span><span class="badge">${c}</span></a></li>`).join("")}</ul>` : ""}`;
-      list.querySelector("[data-close]")!.addEventListener("click", () => { listOpen = false; draw(); });
-      list.querySelector(".chk input")!.addEventListener("change", (e) => {
-        showResolved = (e.target as HTMLInputElement).checked;
-        refresh();
+    // ---------- Listen til venstre ----------
+    const back = session.role === "client" ? `${API}/k/${token}` : `${API}/dashboard`;
+    side.innerHTML = `<div class="shead">
+        <span class="brand">${session.logo ? `<img src="${esc(session.logo)}" alt="${esc(session.studio)}">` : `<b>${esc(session.studio || "Pintrail")}</b>`}</span>
+        ${docked ? "" : `<button class="x" data-close aria-label="${L.hideSide}">×</button>`}
+      </div>
+      <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+        <span class="sr">${L.search}</span><input type="search" placeholder="${L.search}"></label>
+      <div class="tabs" role="tablist"><button role="tab" data-tab="open"></button><button role="tab" data-tab="resolved"></button></div>
+      <div class="items"></div>
+      <div class="sfoot"><a class="link" href="${back}" target="_blank" rel="noopener">${session.role === "client" ? L.portal : L.dashboard}</a></div>`;
+    const items = side.querySelector(".items") as HTMLElement;
+    side.querySelector("[data-close]")?.addEventListener("click", () => { sideOpen = false; draw(); });
+    side.querySelector("input")!.addEventListener("input", (e) => { query = (e.target as HTMLInputElement).value.trim().toLowerCase(); renderSide(); });
+    side.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((b) =>
+      b.addEventListener("click", () => { tab = b.dataset.tab as typeof tab; expandedId = null; draw(); }),
+    );
+    items.addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>("button.item");
+      if (b) goTo(b.dataset.id!);
+    });
+
+    function goTo(id: string) {
+      const n = notes.find((x) => x.id === id);
+      if (!n) return;
+      if (n.page_path !== pagePath()) {
+        location.href = `${proxy ? proxy.origin + proxyPrefix : ""}${n.page_path}?pintrail_note=${encodeURIComponent(id)}`;
+        return;
+      }
+      const p = placed.find((x) => x.note.id === id);
+      editor = null;
+      if (p?.el) {
+        expandedId = null;
+        openId = id;
+        p.el.scrollIntoView({ block: "center", behavior: "smooth" });
+        if (!docked && innerWidth < 900) sideOpen = false;
+      } else {
+        openId = null;
+        expandedId = expandedId === id ? null : id;
+      }
+      draw();
+    }
+
+    function renderSide() {
+      side.hidden = !docked && !sideOpen;
+      side.classList.remove("busy");
+      if (side.hidden) return;
+      const count = (st: string) => notes.filter((n) => n.status === st).length;
+      side.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((b) => {
+        const t = b.dataset.tab!;
+        b.textContent = t === "open" ? L.active(count("open")) : L.done(count("resolved"));
+        b.setAttribute("aria-selected", String(t === tab));
       });
-      list.querySelectorAll<HTMLButtonElement>("button.li").forEach((b) =>
-        b.addEventListener("click", () => {
-          const p = placed.find((x) => x.note.id === b.dataset.id);
-          if (!p) return;
-          if (p.el) {
-            p.el.scrollIntoView({ block: "center", behavior: "smooth" });
-            openId = p.note.id;
-            draw();
-          } else {
-            // Løs lapp: vis innholdet i listen
-            const box = document.createElement("div");
-            box.className = "note inline";
-            box.innerHTML = noteHtml(p.note);
-            bindNoteActions(box, p.note);
-            b.parentElement!.querySelector(".note.inline")?.remove();
-            b.parentElement!.appendChild(box);
-          }
-        }),
-      );
+
+      const here = pagePath();
+      const shown = notes.filter((n) => n.status === tab && (!query || `${n.body} ${n.author_name}`.toLowerCase().includes(query)));
+      const groups = new Map<string, Note[]>();
+      groups.set(here, []);
+      [...shown].sort((a, b) => a.page_path.localeCompare(b.page_path)).forEach((n) => {
+        if (!groups.has(n.page_path)) groups.set(n.page_path, []);
+        groups.get(n.page_path)!.push(n);
+      });
+      groups.get(here)!.sort((a, b) => numberOf(a) - numberOf(b));
+
+      const item = (n: Note) => {
+        const p = n.page_path === here ? placed.find((x) => x.note.id === n.id) : undefined;
+        const mine = session.role === "owner" ? n.author_role === "owner" : n.author_role === "client" && !!myName && n.author_name === myName;
+        const off = n.page_path === here && !p?.el;
+        return `<li><button class="item${openId === n.id || expandedId === n.id ? " active" : ""}" data-id="${n.id}">
+            <span class="num${n.status === "resolved" ? " done" : ""}${off ? " off" : ""}">${numberOf(n)}</span>
+            <span class="who"><b>${esc(n.author_name)}</b>${mine ? ` (${L.you})` : ""}<small>${ago(n.created_at)}</small></span>
+            <span class="txt">${esc(n.body)}</span>
+            <span class="tags"><span class="tag ${n.priority}">${L.prio[n.priority]}</span>
+              ${n.round > session.roundsIncluded ? `<span class="badge">${L.extra}</span>` : ""}
+              ${off && p?.reason === "device" && n.device ? `<span class="badge">${L.madeOn(n.device)}</span>` : ""}
+              ${off && p?.reason === "hidden" ? `<span class="badge">${L.hidden}</span>` : ""}
+              ${off && p?.reason === "missing" ? `<span class="badge">${L.loose}</span>` : ""}
+            </span>
+          </button>${expandedId === n.id ? `<div class="note inline" data-inline="${n.id}">${noteHtml(n)}</div>` : ""}</li>`;
+      };
+
+      const scroll = items.scrollTop;
+      let html = "";
+      groups.forEach((list, path) => {
+        if (!list.length) return;
+        html += `<h4 class="group">${path === here ? `${L.thisPage} · ` : ""}<span>${esc(path)}</span></h4><ul>${list.map(item).join("")}</ul>`;
+      });
+      items.innerHTML = html || `<p class="empty">${query ? L.noMatch : tab === "open" ? L.empty : L.noneDone}</p>`;
+      items.scrollTop = scroll;
+      const inline = items.querySelector<HTMLElement>("[data-inline]");
+      if (inline) {
+        const n = notes.find((x) => x.id === inline.dataset.inline);
+        if (n) bindNoteActions(inline, n);
+        inline.querySelector('[data-act="close"]')?.addEventListener("click", () => { expandedId = null; draw(); });
+      }
+      if (openId) items.querySelector(`button[data-id="${openId}"]`)?.scrollIntoView({ block: "nearest" });
+    }
+
+    function ago(iso: string) {
+      const sec = (Date.now() - new Date(iso).getTime()) / 1000;
+      const rtf = new Intl.RelativeTimeFormat(session.lang === "en" ? "en" : "nb", { numeric: "auto" });
+      if (sec < 60) return L.now;
+      if (sec < 3600) return rtf.format(-Math.floor(sec / 60), "minute");
+      if (sec < 86400) return rtf.format(-Math.floor(sec / 3600), "hour");
+      if (sec < 86400 * 7) return rtf.format(-Math.floor(sec / 86400), "day");
+      return new Date(iso).toLocaleDateString(session.lang === "en" ? "en-GB" : "nb-NO", { day: "numeric", month: "short" });
     }
 
     function renderBar() {
+      if (docked) {
+        // Listen har resten; her bare hovedhandlingen
+        bar.className = "bar slim";
+        bar.innerHTML = `<button class="btn${adding ? " on" : ""}" data-add aria-pressed="${adding}">${adding ? L.adding : L.add}</button>`;
+        bar.querySelector("[data-add]")!.addEventListener("click", () => setAdding(!adding));
+        return;
+      }
       if (minimized) {
         bar.className = "bar mini";
         bar.innerHTML = `<button class="fab" aria-label="${L.show}">${PIN_SVG}<span>${openOnPage()}</span></button>`;
@@ -439,18 +544,17 @@ const STR = {
         return;
       }
       bar.className = "bar";
-      const back = session.role === "client" ? `${API}/k/${token}` : `${API}/dashboard`;
       bar.innerHTML = `
         <span class="brand">${session.logo ? `<img src="${esc(session.logo)}" alt="${esc(session.studio)}">` : `<b>${esc(session.studio || "Pintrail")}</b>`}</span>
-        <button class="count" aria-expanded="${listOpen}">${L.notes(openOnPage())}</button>
+        <button class="count" aria-expanded="${sideOpen}">${L.notes(openOnPage())}</button>
         <button class="btn${adding ? " on" : ""}" data-add aria-pressed="${adding}">${adding ? L.adding : L.add}</button>
         <a class="link" href="${back}" target="_blank" rel="noopener">${session.role === "client" ? L.portal : L.dashboard}</a>
         <button class="x" data-min aria-label="${L.hide}">–</button>`;
       bar.querySelector("[data-add]")!.addEventListener("click", () => setAdding(!adding));
-      bar.querySelector(".count")!.addEventListener("click", () => { listOpen = !listOpen; draw(); });
+      bar.querySelector(".count")!.addEventListener("click", () => { sideOpen = !sideOpen; draw(); });
       bar.querySelector("[data-min]")!.addEventListener("click", () => {
         minimized = true;
-        listOpen = false;
+        sideOpen = false;
         setAdding(false);
         sessionStorage.setItem(STORE + ":min", "1");
         draw();
@@ -458,14 +562,14 @@ const STR = {
     }
 
     function draw() {
-      if (minimized) {
+      if (minimized && !docked) {
         layer.textContent = "";
         pop.hidden = true;
-        list.hidden = true;
+        side.hidden = true;
       } else {
         renderPins();
         renderPop();
-        renderList();
+        renderSide();
       }
       renderBar();
     }
@@ -530,7 +634,7 @@ const STR = {
       if (editor) { editor = null; draw(); }
       else if (adding) setAdding(false);
       else if (openId) { openId = null; draw(); }
-      else if (listOpen) { listOpen = false; draw(); }
+      else if (sideOpen) { sideOpen = false; draw(); }
     });
 
     // ---------- Hold på plass ----------
@@ -539,7 +643,7 @@ const STR = {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        if (minimized) return;
+        if (minimized && !docked) return;
         renderPins();
         if (!pop.hidden) {
           if (editor) {
@@ -593,7 +697,7 @@ const STR = {
     if (focusId) {
       const p = placed.find((x) => x.note.id === focusId);
       if (p?.el) p.el.scrollIntoView({ block: "center" });
-      else if (p) { listOpen = true; draw(); }
+      else if (p) { sideOpen = true; expandedId = p.note.id; openId = null; draw(); }
     }
   }
 })();
@@ -793,7 +897,7 @@ const PIN_SVG =`<svg viewBox="0 0 26 32" aria-hidden="true"><path d="M13 1C6.4 1
 const CSS = `
 :host { all: initial; }
 * { box-sizing: border-box; }
-.layer, .pop, .list, .bar, .hover, .toast { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #000; }
+.layer, .pop, .bar, .hover, .toast { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #000; }
 .layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 .hover { position: fixed; pointer-events: none; outline: 2px dashed #1D4ED8; outline-offset: 2px; background: rgba(29,78,216,.06); border-radius: 3px; }
 .pin { position: absolute; transform: translate(-50%, -100%); width: 26px; height: 32px; border: 0; padding: 0; background: none; cursor: pointer; pointer-events: auto; }
@@ -834,15 +938,42 @@ const CSS = `
 .brand img { max-height: 24px; max-width: 120px; object-fit: contain; display: block; }
 .count { border: 0; background: none; font: 500 13px/1 ui-monospace, Menlo, monospace; cursor: pointer; padding: 6px; text-decoration: underline; text-underline-offset: 3px; color: #000; }
 .link { font-size: 13px; color: #1D4ED8; padding: 0 4px; }
-.list { position: fixed; right: 12px; top: 12px; bottom: 84px; width: 320px; max-width: calc(100vw - 24px); overflow: auto; background: #FFFDF2; border: 1.5px solid #000; border-radius: 12px; padding: 14px; pointer-events: auto; }
-.lhead { display: flex; align-items: center; gap: 8px; }
-.lhead strong { flex: 1; }
-.chk { font-size: 12px; display: inline-flex; gap: 4px; align-items: center; }
-.list h4 { margin: 16px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #3a3a36; }
-.list ul { list-style: none; margin: 0; padding: 0; }
-.list li { border-bottom: 1px solid rgba(0,0,0,.12); }
-.li { all: unset; box-sizing: border-box; display: flex; gap: 8px; align-items: center; width: 100%; padding: 9px 2px; cursor: pointer; flex-wrap: wrap; }
-.li .txt { flex: 1; min-width: 120px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.side { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #000; background: #FFFDF2; display: flex; flex-direction: column; pointer-events: auto; min-height: 0; }
+.side.docked { position: absolute; inset: 0; }
+.side.float { position: fixed; left: 12px; top: 12px; bottom: 84px; width: 340px; max-width: calc(100vw - 24px); border: 1.5px solid #000; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.18); overflow: hidden; z-index: 3; }
+.side.busy .items { opacity: .5; pointer-events: none; }
+.shead { display: flex; align-items: center; gap: 8px; padding: 16px 16px 12px; min-height: 56px; }
+.shead .brand { flex: 1; }
+.search { margin: 0 12px; display: flex; align-items: center; gap: 8px; border: 1px solid #000; border-radius: 999px; padding: 8px 14px; background: #fff; }
+.search svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #000; stroke-width: 1.6; stroke-linecap: round; }
+.search input { all: unset; flex: 1; min-width: 0; font: 14px/1.2 system-ui, sans-serif; color: #000; }
+.search:focus-within { outline: 3px solid #1D4ED8; outline-offset: 2px; }
+.tabs { display: flex; gap: 20px; padding: 12px 16px 0; border-bottom: 1px solid rgba(0,0,0,.12); }
+.tabs button { all: unset; cursor: pointer; padding: 8px 0 10px; font-weight: 600; color: #878787; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: #000; border-bottom-color: #000; }
+.tabs button:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 2px; }
+.items { flex: 1; overflow: auto; overscroll-behavior: contain; }
+.items ul { list-style: none; margin: 0; padding: 0; }
+.group { margin: 0; padding: 14px 16px 6px; font: 500 11px/1.3 ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .06em; color: #3a3a36; }
+.group span { text-transform: none; }
+.item { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 26px 1fr; column-gap: 12px; row-gap: 5px; width: 100%; padding: 14px 16px; border-bottom: 1px solid rgba(0,0,0,.1); cursor: pointer; }
+.item:hover { background: rgba(29,78,216,.05); }
+.item.active { background: rgba(29,78,216,.09); box-shadow: inset 3px 0 0 #1D4ED8; }
+.item:focus-visible { outline: 3px solid #1D4ED8; outline-offset: -3px; }
+.item > :not(.num) { grid-column: 2; }
+.num { grid-row: 1 / span 3; width: 24px; height: 24px; border-radius: 50%; background: #1D4ED8; color: #fff; font: 700 11px/22px system-ui, sans-serif; text-align: center; border: 1px solid #000; }
+.num.done { background: #878787; }
+.num.off { background: #fff; color: #000; }
+.who { font-size: 13px; }
+.who b { font-weight: 700; }
+.who small { color: #878787; font-size: 12px; margin-left: 8px; }
+.item .txt { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; word-break: break-word; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.side .note.inline { margin: 0 16px 14px; box-shadow: none; }
+.empty { padding: 24px 16px; color: #3a3a36; margin: 0; }
+.sfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-top: 1px solid rgba(0,0,0,.12); }
+.bar.slim { padding: 0; border: 0; background: none; box-shadow: none; }
+.bar.slim .btn { padding: 12px 18px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
 .help { font-size: 12px; color: #3a3a36; margin: 4px 0; }
 .note.inline { margin: 0 0 10px; box-shadow: none; }
 .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #000; color: #FFFDF2; padding: 10px 14px; border-radius: 10px; pointer-events: none; }
@@ -853,5 +984,6 @@ const CSS = `
   .bar.mini { left: auto; }
   .link { display: none; }
   .pop { width: calc(100vw - 24px); }
+  .side.float { left: 8px; right: 8px; width: auto; }
 }
 `;

@@ -25,6 +25,15 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
     return page(400, "Ugyldig adresse", "Adressen til nettsiden er ikke gyldig.");
   }
 
+  // Øverste nivå: rammen med kommentarlisten til venstre og siden i en iframe til høyre.
+  const framed = req.headers.get("sec-fetch-dest") === "iframe" || req.nextUrl.searchParams.has("pintrail_frame");
+  if (!framed) {
+    const inner = new URL(req.nextUrl.pathname, env.appUrl());
+    inner.search = req.nextUrl.search;
+    inner.searchParams.set("pintrail_frame", "1");
+    return shell(p.name, inner.pathname + inner.search);
+  }
+
   // Siden som skal vises: samme nettsted, stien fra visnings-URL-en.
   const target = new URL(base.origin);
   target.pathname = "/" + (path ?? []).map(encodeURIComponent).join("/");
@@ -32,6 +41,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
   const search = new URLSearchParams(req.nextUrl.search);
   search.delete("pintrail");
   search.delete("pintrail_note");
+  search.delete("pintrail_frame");
   target.search = search.toString();
 
   if (!(await isPublic(target))) return page(400, "Adressen kan ikke vises", "Visningen fungerer bare for offentlige nettsider.");
@@ -67,6 +77,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
     next.search = final.search;
     const note = req.nextUrl.searchParams.get("pintrail_note");
     if (note) next.searchParams.set("pintrail_note", note);
+    if (req.nextUrl.searchParams.has("pintrail_frame")) next.searchParams.set("pintrail_frame", "1");
     return Response.redirect(next.toString(), 302);
   }
 
@@ -130,6 +141,35 @@ function isPrivate(ip: string) {
 
 function attr(s: string) {
   return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+function shell(name: string, src: string) {
+  const title = attr(`${name} · Pintrail`);
+  return new Response(
+    `<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#FFFDF2;color:#000;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{display:grid;grid-template-columns:340px 1fr;height:100%}
+#pintrail-side{display:block;position:relative;height:100%;min-width:0;border-right:1.5px solid #000;overflow:hidden}
+#pintrail-side .wait{padding:20px 16px;color:#3a3a36}
+iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+.toggle{position:fixed;top:50%;left:340px;transform:translate(-1px,-50%);z-index:5;width:22px;height:52px;border:1.5px solid #000;border-left:0;border-radius:0 8px 8px 0;background:#FFFDF2;cursor:pointer;font:700 14px/1 system-ui;color:#000;padding:0}
+.toggle:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px}
+.closed .wrap{grid-template-columns:0 1fr}.closed #pintrail-side{border:0}.closed .toggle{left:0}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}#pintrail-side{position:fixed;left:0;top:0;bottom:0;width:min(340px,88vw);z-index:4;box-shadow:0 6px 24px rgba(0,0,0,.25)}.toggle{left:min(340px,88vw)}
+.closed #pintrail-side{display:none}}
+</style></head>
+<body><div class="wrap"><div id="pintrail-side"><p class="wait">Laster kommentarer …</p></div><iframe id="pintrail-frame" src="${attr(src)}" title="${title}"></iframe></div>
+<button class="toggle" type="button" aria-controls="pintrail-side" aria-expanded="true" aria-label="Skjul kommentarlisten">‹</button>
+<script>
+if(window!==top){var u=new URL(location.href);u.searchParams.set("pintrail_frame","1");location.replace(u.href);}
+(function(){var b=document.querySelector(".toggle"),root=document.documentElement;
+function set(o){root.classList.toggle("closed",!o);b.textContent=o?"‹":"›";b.setAttribute("aria-expanded",String(o));b.setAttribute("aria-label",o?"Skjul kommentarlisten":"Vis kommentarlisten");}
+set(!matchMedia("(max-width:860px)").matches);
+b.addEventListener("click",function(){set(root.classList.contains("closed"));});})();
+</script></body></html>`,
+    { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "referrer-policy": "no-referrer", "x-robots-tag": "noindex, nofollow" } },
+  );
 }
 
 function page(status: number, title: string, text: string) {
