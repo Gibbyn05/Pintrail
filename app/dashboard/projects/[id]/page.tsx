@@ -29,8 +29,33 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
   const ownerView = viewerUrl(env.viewerUrl(), p.owner_token, p.staging_url);
   const ownerPanel = p.staging_url ? withParam(p.staging_url, "pintrail", p.owner_token) : null;
 
+  const en = lang === "en";
+  const L = (nb: string, enText: string) => (en ? enText : nb);
+  // Siste hendelser fra kunden, nyest først
+  const activity = [
+    ...comments.filter((c) => c.author_role === "client").map((c) => ({
+      at: c.created_at, href: `/dashboard/projects/${id}/kommentarer`,
+      who: c.author_name, what: L("kommenterte", "commented"), detail: String(c.body).slice(0, 90),
+    })),
+    ...comments.filter((c) => c.status === "resolved" && c.resolved_at).map((c) => ({
+      at: c.resolved_at as string, href: `/dashboard/projects/${id}/kommentarer`,
+      who: L("Du", "You"), what: L("rettet en kommentar", "fixed a comment"), detail: String(c.body).slice(0, 90),
+    })),
+    ...items.filter((i) => i.content || i.files.length).map((i) => ({
+      at: i.updated_at, href: `/dashboard/projects/${id}/innhold`,
+      who: p.client_name || L("Kunden", "The client"), what: L("leverte innhold", "added content"), detail: i.title,
+    })),
+    ...approvals.map((a) => ({
+      at: a.approved_at, href: `/dashboard/projects/${id}/godkjenning`,
+      who: a.approver_name, what: a.page_path ? L("godkjente", "approved") : L("godkjente hele siden", "approved the whole site"), detail: a.page_path ?? "",
+    })),
+  ].filter((e) => e.at).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 7);
+  let host = "";
+  try { host = p.staging_url ? new URL(p.staging_url).host : ""; } catch {}
+
   return (
-    <div className="stack" style={{ gap: 28 }}>
+    <div className="proj-grid">
+    <div className="stack" style={{ gap: 28, minWidth: 0 }}>
       {/* Status */}
       <section className="grid-3">
         <Link href={`/dashboard/projects/${id}/innhold`} className="card stat">
@@ -122,6 +147,42 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
           {ownerPanel && <a className="small" href={ownerPanel} target="_blank" rel="noreferrer">{tr.openTestPage}</a>}
         </details>
       </section>
+    </div>
+
+    <aside className="stack proj-side" style={{ gap: 28 }}>
+      <section className="card stack-sm">
+        <h2>{L("Siste aktivitet", "Recent activity")}</h2>
+        {activity.length ? (
+          <ol className="feed">
+            {activity.map((e, i) => (
+              <li key={i}>
+                <Link href={e.href}>
+                  <span className="feed-line"><strong>{e.who}</strong> {e.what}</span>
+                  {e.detail && <span className="feed-detail">{e.detail}</span>}
+                  <span className="feed-time">{formatDateTime(e.at, lang)}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="small muted">{L("Ingenting ennå. Når kunden leverer innhold, kommenterer eller godkjenner, dukker det opp her.", "Nothing yet. When the client adds content, comments or approves, it shows up here.")}</p>
+        )}
+      </section>
+
+      <section className="card stack-sm">
+        <h2>{L("Prosjekt", "Project")}</h2>
+        <dl className="facts">
+          <div><dt>{L("Kunde", "Client")}</dt><dd>{p.client_name || "–"}</dd></div>
+          <div><dt>{L("E-post", "Email")}</dt><dd>{p.client_email ? p.client_email.split(",").map((e) => <span key={e} className="facts-mail">{e.trim()}</span>) : "–"}</dd></div>
+          <div><dt>{L("Nettside", "Website")}</dt><dd>{p.staging_url ? <a href={p.staging_url} target="_blank" rel="noreferrer">{host || p.staging_url}</a> : "–"}</dd></div>
+          <div><dt>{L("Sist aktiv", "Last active")}</dt><dd>{p.last_client_activity_at ? formatDateTime(p.last_client_activity_at, lang) : L("Ikke ennå", "Not yet")}</dd></div>
+          <div><dt>{L("Påminnelser", "Reminders")}</dt><dd>{L(`Hver ${p.reminder_days}. dag`, `Every ${p.reminder_days} days`)}</dd></div>
+          <div><dt>{L("Kundens språk", "Client language")}</dt><dd>{p.language === "en" ? "English" : "Norsk"}</dd></div>
+          <div><dt>{L("Opprettet", "Created")}</dt><dd>{formatDateTime(p.created_at, lang)}</dd></div>
+        </dl>
+        <Link className="small" href={`/dashboard/projects/${id}/innstillinger`}>{L("Endre innstillinger", "Edit settings")}</Link>
+      </section>
+    </aside>
     </div>
   );
 }
