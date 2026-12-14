@@ -18,7 +18,8 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
   // Visningen hører hjemme på sitt eget domene. Gamle lenker til hoveddomenet sendes dit.
   const viewer = new URL(env.viewerUrl());
   const reqHost = (req.headers.get("x-forwarded-host") || req.headers.get("host") || req.nextUrl.host).split(",")[0].trim().toLowerCase();
-  if (reqHost !== viewer.host && new URL(env.appUrl()).host !== viewer.host) {
+  // Rene filer (_pt_) kjører aldri som en side, så de kan hentes fra alle Pintrail-adresser.
+  if (path?.[0] !== RAW && reqHost !== viewer.host && new URL(env.appUrl()).host !== viewer.host) {
     const to = new URL(req.nextUrl.pathname + req.nextUrl.search, viewer);
     return Response.redirect(to.toString(), 308);
   }
