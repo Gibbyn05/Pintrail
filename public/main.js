@@ -301,8 +301,10 @@
     if (localStorage.getItem("pt_cookie_notice")) return;
   } catch { return; }
   box.hidden = false;
-  document.getElementById("cookieOk").addEventListener("click", () => {
+  const close = () => {
     try { localStorage.setItem("pt_cookie_notice", "1"); } catch {}
     box.hidden = true;
-  });
+  };
+  document.getElementById("cookieOk").addEventListener("click", close);
+  document.getElementById("cookieClose").addEventListener("click", close);
 })();
