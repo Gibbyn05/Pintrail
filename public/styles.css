@@ -224,12 +224,12 @@ section { padding: 104px 0; }
 .mini--receipt b { font-family: var(--f-display); font-size: 15px; margin-bottom: 4px; }
 
 /* ---------- Funksjoner ---------- */
-.feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 48px; }
+.feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 48px; }
 .feature { border: 1.5px solid var(--black); border-radius: var(--radius); padding: 28px; background: var(--cream); }
 .feature h3 { font-size: 22px; margin-bottom: 8px; }
 .feature p { color: var(--ink-soft); }
 .feature--wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
-.rounds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.rounds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .round { border: 1.5px solid var(--black); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
 .round span { font: 600 16px/1 var(--f-display); }
 .round small { font: 400 12px/1 var(--f-mono); color: var(--ink-soft); }
@@ -308,7 +308,7 @@ details p { padding: 0 40px 24px 0; color: var(--ink-soft); max-width: 60ch; }
   .trail__steps { grid-template-columns: repeat(2, 1fr); row-gap: 48px; }
   .trail__steps::before { display: none; }
   .plans { grid-template-columns: 1fr; max-width: 520px; }
-  .feature--wide { grid-template-columns: 1fr; gap: 24px; }
+  .feature--wide { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .lede { max-width: 44ch; }
 }
 @media (max-width: 760px) {
@@ -317,15 +317,17 @@ details p { padding: 0 40px 24px 0; color: var(--ink-soft); max-width: 60ch; }
   .hero { padding: 48px 0 72px; }
   .topnav { display: none; }
   .topbar__inner { justify-content: space-between; }
-  .problem__grid, .feature-grid, .trail__steps { grid-template-columns: 1fr; }
+  .problem__grid, .feature-grid, .trail__steps { grid-template-columns: minmax(0, 1fr); }
   .browser { box-shadow: 6px 6px 0 var(--black); }
   .site__hero { grid-template-columns: 1fr; }
   .site__img { display: none; }
   .site__hero h2 { font-size: 22px; }
   .glass { border-radius: 16px; }
   .note { width: 160px; }
-  .rounds { grid-template-columns: 1fr 1fr 1fr; }
   .round { padding: 10px; }
+  .round small { font-size: 10px; overflow-wrap: anywhere; }
+  .feature { padding: 22px; }
+  .editor textarea { font-size: 16px; }
   .footer__small { margin-left: 0; }
   .stamp { right: 10px; bottom: 10px; padding: 7px 11px; }
   .stamp__title { font-size: 17px; }

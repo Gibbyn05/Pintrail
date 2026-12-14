@@ -1022,4 +1022,8 @@ const CSS = `
   .pop { width: calc(100vw - 24px); }
   .side.float { left: 8px; right: 8px; width: auto; }
 }
+@media (pointer: coarse) {
+  .editor textarea, .editor .name input, .search input { font-size: 16px; }
+  .btn { padding: 11px 15px; }
+}
 `;

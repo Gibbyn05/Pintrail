@@ -59,10 +59,13 @@ iframe{display:block;width:100%;height:100%;border:0;background:#fff}
 .toggle{position:fixed;top:50%;left:340px;transform:translate(-1px,-50%);z-index:5;width:22px;height:52px;border:1.5px solid #000;border-left:0;border-radius:0 8px 8px 0;background:#FFFDF2;cursor:pointer;font:700 14px/1 system-ui;color:#000;padding:0}
 .toggle:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px}
 .closed .wrap{grid-template-columns:0 1fr}.closed #pintrail-side{border:0}.closed .toggle{left:0}
-@media (max-width:860px){.wrap{grid-template-columns:1fr}#pintrail-side{position:fixed;left:0;top:0;bottom:0;width:min(340px,88vw);z-index:4;box-shadow:0 6px 24px rgba(0,0,0,.25)}.toggle{left:min(340px,88vw)}
-.closed #pintrail-side{display:none}}
+.shade{display:none}
+@media (max-width:860px){.wrap,.closed .wrap{grid-template-columns:minmax(0,1fr)}#pintrail-side{position:fixed;left:0;top:0;bottom:0;width:min(340px,88vw);z-index:4;box-shadow:0 6px 24px rgba(0,0,0,.25)}.toggle{top:auto;bottom:76px;left:auto;right:12px;transform:none;width:auto;height:44px;padding:0 16px;border:1.5px solid #000;border-radius:999px;font:600 14px/1 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.18)}.closed .toggle{left:auto}
+.shade{display:block;position:fixed;inset:0;z-index:3;background:rgba(0,0,0,.25);border:0;padding:0}
+.closed #pintrail-side,.closed .shade{display:none}}
 </style></head>
 <body><div class="wrap"><div id="pintrail-side"><p class="wait">Laster kommentarer …</p></div><iframe id="pintrail-frame" title="${title}"></iframe></div>
+<button class="shade" type="button" tabindex="-1" aria-hidden="true"></button>
 <button class="toggle" type="button" aria-controls="pintrail-side" aria-expanded="true" aria-label="Skjul kommentarlisten">‹</button>
 <script>
 if(window!==top){var u=new URL(location.href);u.searchParams.set("pintrail_frame","1");location.replace(u.href);}
@@ -72,9 +75,11 @@ var sw=navigator.serviceWorker;if(!sw)return go();
 setTimeout(go,3000);
 sw.register(${JSON.stringify(scope + SW_FILE)},{scope:${JSON.stringify(scope)}}).then(function(){return sw.ready}).then(go,go);})();
 (function(){var b=document.querySelector(".toggle"),root=document.documentElement;
-function set(o){root.classList.toggle("closed",!o);b.textContent=o?"‹":"›";b.setAttribute("aria-expanded",String(o));b.setAttribute("aria-label",o?"Skjul kommentarlisten":"Vis kommentarlisten");}
-set(!matchMedia("(max-width:860px)").matches);
-b.addEventListener("click",function(){set(root.classList.contains("closed"));});})();
+var small=matchMedia("(max-width:860px)");
+function set(o){root.classList.toggle("closed",!o);b.textContent=small.matches?(o?"Lukk listen":"Alle kommentarer"):(o?"‹":"›");b.setAttribute("aria-expanded",String(o));b.setAttribute("aria-label",o?"Skjul kommentarlisten":"Vis kommentarlisten");}
+set(!small.matches);
+b.addEventListener("click",function(){set(root.classList.contains("closed"));});
+document.querySelector(".shade").addEventListener("click",function(){set(false);});})();
 </script></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "referrer-policy": "no-referrer", "x-robots-tag": "noindex, nofollow" } },
   );
