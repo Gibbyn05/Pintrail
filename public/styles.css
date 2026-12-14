@@ -81,7 +81,13 @@ section { padding: 104px 0; }
 
 /* ---------- Hero ---------- */
 .hero { padding: 72px 0 96px; }
-.hero__grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; }
+.hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; }
+.hero__copy { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); column-gap: 56px; align-items: end; }
+.hero__copy .eyebrow, .hero__copy h1 { grid-column: 1; }
+.hero__copy .lede, .hero__copy .hero__actions { grid-column: 2; }
+.hero__copy h1 { grid-row: 2 / span 2; }
+.hero__copy .lede { grid-row: 2; margin-top: 0; }
+.hero__copy .hero__actions { grid-row: 3; }
 .hero h1 { font-size: clamp(44px, 6vw, 76px); line-height: 1.02; letter-spacing: -.03em; }
 .lede { font-size: 20px; line-height: 1.5; color: var(--ink-soft); margin-top: 24px; max-width: 34ch; }
 .hero__actions { display: flex; align-items: center; gap: 24px; margin-top: 32px; flex-wrap: wrap; }
@@ -98,7 +104,7 @@ section { padding: 104px 0; }
 .browser__stage.is-adding [data-pin-target]:hover { outline: 2px dashed var(--blue); outline-offset: 2px; }
 
 /* Kommentarvisningen – liste til venstre, kundens side til høyre */
-.vw { display: grid; grid-template-columns: minmax(150px, 29%) minmax(0, 1fr); background: #fff; }
+.vw { display: grid; grid-template-columns: minmax(170px, 22%) minmax(0, 1fr); background: #fff; }
 .vw__side { height: 0; min-height: 100%; overflow-y: auto; background: var(--cream); border-right: 1.5px solid var(--black); padding: 12px 10px; display: flex; flex-direction: column; gap: 10px; font-size: 12px; }
 .vw__studio { font: 600 13px/1.2 var(--f-display); margin: 0; }
 .vw__tabs { display: flex; gap: 4px; }
@@ -342,6 +348,7 @@ details p { padding: 0 40px 24px 0; color: var(--ink-soft); max-width: 60ch; }
 
 /* ---------- Responsivt ---------- */
 @media (max-width: 1000px) {
+  .hero__copy { display: block; }
   .hero__grid, .noaccount__grid, .waitlist__grid, .faq__wrap { grid-template-columns: 1fr; gap: 48px; }
   .trail__steps { grid-template-columns: repeat(2, 1fr); row-gap: 48px; }
   .trail__steps::before { display: none; }
