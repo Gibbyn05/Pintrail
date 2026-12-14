@@ -140,5 +140,5 @@ function CommentRow({ c, p, shot }: { c: Comment; p: Project; shot?: string }) {
 
 // Åpner lappen i kommentarvisningen (som selger).
 function viewLink(c: Comment, p: Project) {
-  return viewerUrl(env.appUrl(), p.owner_token, p.staging_url, c.page_url, c.id);
+  return viewerUrl(env.viewerUrl(), p.owner_token, p.staging_url, c.page_url, c.id);
 }

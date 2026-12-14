@@ -32,7 +32,7 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
   const myComments = (comments.data ?? []) as Pick<Comment, "id" | "body" | "priority" | "status" | "page_path" | "round" | "created_at">[];
   const studio = profile.studio_name || "Webdesigneren din";
 
-  const draftUrl = viewerUrl(env.appUrl(), p.client_token, p.staging_url);
+  const draftUrl = viewerUrl(env.viewerUrl(), p.client_token, p.staging_url);
 
   return (
     <div className="portal" lang={p.language === "en" ? "en" : "nb"}>

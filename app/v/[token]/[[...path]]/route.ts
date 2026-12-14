@@ -14,6 +14,15 @@ const MAX_HTML = 6_000_000;
 
 export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...path]]">) {
   const { token, path } = await ctx.params;
+
+  // Visningen hører hjemme på sitt eget domene. Gamle lenker til hoveddomenet sendes dit.
+  const viewer = new URL(env.viewerUrl());
+  const reqHost = (req.headers.get("x-forwarded-host") || req.headers.get("host") || req.nextUrl.host).split(",")[0].trim().toLowerCase();
+  if (reqHost !== viewer.host && new URL(env.appUrl()).host !== viewer.host) {
+    const to = new URL(req.nextUrl.pathname + req.nextUrl.search, viewer);
+    return Response.redirect(to.toString(), 308);
+  }
+
   const found = await projectByToken(token);
   if (!found || found.project.status !== "active") return page(404, "Fant ikke prosjektet", "Lenken er feil, eller prosjektet er avsluttet.");
   const p = found.project;
@@ -34,7 +43,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
   // Øverste nivå: rammen med kommentarlisten til venstre og siden i en iframe til høyre.
   const framed = req.headers.get("sec-fetch-dest") === "iframe" || req.nextUrl.searchParams.has("pintrail_frame");
   if (!framed) {
-    const inner = new URL(req.nextUrl.pathname, env.appUrl());
+    const inner = new URL(req.nextUrl.pathname, env.viewerUrl());
     inner.search = req.nextUrl.search;
     inner.searchParams.set("pintrail_frame", "1");
     return shell(p.name, inner.pathname + inner.search, `/v/${token}/`);
@@ -70,7 +79,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
 
   const final = new URL(res.url || target.toString());
   const app = env.appUrl();
-  const viewerBase = `${app}/v/${token}`;
+  const viewerBase = `${env.viewerUrl()}/v/${token}`;
 
   // Omdirigert til et annet nettsted, eller ikke HTML: send rett dit.
   const type = res.headers.get("content-type") || "";

@@ -9,6 +9,8 @@ export const env = {
   supabaseAnonKey: () => need("NEXT_PUBLIC_SUPABASE_ANON_KEY", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
   supabaseServiceKey: () => need("SUPABASE_SERVICE_ROLE_KEY", process.env.SUPABASE_SERVICE_ROLE_KEY),
   appUrl: () => (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, ""),
+  // Kommentarvisningen ligger på et eget domene, så kundens nettside aldri kjører der innloggingen bor.
+  viewerUrl: () => (process.env.VIEWER_URL || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, ""),
   resendKey: () => process.env.RESEND_API_KEY,
   emailFrom: () => process.env.EMAIL_FROM || "Pintrail <notifications@pintrail.io>",
   cronSecret: () => process.env.CRON_SECRET,

@@ -3,6 +3,17 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Holder Supabase-økten fersk og stenger dashbordet for de som ikke er logget inn.
 export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+
+  // Visningsdomenet (view.pintrail.io) viser bare kommentarvisningen. Alt annet hører til hoveddomenet.
+  const viewer = host(process.env.VIEWER_URL);
+  const app = host(process.env.NEXT_PUBLIC_APP_URL);
+  if (viewer && app && viewer !== app && reqHost(request) === viewer) {
+    if (path.startsWith("/v/")) return NextResponse.next();
+    return NextResponse.redirect(new URL(path + request.nextUrl.search, process.env.NEXT_PUBLIC_APP_URL), 308);
+  }
+  if (!/^\/(dashboard|login|signup|auth)(\/|$)/.test(path)) return NextResponse.next();
+
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -22,7 +33,6 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
   const loggedIn = !!data?.claims;
-  const path = request.nextUrl.pathname;
 
   if (!loggedIn && path.startsWith("/dashboard")) {
     const to = request.nextUrl.clone();
@@ -39,6 +49,14 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
+function reqHost(r: NextRequest) {
+  return (r.headers.get("x-forwarded-host") || r.headers.get("host") || r.nextUrl.host).split(",")[0].trim().toLowerCase();
+}
+
+function host(u: string | undefined) {
+  try { return u ? new URL(u).host : null; } catch { return null; }
+}
+
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/signup", "/auth/:path*"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
