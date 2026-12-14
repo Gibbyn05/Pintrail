@@ -1,38 +1,42 @@
-/* Pintrail – interaktiv demo av glasspanelet + ventelisteskjema */
+/* Pintrail – interaktiv demo av kommentarvisningen + ventelisteskjema */
 (() => {
   const PRIO_LABEL = { low: "Lav", mid: "Middels", high: "Høy" };
+  const PIN_PATH = "M13 1C6.4 1 1 6.1 1 12.6 1 21 13 31 13 31s12-10 12-18.4C25 6.1 19.6 1 13 1z";
 
   const stage = document.getElementById("stage");
   if (!stage) return;
   const site = document.getElementById("site");
   const pinsLayer = document.getElementById("pins");
+  const list = document.getElementById("list");
   const addBtn = document.getElementById("addBtn");
   const approveBtn = document.getElementById("approveBtn");
   const countEl = document.getElementById("count");
+  const openCount = document.getElementById("openCount");
+  const doneCount = document.getElementById("doneCount");
+  const tabs = Array.from(document.querySelectorAll(".vw__tab"));
   const hint = document.getElementById("hint");
   const stamp = document.getElementById("stamp");
   const stampMeta = document.getElementById("stampMeta");
   const editorTpl = document.getElementById("editorTpl");
 
-  if (!stage) return;
-
   const targets = () => Array.from(site.querySelectorAll("[data-pin-target]"));
 
-  // Hver lapp er knyttet til et element og en posisjon i prosent inni elementet,
+  // Hver lapp er knyttet til et område på siden og en posisjon i prosent inni det,
   // slik produktet gjør det – derfor følger lappene med når demoen endrer størrelse.
   const notes = [
-    { el: ".site__cta", x: 0.85, y: 0.15, text: "Kan det stå telefonnummeret på knappen?", prio: "mid" },
-    { el: ".site__img", x: 0.55, y: 0.4, text: "Bytt til bildet av bilen vår", prio: "high" },
-    { el: ".site__cards div:nth-child(3)", x: 0.8, y: 0.25, text: "Skriv «Varmepumpe og service»", prio: "low" },
-  ].map((n) => ({ ...n, el: site.querySelector(n.el) }));
+    { el: ".hot--card", x: 0.62, y: 0.45, text: "Endre fargen til rød.", prio: "mid", when: "for 3 timer siden" },
+    { el: ".hot--link", x: 0.18, y: 0.02, text: "Endre til «Se hva vi kan gjøre»", prio: "high", when: "for 3 timer siden" },
+    { el: ".hot--cta", x: 0.6, y: 0.04, text: "Sentrer teksten", prio: "high", when: "for 2 timer siden" },
+  ].map((n) => ({ ...n, el: site.querySelector(n.el), done: false }));
 
   let openIndex = 1;
+  let tab = "open";
   let adding = false;
   let editor = null;
 
   function anchorPoint(note) {
     const el = note.el && note.el.offsetParent !== null ? note.el : null;
-    if (!el) return null; // skjult element: lappen vises ikke på siden
+    if (!el) return null;
     const s = stage.getBoundingClientRect();
     const r = el.getBoundingClientRect();
     return { x: r.left - s.left + r.width * note.x, y: r.top - s.top + r.height * note.y };
@@ -46,14 +50,51 @@
     let left = x + 16;
     if (left + w > sw - 8) left = x - w - 16;
     left = Math.max(8, Math.min(left, sw - w - 8));
-    let top = Math.max(8, Math.min(y - 30, sh - h - 8));
+    const top = Math.max(8, Math.min(y - 30, sh - h - 8));
     box.style.left = left + "px";
     box.style.top = top + "px";
+  }
+
+  const pinSvg = (n) => `<svg viewBox="0 0 26 32" aria-hidden="true"><path d="${PIN_PATH}"/>${n ? `<text x="13" y="16.5" text-anchor="middle">${n}</text>` : ""}</svg>`;
+
+  function open(i) {
+    if (adding) return;
+    openIndex = openIndex === i ? -1 : i;
+    render();
+  }
+
+  function renderList() {
+    list.innerHTML = "";
+    const shown = notes.map((n, i) => [n, i]).filter(([n]) => (tab === "done" ? n.done : !n.done));
+    if (!shown.length) {
+      const li = document.createElement("li");
+      li.className = "vw__empty";
+      li.textContent = tab === "done" ? "Ingen rettede ennå." : "Ingen åpne kommentarer.";
+      list.appendChild(li);
+    }
+    for (const [note, i] of shown) {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "vw__item" + (openIndex === i ? " is-open" : "") + (note.done ? " is-done" : "");
+      b.innerHTML = `<span class="vw__num">${i + 1}</span><span class="vw__who">Ola Hansen <small></small></span><span class="vw__text"></span><span class="tag tag--${note.prio}">${PRIO_LABEL[note.prio]}</span>`;
+      b.querySelector("small").textContent = note.when;
+      b.querySelector(".vw__text").textContent = note.text; // brukerens tekst settes som tekst, ikke HTML
+      b.addEventListener("click", (e) => { e.stopPropagation(); if (!note.done) open(i); });
+      li.appendChild(b);
+      list.appendChild(li);
+    }
+    const active = notes.filter((n) => !n.done).length;
+    openCount.textContent = active;
+    doneCount.textContent = notes.length - active;
+    countEl.textContent = `${active} ${active === 1 ? "kommentar" : "kommentarer"}`;
+    tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === tab)));
   }
 
   function render(newIndex = -1) {
     pinsLayer.innerHTML = "";
     notes.forEach((note, i) => {
+      if (note.done) return;
       const p = anchorPoint(note);
       if (!p) return;
       const pin = document.createElement("button");
@@ -63,13 +104,8 @@
       pin.style.top = p.y + "px";
       pin.setAttribute("aria-label", `Kommentar ${i + 1}, prioritet ${PRIO_LABEL[note.prio].toLowerCase()}: ${note.text}`);
       pin.setAttribute("aria-expanded", String(openIndex === i));
-      pin.innerHTML = `<svg viewBox="0 0 26 32" aria-hidden="true"><path d="M13 1C6.4 1 1 6.1 1 12.6 1 21 13 31 13 31s12-10 12-18.4C25 6.1 19.6 1 13 1z"/><text x="13" y="16.5" text-anchor="middle">${i + 1}</text></svg>`;
-      pin.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (adding) return;
-        openIndex = openIndex === i ? -1 : i;
-        render();
-      });
+      pin.innerHTML = pinSvg(i + 1);
+      pin.addEventListener("click", (e) => { e.stopPropagation(); open(i); });
       pinsLayer.appendChild(pin);
 
       if (openIndex === i) {
@@ -77,16 +113,27 @@
         box.className = "note";
         const head = document.createElement("div");
         head.className = "note__head";
-        head.innerHTML = `<span>Ola · nr. ${i + 1}</span><span class="tag tag--${note.prio}">${PRIO_LABEL[note.prio]}</span>`;
+        head.innerHTML = `<span>Ola Hansen · Runde 1</span><span class="tag tag--${note.prio}">${PRIO_LABEL[note.prio]}</span>`;
         const body = document.createElement("p");
-        body.textContent = note.text; // brukerens tekst settes som tekst, ikke HTML
-        box.append(head, body);
+        body.textContent = note.text;
+        const done = document.createElement("button");
+        done.type = "button";
+        done.className = "chip note__done";
+        done.textContent = "Merk som rettet";
+        done.addEventListener("click", (e) => {
+          e.stopPropagation();
+          note.done = true;
+          openIndex = -1;
+          render();
+          hint.textContent = "Rettet. Kunden får beskjed på e-post om at endringene er gjort.";
+        });
+        box.append(head, body, done);
+        box.addEventListener("click", (e) => e.stopPropagation());
         pinsLayer.appendChild(box);
         placeBox(box, p.x, p.y);
       }
     });
-    const n = notes.length;
-    countEl.textContent = `${n} ${n === 1 ? "kommentar" : "kommentarer"}`;
+    renderList();
   }
 
   function setAdding(on) {
@@ -96,9 +143,9 @@
     addBtn.setAttribute("aria-pressed", String(on));
     addBtn.textContent = on ? "Klikk på siden …" : "Legg til kommentar";
     hint.textContent = on
-      ? "Klikk på elementet du vil kommentere. Trykk Esc for å avbryte."
+      ? "Klikk der du vil kommentere på nettsiden. Trykk Esc for å avbryte."
       : "Prøv selv: trykk «Legg til kommentar» og klikk et sted på siden.";
-    if (on) closeEditor();
+    if (on) { closeEditor(); openIndex = -1; render(); }
   }
 
   function closeEditor() {
@@ -112,16 +159,15 @@
     stage.appendChild(editor);
     placeBox(editor, px, py);
 
-    // midlertidig nål der kunden klikket
     const ghost = document.createElement("span");
     ghost.className = "pin is-new";
     ghost.style.left = px + "px";
     ghost.style.top = py + "px";
-    ghost.innerHTML = `<svg viewBox="0 0 26 32" aria-hidden="true"><path d="M13 1C6.4 1 1 6.1 1 12.6 1 21 13 31 13 31s12-10 12-18.4C25 6.1 19.6 1 13 1z"/></svg>`;
+    ghost.innerHTML = pinSvg("");
     pinsLayer.appendChild(ghost);
 
     const ta = editor.querySelector("textarea");
-    ta.focus();
+    ta.focus({ preventScroll: true });
 
     editor.addEventListener("click", (e) => e.stopPropagation());
     editor.querySelector("[data-cancel]").addEventListener("click", () => {
@@ -134,11 +180,12 @@
       const text = ta.value.trim();
       if (!text) { ta.focus(); return; }
       const prio = editor.querySelector('input[name="prio"]:checked').value;
-      notes.push({ el, x: rx, y: ry, text, prio });
+      notes.push({ el, x: rx, y: ry, text, prio, when: "akkurat nå", done: false });
       openIndex = notes.length - 1;
+      tab = "open";
       closeEditor();
       render(openIndex);
-      hint.textContent = "Lagret. I Pintrail får selgeren nå én samlet e-post når kunden er ferdig.";
+      hint.textContent = "Lagret. Lappen står i listen, og selgeren får én samlet e-post når kunden er ferdig.";
       addBtn.focus();
     });
     ta.addEventListener("keydown", (e) => {
@@ -147,24 +194,24 @@
   }
 
   addBtn.addEventListener("click", () => setAdding(!adding));
+  tabs.forEach((t) => t.addEventListener("click", (e) => { e.stopPropagation(); tab = t.dataset.tab; renderList(); }));
 
   stage.addEventListener("click", (e) => {
     if (!adding) {
-      if (openIndex !== -1 && !e.target.closest(".note")) { openIndex = -1; render(); }
+      if (openIndex !== -1 && !e.target.closest(".note, .vw__side")) { openIndex = -1; render(); }
       return;
     }
+    if (!e.target.closest("#site")) return; // bare på selve nettsiden
     const el = e.target.closest("[data-pin-target]") || site;
     const r = el.getBoundingClientRect();
     const s = stage.getBoundingClientRect();
     const rx = (e.clientX - r.left) / r.width;
     const ry = (e.clientY - r.top) / r.height;
     setAdding(false);
-    openIndex = -1;
-    render();
     openEditor(el, rx, ry, e.clientX - s.left, e.clientY - s.top);
   });
 
-  // Tastatur: Enter på et element i redigeringsmodus legger lapp midt på elementet
+  // Tastatur: Enter på et område i redigeringsmodus legger lapp midt på det
   targets().forEach((t) => {
     t.addEventListener("keydown", (e) => {
       if (!adding || (e.key !== "Enter" && e.key !== " ")) return;
@@ -183,8 +230,7 @@
   });
 
   approveBtn.addEventListener("click", () => {
-    const approved = !stamp.hidden;
-    if (approved) {
+    if (!stamp.hidden) {
       stamp.hidden = true;
       approveBtn.textContent = "Godkjenn siden";
       hint.textContent = "Godkjenningen er trukket tilbake.";
@@ -199,11 +245,11 @@
     hint.textContent = "Godkjent. Navn og tidspunkt lagres, og selgeren får en kvittering i PDF.";
   });
 
-  // Regn ut posisjonene på nytt når siden endrer størrelse
   if ("ResizeObserver" in window) new ResizeObserver(() => { if (!editor) render(); }).observe(stage);
   else window.addEventListener("resize", () => render());
 
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render());
+  const img = site.querySelector("img");
+  if (img && !img.complete) img.addEventListener("load", () => render());
   render();
 })();
 
