@@ -83,10 +83,14 @@ code, .mono { font-family: var(--f-mono), ui-monospace, monospace; font-size: .8
 .main { padding: 36px 40px 80px; max-width: 1440px; width: 100%; min-width: 0; }
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
 @media (max-width: 860px) {
-  .shell { grid-template-columns: minmax(0, 1fr); background: none; }
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; background: none; }
   .side { position: static; height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; padding: 12px 16px; }
   .side .logo { margin: 0 12px 0 0; }
-  .side nav { flex-direction: row; }
+  .side { min-width: 0; row-gap: 10px; align-content: flex-start; }
+  /* Menyen får egen rad under logoen og kan skrolles sidelengs inni seg, så siden ikke blir for bred */
+  .side nav { flex-direction: row; order: 3; width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; }
+  .side nav::-webkit-scrollbar { display: none; }
+  .side a.nav { white-space: nowrap; flex: none; }
   .side .foot { margin: 0 0 0 auto; flex-direction: row; }
   .main { padding: 24px 18px 64px; }
 }
@@ -190,7 +194,7 @@ label.btn { user-select: none; }
   .portal-wrap { padding-left: 16px; padding-right: 16px; }
 }
 @media (max-width: 600px) {
-  .side { flex-wrap: nowrap; gap: 4px; padding: 10px 12px; }
+  .side { gap: 4px; row-gap: 8px; padding: 10px 12px; }
   .side .logo { margin-right: 4px; font-size: 18px; }
   .side a.nav { padding: 8px; font-size: 14px; }
   .side .foot { opacity: .8; }
