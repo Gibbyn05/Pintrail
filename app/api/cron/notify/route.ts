@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { emailList } from "@/lib/emails";
 import { admin } from "@/lib/supabase/admin";
 import { ownerProfile } from "@/lib/data";
 import { sendEmail } from "@/lib/email";
@@ -49,17 +50,19 @@ export async function GET(req: NextRequest) {
         subject: `${tr.mailCommentsSubject(b.actor_name, b.count)} – ${p.name}`,
         text: tr.mailCommentsBody(b.actor_name, b.count),
         cta: { label: "Se kommentarene", url: `${app}/dashboard/projects/${p.id}/kommentarer` },
-        replyTo: p.client_email ?? undefined,
+        replyTo: emailList(p.client_email)[0],
       })) sent++;
     } else if (b.kind === "resolved" && p.client_email) {
       const tr = t(p.language);
-      if (await sendEmail({
-        to: p.client_email,
-        subject: tr.mailResolvedSubject(studio),
-        text: tr.mailResolvedBody(studio, b.count),
-        cta: { label: tr.mailCta, url: `${app}/k/${p.client_token}` },
-        studio,
-      })) sent++;
+      for (const to of emailList(p.client_email)) {
+        if (await sendEmail({
+          to,
+          subject: tr.mailResolvedSubject(studio),
+          text: tr.mailResolvedBody(studio, b.count),
+          cta: { label: tr.mailCta, url: `${app}/k/${p.client_token}` },
+          studio,
+        })) sent++;
+      }
     }
   }
 
@@ -80,13 +83,15 @@ export async function GET(req: NextRequest) {
     const profile = await ownerProfile(p.owner_id);
     const studio = profile.studio_name || "Webdesigneren din";
     const tr = t(p.language);
-    if (await sendEmail({
-      to: p.client_email!,
-      subject: tr.mailReminderSubject(p.name),
-      text: tr.mailReminderBody(studio, count),
-      cta: { label: tr.mailCta, url: `${app}/k/${p.client_token}` },
-      studio,
-    })) reminded++;
+    for (const to of emailList(p.client_email)) {
+      if (await sendEmail({
+        to,
+        subject: tr.mailReminderSubject(p.name),
+        text: tr.mailReminderBody(studio, count),
+        cta: { label: tr.mailCta, url: `${app}/k/${p.client_token}` },
+        studio,
+      })) reminded++;
+    }
   }
 
   return NextResponse.json({ sent, reminded });

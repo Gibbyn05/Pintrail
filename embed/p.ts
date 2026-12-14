@@ -83,6 +83,8 @@ const STR = {
     escHint: "Esc avbryter",
     you: "deg",
     close: "Lukk",
+    name: "Navnet ditt",
+    namePh: "Skriv navnet ditt",
   },
   en: {
     add: "Add comment",
@@ -117,6 +119,8 @@ const STR = {
     escHint: "Esc cancels",
     you: "you",
     close: "Close",
+    name: "Your name",
+    namePh: "Type your name",
   },
 };
 
@@ -197,6 +201,9 @@ const STR = {
     let showResolved = false;
     let minimized = sessionStorage.getItem(STORE + ":min") === "1";
     let editor: { el: Element; x: number; y: number; cx: number; cy: number } | null = null;
+    const NAME = "pintrail:name";
+    let myName = "";
+    try { myName = localStorage.getItem(NAME) || ""; } catch { /* privat modus */ }
 
     const host = document.createElement("pintrail-panel");
     host.setAttribute("data-pintrail", "");
@@ -274,7 +281,7 @@ const STR = {
 
     function noteHtml(n: Note) {
       const extra = n.round > session.roundsIncluded;
-      const mine = (session.role === "client" && n.author_role === "client") || (session.role === "owner" && n.author_role === "owner");
+      const mine = session.role === "owner" ? n.author_role === "owner" : n.author_role === "client" && !!myName && n.author_name === myName;
       const canDelete = session.role === "owner" || (n.author_role === "client" && n.status === "open");
       return `<div class="head"><span class="tag ${n.priority}">${L.prio[n.priority]}</span>
         <span class="meta">${esc(n.author_name)}${mine ? ` (${L.you})` : ""} · ${L.round(n.round)}${extra ? ` · ${L.extra}` : ""}</span>
@@ -317,7 +324,9 @@ const STR = {
       if (!editor) return;
       pop.hidden = false;
       pop.className = "pop note editor";
+      const askName = session.role === "client";
       pop.innerHTML = `<form>
+        ${askName ? `<label class="name"><span>${L.name}</span><input id="pt-name" maxlength="80" autocomplete="name" placeholder="${L.namePh}" value="${esc(myName)}" required></label>` : ""}
         <label class="sr" for="pt-body">${L.placeholder}</label>
         <textarea id="pt-body" rows="3" maxlength="2000" placeholder="${L.placeholder}" required></textarea>
         <fieldset><legend>${L.importance}</legend>
@@ -328,7 +337,8 @@ const STR = {
       place(pop, editor.cx, editor.cy);
       const form = pop.querySelector("form")!;
       const ta = pop.querySelector("textarea")!;
-      setTimeout(() => ta.focus(), 0);
+      const nameIn = pop.querySelector<HTMLInputElement>("#pt-name");
+      setTimeout(() => (nameIn && !nameIn.value ? nameIn : ta).focus(), 0);
       ta.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) form.requestSubmit();
       });
@@ -336,7 +346,9 @@ const STR = {
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const body = ta.value.trim();
-        if (!body || !editor) return;
+        const name = nameIn ? nameIn.value.trim() : "";
+        if (!body || !editor || (nameIn && !name)) return;
+        if (nameIn) { myName = name; try { localStorage.setItem(NAME, name); } catch { /* */ } }
         const prio = (form.querySelector("input[name=prio]:checked") as HTMLInputElement).value as Priority;
         const btn = form.querySelector("button[type=submit]") as HTMLButtonElement;
         btn.disabled = true;
@@ -348,6 +360,7 @@ const STR = {
           const { comment } = await api<{ comment: Note }>("/api/embed/comments", {
             op: "create",
             body,
+            author_name: name || undefined,
             priority: prio,
             page_url: cleanHref(),
             ...anchor,
@@ -569,7 +582,9 @@ const STR = {
       let left = x + 18;
       if (left + w > innerWidth - 12) left = x - w - 18;
       left = Math.max(12, Math.min(left, innerWidth - w - 12));
-      const top = Math.max(12, Math.min(y - 24, innerHeight - h - 84));
+      // Følger stedet lappen hører til. Ved bunnen av skjermen legges den over punktet i stedet.
+      let top = y - 24;
+      if (top + h > innerHeight - 84 && y - h + 24 >= 12) top = y - h + 24;
       box.style.left = `${left}px`;
       box.style.top = `${top}px`;
     }
@@ -805,6 +820,8 @@ const CSS = `
 .btn:disabled { opacity: .6; cursor: progress; }
 .x { border: 0; background: none; font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 6px; color: #000; }
 .editor textarea { width: 100%; font: 14px/1.4 system-ui, sans-serif; border: 1px solid #000; border-radius: 6px; padding: 8px; background: #FFFDF2; resize: vertical; }
+.editor .name { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; font-size: 12px; color: #3a3a36; }
+.editor .name input { font: 14px/1.4 system-ui, sans-serif; border: 1px solid #000; border-radius: 6px; padding: 7px 8px; background: #FFFDF2; color: #000; }
 .editor fieldset { border: 0; padding: 0; margin: 8px 0 0; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .editor legend { font-size: 12px; color: #3a3a36; margin-bottom: 6px; float: left; width: 100%; }
 .editor fieldset label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }

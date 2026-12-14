@@ -29,8 +29,8 @@ export function ProjectForm({
       </div>
       <label className="field">
         <span>Kundens e-post</span>
-        <input className="input" name="client_email" type="email" defaultValue={project?.client_email ?? ""} placeholder="ola@hansenror.no" />
-        <span className="hint">Brukes til lenken, påminnelser om innhold og beskjed når du har rettet noe.</span>
+        <input className="input" name="client_email" type="text" inputMode="email" defaultValue={project?.client_email ?? ""} placeholder="ola@hansenror.no, kari@hansenror.no" maxLength={2000} />
+        <span className="hint">Én eller flere adresser, skilt med komma. Brukes til lenken, påminnelser om innhold og beskjed når du har rettet noe.</span>
       </label>
       <label className="field">
         <span>Adressen til nettsiden</span>

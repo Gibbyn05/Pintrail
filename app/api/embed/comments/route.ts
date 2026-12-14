@@ -33,7 +33,9 @@ export async function POST(req: NextRequest) {
     if ((count ?? 0) > 300) return fail(429, "For mange kommentarer på kort tid. Prøv igjen senere.");
 
     const profile = role === "owner" ? await ownerProfile(p.owner_id) : null;
-    const author = role === "client" ? p.client_name : profile?.studio_name || "Selger";
+    const clientName = (s(b.author_name, 80) ?? "").replace(/\s+/g, " ").trim();
+    if (role === "client" && !clientName) return fail(400, "Skriv navnet ditt.");
+    const author = role === "client" ? clientName : profile?.studio_name || "Selger";
     const { data: row, error } = await db
       .from("comments")
       .insert({

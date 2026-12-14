@@ -6,7 +6,8 @@ import { isExtraRound } from "@/lib/types";
 import { viewerUrl } from "@/lib/viewer";
 import { CopyField } from "@/components/CopyField";
 import { ActionButton } from "@/components/ActionButton";
-import { sendInvite, startNextRound } from "@/app/dashboard/actions";
+import { startNextRound } from "@/app/dashboard/actions";
+import { SendInviteForm } from "@/components/SendInviteForm";
 
 export default async function ProjectOverview(props: PageProps<"/dashboard/projects/[id]">) {
   const { id } = await props.params;
@@ -93,10 +94,8 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
         <CopyField value={clientLink} label="Kundens lenke" />
         <div className="row">
           <a className="btn btn-outline btn-sm" href={clientLink} target="_blank" rel="noreferrer">Se det kunden ser</a>
-          <ActionButton action={sendInvite.bind(null, id)} pendingText="Sender …">
-            {p.client_email ? `Send lenken til ${p.client_email}` : "Send lenken på e-post"}
-          </ActionButton>
         </div>
+        <SendInviteForm projectId={id} emails={p.client_email ?? ""} />
       </section>
 
       <section className="card stack">

@@ -7,6 +7,7 @@ import { DEFAULT_CHECKLIST } from "@/lib/templates";
 import { sendEmail } from "@/lib/email";
 import { t } from "@/lib/i18n";
 import { env } from "@/lib/env";
+import { cleanEmails, emailList, MAX_EMAILS } from "@/lib/emails";
 import type { Lang } from "@/lib/types";
 
 export type FormState = { error?: string; ok?: string };
@@ -25,10 +26,6 @@ function cleanUrl(v: string): string | null | false {
   }
 }
 
-function cleanEmail(v: string): string | null | false {
-  if (!v) return null;
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : false;
-}
 
 function intIn(v: string, min: number, max: number, fallback: number) {
   const n = parseInt(v, 10);
@@ -41,11 +38,11 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
   const { supabase, user } = await requireUser();
   const name = str(f, "name", 120);
   const client = str(f, "client_name", 120);
-  const email = cleanEmail(str(f, "client_email", 254));
+  const email = cleanEmails(str(f, "client_email", 2000));
   const staging = cleanUrl(str(f, "staging_url", 500));
   if (!name) return { error: "Gi prosjektet et navn." };
   if (!client) return { error: "Skriv inn navnet på kunden." };
-  if (email === false) return { error: "E-postadressen til kunden ser ikke riktig ut." };
+  if (email === false) return { error: `En av e-postadressene ser ikke riktig ut (maks ${MAX_EMAILS}, skill dem med komma).` };
   if (staging === false) return { error: "Adressen til testsiden ser ikke riktig ut. Eksempel: https://test.kunde.no" };
 
   const { data, error } = await supabase
@@ -77,10 +74,10 @@ export async function updateProject(_: FormState, f: FormData): Promise<FormStat
   const { supabase } = await requireUser();
   const name = str(f, "name", 120);
   const client = str(f, "client_name", 120);
-  const email = cleanEmail(str(f, "client_email", 254));
+  const email = cleanEmails(str(f, "client_email", 2000));
   const staging = cleanUrl(str(f, "staging_url", 500));
   if (!name || !client) return { error: "Prosjektnavn og kundens navn må fylles ut." };
-  if (email === false) return { error: "E-postadressen til kunden ser ikke riktig ut." };
+  if (email === false) return { error: `En av e-postadressene ser ikke riktig ut (maks ${MAX_EMAILS}, skill dem med komma).` };
   if (staging === false) return { error: "Adressen til testsiden ser ikke riktig ut." };
   const { error } = await supabase
     .from("projects")
@@ -137,22 +134,35 @@ export async function startNextRound(id: string) {
 
 // ---------- Kunde-e-post ----------
 
-export async function sendInvite(id: string): Promise<FormState> {
+export async function sendInvite(_: FormState, f: FormData): Promise<FormState> {
+  const id = str(f, "id", 40);
   const p = await getOwnProject(id);
-  if (!p.client_email) return { error: "Legg inn kundens e-post under Innstillinger først." };
+  const email = cleanEmails(str(f, "emails", 2000));
+  if (email === null) return { error: "Skriv inn minst én e-postadresse." };
+  if (email === false) return { error: `En av e-postadressene ser ikke riktig ut (maks ${MAX_EMAILS}, skill dem med komma).` };
+  const { supabase, user } = await requireUser();
+  // Husk adressene, så påminnelser og «rettet»-beskjeder går til de samme
+  if (email !== p.client_email) {
+    await supabase.from("projects").update({ client_email: email }).eq("id", id);
+    revalidatePath(`/dashboard/projects/${id}`, "layout");
+  }
   const profile = await ownerProfile(p.owner_id);
-  const { user } = await requireUser();
   const studio = profile.studio_name || "Webdesigneren din";
   const tr = t(p.language);
-  const sent = await sendEmail({
-    to: p.client_email,
+  const to = emailList(email);
+  const results = await Promise.all(to.map((addr) => sendEmail({
+    to: addr,
     subject: tr.mailInviteSubject(studio, p.name),
     text: tr.mailInviteBody(studio),
     cta: { label: tr.mailCta, url: `${env.appUrl()}/k/${p.client_token}` },
     studio,
     replyTo: user.email ?? undefined,
-  });
-  return sent ? { ok: `Lenken er sendt til ${p.client_email}.` } : { error: "E-posten ble ikke sendt. Sjekk at RESEND_API_KEY er satt." };
+  })));
+  const ok = to.filter((_, i) => results[i]);
+  const failed = to.filter((_, i) => !results[i]);
+  if (!ok.length) return { error: "E-posten ble ikke sendt. Sjekk at RESEND_API_KEY er satt." };
+  if (failed.length) return { error: `Sendt til ${ok.join(", ")}, men ikke til ${failed.join(", ")}.` };
+  return { ok: `Lenken er sendt til ${ok.join(", ")}.` };
 }
 
 // ---------- Sjekkliste ----------
