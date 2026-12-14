@@ -14,3 +14,7 @@ crons = ["*/10 * * * *"]
 
 # Hemmeligheten legges inn separat (aldri her):
 #   npx wrangler secret put CRON_SECRET
+
+# Viser kjøringer og logger under Observability i Cloudflare (gratis innenfor kvoten).
+[observability]
+enabled = true
