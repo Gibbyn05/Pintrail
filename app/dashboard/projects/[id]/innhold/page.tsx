@@ -35,8 +35,8 @@ export default async function ContentPage(props: PageProps<"/dashboard/projects/
           <p className="small" style={{ margin: 0 }}>
             {fresh > 0
               ? en
-                ? `${fresh} new ${fresh === 1 ? "question hasn't" : "questions haven't"} been sent to the client yet. They go out together the next morning, or now.`
-                : `${fresh} ${fresh === 1 ? "nytt spørsmål" : "nye spørsmål"} er ikke sendt til kunden ennå. De sendes samlet neste morgen, eller nå.`
+                ? `${fresh} new ${fresh === 1 ? "question hasn't" : "questions haven't"} been sent to the client yet. They're sent to the client together automatically, or you can send them now.`
+                : `${fresh} ${fresh === 1 ? "nytt spørsmål" : "nye spørsmål"} er ikke sendt til kunden ennå. De sendes samlet til kunden automatisk, eller du kan sende dem nå.`
               : en
                 ? `${open} ${open === 1 ? "question is" : "questions are"} still unanswered.`
                 : `${open} ${open === 1 ? "spørsmål er" : "spørsmål er"} fortsatt ubesvart.`}

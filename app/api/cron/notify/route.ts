@@ -9,7 +9,7 @@ import { t } from "@/lib/i18n";
 import type { Project } from "@/lib/types";
 import { mailQuestions } from "@/lib/questionNotice";
 
-// Kjøres hvert 5. minutt (vercel.json).
+// Kjøres daglig av Vercel (vercel.json) og hvert 10. minutt av Cloudflare (cloudflare/cron-worker).
 // 1) Sender samlede varsler når det har gått 10 minutter uten ny aktivitet.
 // 2) Minner kunden på innhold som mangler.
 const QUIET_MS = 10 * 60 * 1000;
@@ -23,6 +23,9 @@ export async function GET(req: NextRequest) {
   if (!env.resendKey()) return NextResponse.json({ sent: 0, reminded: 0, skipped: "RESEND_API_KEY mangler" });
   const db = admin();
   const app = env.appUrl();
+  // Jobben kan kjøres ofte (Cloudflare hvert 10. min). Kunder får ikke e-post om natten.
+  const osloHour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Oslo", hour: "numeric", hourCycle: "h23" }).format(new Date()));
+  const quiet = osloHour < 7 || osloHour >= 21;
   let sent = 0;
 
   // ---------- Samlede varsler ----------
@@ -35,6 +38,7 @@ export async function GET(req: NextRequest) {
     .limit(100);
 
   for (const b of batches ?? []) {
+    if (quiet && b.kind !== "comments") continue; // venter til morgenen
     const p = (Array.isArray(b.projects) ? b.projects[0] : b.projects) as Project | null;
     // Merk som sendt først, så et nytt kjøremønster ikke sender dobbelt
     const { data: claimed } = await db.from("notification_batches").update({ sent_at: new Date().toISOString() }).eq("id", b.id).is("sent_at", null).select("id");
@@ -77,7 +81,7 @@ export async function GET(req: NextRequest) {
   // ---------- Påminnelser om innhold ----------
   const { data: projects } = await db.from("projects").select("*").eq("status", "active").not("client_email", "is", null).limit(500);
   let reminded = 0;
-  for (const p of (projects ?? []) as Project[]) {
+  for (const p of quiet ? [] : ((projects ?? []) as Project[])) {
     const dayMs = 24 * 60 * 60 * 1000;
     const quietSince = Math.max(
       new Date(p.created_at).getTime(),

@@ -1,0 +1,16 @@
+# Cloudflare Worker som kaller Pintrails varseljobb hvert 10. minutt.
+# Vercel Hobby kjører den bare én gang i døgnet; denne gjør at varsler
+# går ut 10–20 minutter etter siste aktivitet i stedet for neste morgen.
+name = "pintrail-cron"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[vars]
+TARGET_URL = "https://pintrail.io/api/cron/notify"
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+# Hemmeligheten legges inn separat (aldri her):
+#   npx wrangler secret put CRON_SECRET
