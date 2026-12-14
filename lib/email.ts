@@ -1,4 +1,6 @@
 import "server-only";
+import type { ReactElement } from "react";
+import { render } from "@react-email/render";
 import { env } from "./env";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -6,7 +8,8 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 type Mail = {
   to: string;
   subject: string;
-  text: string;
+  text?: string;
+  react?: ReactElement; // ferdig mal fra emails/; ellers enkel e-post fra text
   cta?: { label: string; url: string };
   studio?: string; // vises som avsenderens merkevare i e-posten
   replyTo?: string;
@@ -14,7 +17,7 @@ type Mail = {
 };
 
 // Enkel, merkevaretilpasset e-post: krem bakgrunn, svart tekst, én knapp.
-function html(m: Mail) {
+function html(m: Mail & { text: string }) {
   const button = m.cta
     ? `<p style="margin:28px 0 0"><a href="${esc(m.cta.url)}" style="background:#000;color:#FFFDF2;text-decoration:none;padding:12px 18px;border-radius:999px;font-weight:600;display:inline-block">${esc(m.cta.label)}</a></p>`
     : "";
@@ -33,6 +36,8 @@ export async function sendEmail(m: Mail): Promise<boolean> {
     console.warn(`[e-post] RESEND_API_KEY mangler – hopper over «${m.subject}» til ${m.to}`);
     return false;
   }
+  const htmlBody = m.react ? await render(m.react) : html({ ...m, text: m.text ?? "" });
+  const textBody = m.react ? await render(m.react, { plainText: true }) : (m.text ?? "") + (m.cta ? `\n\n${m.cta.label}: ${m.cta.url}` : "");
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -40,8 +45,8 @@ export async function sendEmail(m: Mail): Promise<boolean> {
       from: env.emailFrom(),
       to: [m.to],
       subject: m.subject,
-      text: m.text + (m.cta ? `\n\n${m.cta.label}: ${m.cta.url}` : ""),
-      html: html(m),
+      text: textBody,
+      html: htmlBody,
       ...(m.replyTo ? { reply_to: m.replyTo } : {}),
     }),
   });

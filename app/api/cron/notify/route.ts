@@ -3,6 +3,7 @@ import { emailList } from "@/lib/emails";
 import { admin } from "@/lib/supabase/admin";
 import { ownerProfile } from "@/lib/data";
 import { sendEmail } from "@/lib/email";
+import { ClientReminder, ClientResolved, OwnerComments } from "@/emails/templates";
 import { env } from "@/lib/env";
 import { t } from "@/lib/i18n";
 import type { Project } from "@/lib/types";
@@ -45,22 +46,29 @@ export async function GET(req: NextRequest) {
       const to = owner?.user?.email;
       if (!to) continue;
       const tr = t("nb"); // selgerens varsler er på norsk
+      const { data: rows } = await db.from("comments").select("body, priority, page_path").eq("project_id", p.id).eq("author_name", b.actor_name).order("created_at", { ascending: false }).limit(Math.min(b.count, 5));
+      const latest = (rows ?? []).map((c) => ({ body: String(c.body).slice(0, 280), priority: c.priority as "low" | "medium" | "high", page: c.page_path || "/" }));
       if (await sendEmail({
         to,
         subject: `${tr.mailCommentsSubject(b.actor_name, b.count)} – ${p.name}`,
-        text: tr.mailCommentsBody(b.actor_name, b.count),
-        cta: { label: "Se kommentarene", url: `${app}/dashboard/projects/${p.id}/kommentarer` },
+        react: OwnerComments({
+          actor: b.actor_name,
+          count: b.count,
+          project: p.name,
+          url: `${app}/dashboard/projects/${p.id}/kommentarer`,
+          comments: latest ?? [],
+        }),
         replyTo: emailList(p.client_email)[0],
       })) sent++;
     } else if (b.kind === "resolved" && p.client_email) {
       const tr = t(p.language);
+      const ownerMail = (await db.auth.admin.getUserById(p.owner_id)).data?.user?.email ?? undefined;
       for (const to of emailList(p.client_email)) {
         if (await sendEmail({
           to,
           subject: tr.mailResolvedSubject(studio),
-          text: tr.mailResolvedBody(studio, b.count),
-          cta: { label: tr.mailCta, url: `${app}/k/${p.client_token}` },
-          studio,
+          replyTo: ownerMail,
+          react: ClientResolved({ lang: p.language, studio, project: p.name, count: b.count, url: `${app}/k/${p.client_token}` }),
         })) sent++;
       }
     }
@@ -79,17 +87,18 @@ export async function GET(req: NextRequest) {
     if (Date.now() - quietSince < p.reminder_days * dayMs) continue;
     const { count } = await db.from("checklist_items").select("id", { count: "exact", head: true }).eq("project_id", p.id).eq("done", false);
     if (!count) continue;
+    const { count: total } = await db.from("checklist_items").select("id", { count: "exact", head: true }).eq("project_id", p.id);
     await db.from("projects").update({ last_reminder_at: new Date().toISOString() }).eq("id", p.id);
     const profile = await ownerProfile(p.owner_id);
     const studio = profile.studio_name || "Webdesigneren din";
     const tr = t(p.language);
+    const ownerMail = (await db.auth.admin.getUserById(p.owner_id)).data?.user?.email ?? undefined;
     for (const to of emailList(p.client_email)) {
       if (await sendEmail({
         to,
         subject: tr.mailReminderSubject(p.name),
-        text: tr.mailReminderBody(studio, count),
-        cta: { label: tr.mailCta, url: `${app}/k/${p.client_token}` },
-        studio,
+        replyTo: ownerMail,
+        react: ClientReminder({ lang: p.language, studio, project: p.name, missing: count, total: total ?? count, url: `${app}/k/${p.client_token}` }),
       })) reminded++;
     }
   }

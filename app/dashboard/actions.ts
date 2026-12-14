@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireUser, getOwnProject, ownerProfile } from "@/lib/data";
 import { admin } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email";
+import { ClientInvite } from "@/emails/templates";
 import { t } from "@/lib/i18n";
 import { env } from "@/lib/env";
 import { cleanEmails, emailList, MAX_EMAILS } from "@/lib/emails";
@@ -150,12 +151,12 @@ export async function sendInvite(_: FormState, f: FormData): Promise<FormState> 
   const studio = profile.studio_name || "Webdesigneren din";
   const tr = t(p.language);
   const to = emailList(email);
+  const { count: questions } = await supabase.from("checklist_items").select("id", { count: "exact", head: true }).eq("project_id", id);
+  const hasQuestions = (questions ?? 0) > 0;
   const results = await Promise.all(to.map((addr) => sendEmail({
     to: addr,
     subject: tr.mailInviteSubject(studio, p.name),
-    text: tr.mailInviteBody(studio),
-    cta: { label: tr.mailCta, url: `${env.appUrl()}/k/${p.client_token}` },
-    studio,
+    react: ClientInvite({ lang: p.language, studio, project: p.name, url: `${env.appUrl()}/k/${p.client_token}`, hasQuestions }),
     replyTo: user.email ?? undefined,
   })));
   const ok = to.filter((_, i) => results[i]);

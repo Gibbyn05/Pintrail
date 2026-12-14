@@ -2,6 +2,8 @@ import "server-only";
 import { admin } from "./supabase/admin";
 import { ownerProfile } from "./data";
 import { sendEmail } from "./email";
+import { OwnerApproved } from "@/emails/templates";
+import { formatDateTime } from "./i18n";
 import { env } from "./env";
 import type { Approval, Project } from "./types";
 
@@ -49,9 +51,15 @@ export async function recordApproval(
     await sendEmail({
       to,
       subject: `${name} har godkjent ${what} – ${project.name}`,
-      text: `${name} har godkjent ${what} i prosjektet «${project.name}» (runde ${approval.round}). Kvitteringen ligger klar som PDF.`,
-      cta: { label: "Se godkjenningen", url: `${env.appUrl()}/dashboard/projects/${project.id}/godkjenning` },
-      studio: profile.studio_name || undefined,
+      react: OwnerApproved({
+        name,
+        what,
+        project: project.name,
+        round: approval.round,
+        rounds: project.rounds_included,
+        when: `${formatDateTime(approval.approved_at, "nb")} (norsk tid)`,
+        url: `${env.appUrl()}/dashboard/projects/${project.id}/godkjenning`,
+      }),
     });
   }
   return { approval };

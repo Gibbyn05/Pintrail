@@ -1,0 +1,93 @@
+import { Section, Text } from "@react-email/components";
+import { C, Facts, H, Layout, P, Steps, type Lang } from "./Layout";
+
+const PRIO = { nb: { low: "Lav", medium: "Middels", high: "Høy" }, en: { low: "Low", medium: "Medium", high: "High" } } as const;
+const PRIO_COLOR = { low: "#6B6B66", medium: "#C2410C", high: "#B91C1C" } as const;
+type Prio = keyof typeof PRIO_COLOR;
+
+const viaPintrail = (lang: Lang, studio: string) =>
+  lang === "en"
+    ? `Sent by Pintrail on behalf of ${studio}. Reply to this email to reach them.`
+    : `Sendt via Pintrail på vegne av ${studio}. Svar på denne e-posten for å nå dem.`;
+
+// ---------- Til kunden ----------
+
+export function ClientInvite(p: { lang: Lang; studio: string; project: string; url: string; hasQuestions: boolean }) {
+  const en = p.lang === "en";
+  const steps = [
+    ...(p.hasQuestions ? [{ title: en ? "Send content" : "Send innhold", text: en ? "Answer the questions and upload text and images." : "Svar på spørsmålene og last opp tekst og bilder." }] : []),
+    { title: en ? "Comment on the draft" : "Kommenter utkastet", text: en ? "Click right on the website where something should change." : "Klikk rett på nettsiden der noe skal endres." },
+    { title: en ? "Approve" : "Godkjenn", text: en ? "When everything looks right, approve with one click." : "Når alt ser riktig ut, godkjenner du med ett klikk." },
+  ];
+  return (
+    <Layout lang={p.lang} sender={p.studio} preview={en ? `Your page for ${p.project} is ready` : `Siden din for ${p.project} er klar`} cta={{ label: en ? "Open the project" : "Åpne prosjektet", url: p.url }} footer={viaPintrail(p.lang, p.studio)}>
+      <H>{p.project}</H>
+      <P>{en ? `${p.studio} has set up a page where you can follow the new website. You don't need an account. The link is yours, so keep it to yourself.` : `${p.studio} har laget en side der du følger arbeidet med den nye nettsiden. Du trenger ingen konto. Lenken er personlig, så ikke del den videre.`}</P>
+      <Steps items={steps} />
+    </Layout>
+  );
+}
+
+export function ClientReminder(p: { lang: Lang; studio: string; project: string; missing: number; total: number; url: string }) {
+  const en = p.lang === "en";
+  const done = Math.max(0, p.total - p.missing);
+  const pct = p.total ? Math.round((done / p.total) * 100) : 0;
+  return (
+    <Layout lang={p.lang} sender={p.studio} preview={en ? `${p.missing} left for ${p.project}` : `${p.missing} igjen til ${p.project}`} cta={{ label: en ? "Continue" : "Fortsett der du slapp", url: p.url }} footer={viaPintrail(p.lang, p.studio)}>
+      <H>{en ? `${p.missing} ${p.missing === 1 ? "thing" : "things"} left for the website` : `${p.missing} ${p.missing === 1 ? "ting" : "ting"} igjen til nettsiden`}</H>
+      <P>{en ? `${p.studio} is waiting for the last pieces for ${p.project}. It only takes a few minutes, and everything is saved as you go.` : `${p.studio} venter på det siste til ${p.project}. Det tar bare noen minutter, og alt lagres med en gang.`}</P>
+      <Section style={{ margin: "24px 0 0" }}>
+        <div style={{ height: 10, borderRadius: 999, border: `1.5px solid ${C.ink}`, backgroundColor: C.white, overflow: "hidden" }}>
+          <div style={{ width: `${pct}%`, height: 10, backgroundColor: C.ink }} />
+        </div>
+        <Text style={{ margin: "8px 0 0", fontSize: 13, color: C.muted }}>{en ? `${done} of ${p.total} done` : `${done} av ${p.total} ferdig`}</Text>
+      </Section>
+    </Layout>
+  );
+}
+
+export function ClientResolved(p: { lang: Lang; studio: string; project: string; count: number; url: string }) {
+  const en = p.lang === "en";
+  return (
+    <Layout lang={p.lang} sender={p.studio} preview={en ? `${p.studio} made your changes` : `${p.studio} har gjort endringene dine`} cta={{ label: en ? "See the changes" : "Se endringene", url: p.url }} footer={viaPintrail(p.lang, p.studio)}>
+      <H>{en ? (p.count === 1 ? "Your comment is fixed" : `${p.count} comments are fixed`) : p.count === 1 ? "Kommentaren din er rettet" : `${p.count} kommentarer er rettet`}</H>
+      <P>{en ? `${p.studio} has made the changes you asked for on ${p.project}. Take a look and comment again if something is still not right.` : `${p.studio} har gjort endringene du ba om på ${p.project}. Ta en titt, og kommenter igjen om noe fortsatt ikke stemmer.`}</P>
+    </Layout>
+  );
+}
+
+// ---------- Til selgeren (alltid norsk) ----------
+
+export function OwnerComments(p: { actor: string; count: number; project: string; url: string; comments: { body: string; priority: Prio; page: string }[] }) {
+  const more = p.count - p.comments.length;
+  return (
+    <Layout lang="nb" sender="Pintrail" preview={`${p.actor} har kommentert ${p.project}`} cta={{ label: "Se kommentarene", url: p.url }} footer="Du får denne e-posten fordi du eier prosjektet i Pintrail. Kommentarer samles, så du får én e-post i stedet for mange.">
+      <H>{p.count === 1 ? `${p.actor} har lagt til en kommentar` : `${p.actor} har lagt til ${p.count} kommentarer`}</H>
+      <P muted>{p.project}</P>
+      {p.comments.length > 0 && (
+        <Section style={{ margin: "20px 0 0" }}>
+          {p.comments.map((c, i) => (
+            <Section key={i} style={{ border: `1px solid ${C.line}`, borderRadius: 8, padding: "12px 14px", margin: i ? "10px 0 0" : 0 }}>
+              <Text style={{ margin: 0, fontSize: 12, color: C.muted }}>
+                <span style={{ color: PRIO_COLOR[c.priority], fontWeight: 600 }}>{PRIO.nb[c.priority]}</span> · {c.page}
+              </Text>
+              <Text style={{ margin: "4px 0 0", fontSize: 15, lineHeight: "22px" }}>{c.body}</Text>
+            </Section>
+          ))}
+          {more > 0 && <Text style={{ margin: "10px 0 0", fontSize: 13, color: C.muted }}>{`+ ${more} til`}</Text>}
+        </Section>
+      )}
+    </Layout>
+  );
+}
+
+export function OwnerApproved(p: { name: string; what: string; project: string; round: number; rounds: number; when: string; url: string }) {
+  const extra = p.round > p.rounds;
+  return (
+    <Layout lang="nb" sender="Pintrail" preview={`${p.name} har godkjent ${p.what}`} cta={{ label: "Se godkjenningen", url: p.url }} footer="Kvitteringen med tidspunkt, IP-adresse og enhet ligger klar som PDF i prosjektet.">
+      <H>{`${p.name} har godkjent ${p.what}`}</H>
+      <P muted>{p.project}</P>
+      <Facts rows={[["Tidspunkt", p.when], ["Endringsrunde", `${p.round} av ${p.rounds} avtalte${extra ? " (tilleggsarbeid)" : ""}`]]} />
+    </Layout>
+  );
+}
