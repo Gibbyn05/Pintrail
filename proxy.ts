@@ -19,7 +19,7 @@ export async function proxy(request: NextRequest) {
     }
     return NextResponse.redirect(new URL(path + request.nextUrl.search, process.env.NEXT_PUBLIC_APP_URL), 308);
   }
-  if (!/^\/(dashboard|login|signup|auth)(\/|$)/.test(path)) return NextResponse.next();
+  if (!/^\/(dashboard|betalt|login|signup|auth)(\/|$)/.test(path)) return NextResponse.next();
 
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -41,10 +41,10 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const loggedIn = !!data?.claims;
 
-  if (!loggedIn && path.startsWith("/dashboard")) {
+  if (!loggedIn && (path.startsWith("/dashboard") || path.startsWith("/betalt"))) {
     const to = request.nextUrl.clone();
     to.pathname = "/login";
-    to.search = `?next=${encodeURIComponent(path)}`;
+    to.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(to);
   }
   if (loggedIn && (path === "/login" || path === "/signup")) {

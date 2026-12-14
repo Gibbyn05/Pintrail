@@ -15,3 +15,11 @@ export async function sendPurchaseReceipt(purchase: Purchase): Promise<boolean> 
     replyTo: SELLER.contact,
   });
 }
+
+// Henter kjøpet fra betalingen når kjøperen sendes tilbake til /betalt?session_id=…
+// Stripe er ikke koblet på ennå. Da hentes Checkout-økten her (beløp, plan, e-post),
+// og kvitteringsnummeret lages fra betalingen.
+export async function purchaseFromCheckout(sessionId: string): Promise<Purchase | null> {
+  void sessionId;
+  return null;
+}

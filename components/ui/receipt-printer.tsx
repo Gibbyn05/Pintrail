@@ -208,7 +208,9 @@ export default function ReceiptPrinter({
     s.cy += vy + GRAVITY * STEP * STEP;
     s.angle += s.spin * STEP;
     s.spin *= 0.995;
-    const floor = (cardRef.current?.clientHeight ?? 400) + Math.hypot(s.width, s.height) / 2;
+    // Papiret faller ut av skjermen, ikke bare ut av maskinen.
+    const top = cardRef.current?.getBoundingClientRect().top ?? 0;
+    const floor = window.innerHeight - top + Math.hypot(s.width, s.height);
     return s.cy > floor ? 0 : 1;
   }, []);
 

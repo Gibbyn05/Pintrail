@@ -8,7 +8,7 @@ export type AuthState = { error?: string; info?: string };
 
 function safeNext(v: FormDataEntryValue | null) {
   const s = typeof v === "string" ? v : "";
-  return s.startsWith("/dashboard") ? s : "/dashboard";
+  return /^\/(dashboard|betalt)(\/|\?|$)/.test(s) ? s : "/dashboard";
 }
 
 export async function login(_: AuthState, form: FormData): Promise<AuthState> {

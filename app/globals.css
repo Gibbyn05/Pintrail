@@ -221,14 +221,14 @@ label.btn { user-select: none; }
 @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
 
 /* Kvitteringsmaskin */
-.rp { position: relative; height: 34rem; width: 19rem; max-width: 100%; user-select: none; overflow: hidden; border-radius: 24px; border: 1.5px solid var(--black, #000); background: var(--cream-dim, #F4F1E4); box-shadow: 6px 6px 0 var(--black, #000); }
+.rp { position: relative; height: 30rem; width: 19rem; max-width: 100%; user-select: none; }
 .rp-feed { position: absolute; left: 0; right: 0; bottom: 0; }
 .rp-paper { position: absolute; top: 0; left: 50%; width: 15rem; margin-left: -7.5rem; background: #fff; transform-origin: 0 0; transform: translate3d(0, -100%, 0); touch-action: none; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 8px 24px -12px rgb(0 0 0 / .25); }
 .rp-paper.is-grab { cursor: grab; }
 .rp-paper.is-grab:active, .rp-paper.is-held { cursor: grabbing; }
 .rp-paper.is-gone { visibility: hidden; }
 .rp-perf { position: absolute; left: 4px; right: 4px; top: 4px; border-top: 2px dotted #c9c6bb; }
-.rp-receipt { padding: 24px 20px 32px; font: 400 11px/15px var(--f-mono, ui-monospace, monospace); color: #222; }
+.rp-receipt { text-align: left; padding: 24px 20px 32px; font: 400 11px/15px var(--f-mono, ui-monospace, monospace); color: #222; }
 .rp-receipt p { margin: 0; }
 .rp-merchant { text-align: center; font-weight: 600; font-size: 12px; letter-spacing: .2em; margin-bottom: 2px !important; }
 .rp-center { text-align: center; }
@@ -242,7 +242,7 @@ label.btn { user-select: none; }
 .rp-bars { margin-top: 16px; display: flex; height: 36px; justify-content: center; gap: 1px; }
 .rp-bars span { display: block; }
 .rp-thanks { margin-top: 12px !important; }
-.rp-housing { position: absolute; left: 0; right: 0; top: 0; height: 64px; background: #fff; border-bottom: 1.5px solid var(--black, #000); }
+.rp-housing { position: absolute; left: 0; right: 0; top: 0; height: 64px; background: #fff; border: 1.5px solid var(--black, #000); border-radius: 16px; box-shadow: 4px 4px 0 var(--black, #000); z-index: 1; }
 .rp-housing__row { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0; font-size: 12px; }
 .rp-brand { font-weight: 600; }
 .rp-status { color: var(--ink-soft, #55554F); font-family: var(--f-mono, monospace); font-size: 11px; }
@@ -254,5 +254,14 @@ label.btn { user-select: none; }
 .rp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 24px; }
 .chip { padding: 6px 12px; border: 1.5px solid var(--black, #000); border-radius: 999px; font-size: 13px; color: inherit; text-decoration: none; background: #fff; }
 .chip.is-on { background: var(--black, #000); color: var(--cream, #FFFDF2); }
-.rp-stage { display: flex; justify-content: flex-start; padding-bottom: 8px; }
 .rp-send { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+/* Egen side etter betaling: kvitteringen skrives ut midt på siden */
+.paid { min-height: 100vh; min-height: 100dvh; overflow: clip; display: flex; flex-direction: column; padding: 24px; }
+.paid__top { display: flex; justify-content: space-between; align-items: center; }
+.paid__main { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 32px; }
+.paid__main h1 { font-size: clamp(28px, 5vw, 40px); }
+.paid__lede { margin: 10px 0 32px; max-width: 30rem; color: var(--ink-soft); }
+.paid__note { display: inline-block; margin-bottom: 16px; padding: 4px 12px; border-radius: 999px; background: var(--note); font-size: 13px; font-weight: 500; }
+.paid__next { margin-top: 8px; }
+.paid .rp-actions { padding-bottom: 0; }
