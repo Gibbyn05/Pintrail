@@ -31,7 +31,10 @@ else if(/^https?:$/.test(u.protocol)&&site(u.hostname)===site(O.hostname))mine=t
 if(!mine)return;
 const to=P+"${RAW}"+u.pathname+u.search;
 const body=r.method==="GET"||r.method==="HEAD"?Promise.resolve(undefined):r.clone().arrayBuffer();
-e.respondWith(body.then(b=>fetch(to,{method:r.method,headers:r.headers,body:b,credentials:"same-origin",redirect:"follow",signal:r.signal})).catch(()=>fetch(r)));
+// Nytt svar med samme innhold: siden ser da sin egen adresse (response.url), ikke Pintrails.
+e.respondWith(body.then(b=>fetch(to,{method:r.method,headers:r.headers,body:b,credentials:"same-origin",redirect:"follow",signal:r.signal}))
+.then(x=>new Response(r.method==="HEAD"||x.status===204||x.status===304?null:x.body,{status:x.status,statusText:x.statusText,headers:x.headers}))
+.catch(()=>fetch(r)));
 });`;
   return new Response(js, {
     headers: {

@@ -135,6 +135,11 @@ function rewrite(html: string, o: { base: string; early: string; script: string 
 
 // Én fil fra kundens nettsted, sendt videre uendret (uten cookies og sikkerhetspolicy).
 async function raw(req: NextRequest, base: URL, rest: string[]) {
+  // Åpnes en ren fil som side (f.eks. når sidens skript laster siden på nytt), vis den i visningen i stedet.
+  if (req.headers.get("sec-fetch-mode") === "navigate" && req.method === "GET") {
+    const to = new URL(req.nextUrl.pathname.replace(`/${RAW}`, "") + req.nextUrl.search, env.viewerUrl());
+    return Response.redirect(to.toString(), 302);
+  }
   const target = new URL(base.origin);
   target.pathname = "/" + rest.map(encodeURIComponent).join("/");
   if (req.nextUrl.pathname.endsWith("/") && rest.length > 0) target.pathname += "/";
