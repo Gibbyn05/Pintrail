@@ -157,7 +157,6 @@ export async function sendInvite(_: FormState, f: FormData): Promise<FormState> 
     to: addr,
     subject: tr.mailInviteSubject(studio, p.name),
     react: ClientInvite({ lang: p.language, studio, project: p.name, url: `${env.appUrl()}/k/${p.client_token}`, hasQuestions }),
-    replyTo: user.email ?? undefined,
   })));
   const ok = to.filter((_, i) => results[i]);
   const failed = to.filter((_, i) => !results[i]);

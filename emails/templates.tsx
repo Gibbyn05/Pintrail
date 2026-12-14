@@ -7,8 +7,8 @@ type Prio = keyof typeof PRIO_COLOR;
 
 const viaPintrail = (lang: Lang, studio: string) =>
   lang === "en"
-    ? `Sent by Pintrail on behalf of ${studio}. Reply to this email to reach them.`
-    : `Sendt via Pintrail på vegne av ${studio}. Svar på denne e-posten for å nå dem.`;
+    ? `Sent by Pintrail on behalf of ${studio}.`
+    : `Sendt via Pintrail på vegne av ${studio}.`;
 
 // ---------- Til kunden ----------
 

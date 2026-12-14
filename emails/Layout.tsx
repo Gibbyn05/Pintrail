@@ -46,7 +46,11 @@ export function Layout(props: {
               </>
             )}
           </Section>
-          <Text style={{ margin: "20px 4px 0", fontSize: 12, lineHeight: "18px", color: C.muted }}>{footer}</Text>
+          <Text style={{ margin: "20px 4px 0", fontSize: 12, lineHeight: "18px", color: C.muted }}>
+            {footer}
+            <br />
+            {lang === "en" ? "This email cannot be replied to." : "Denne e-posten kan ikke besvares."}
+          </Text>
         </Container>
       </Body>
     </Html>

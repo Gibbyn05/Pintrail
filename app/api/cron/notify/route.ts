@@ -58,16 +58,13 @@ export async function GET(req: NextRequest) {
           url: `${app}/dashboard/projects/${p.id}/kommentarer`,
           comments: latest ?? [],
         }),
-        replyTo: emailList(p.client_email)[0],
       })) sent++;
     } else if (b.kind === "resolved" && p.client_email) {
       const tr = t(p.language);
-      const ownerMail = (await db.auth.admin.getUserById(p.owner_id)).data?.user?.email ?? undefined;
       for (const to of emailList(p.client_email)) {
         if (await sendEmail({
           to,
           subject: tr.mailResolvedSubject(studio),
-          replyTo: ownerMail,
           react: ClientResolved({ lang: p.language, studio, project: p.name, count: b.count, url: `${app}/k/${p.client_token}` }),
         })) sent++;
       }
@@ -92,12 +89,10 @@ export async function GET(req: NextRequest) {
     const profile = await ownerProfile(p.owner_id);
     const studio = profile.studio_name || "Webdesigneren din";
     const tr = t(p.language);
-    const ownerMail = (await db.auth.admin.getUserById(p.owner_id)).data?.user?.email ?? undefined;
     for (const to of emailList(p.client_email)) {
       if (await sendEmail({
         to,
         subject: tr.mailReminderSubject(p.name),
-        replyTo: ownerMail,
         react: ClientReminder({ lang: p.language, studio, project: p.name, missing: count, total: total ?? count, url: `${app}/k/${p.client_token}` }),
       })) reminded++;
     }
