@@ -71,3 +71,35 @@ export async function recordCancellation(sub: Sub) {
   );
   if (error) console.error("cancellation_feedback", error.message); // skal aldri stoppe selve betalingsflyten
 }
+
+// Abonnementet slik Pintrail viser det på abonnementssiden.
+export type OwnSubscription = {
+  id: string;
+  plan: "solo" | "byra" | null;
+  period: "month" | "year";
+  cancelAtPeriodEnd: boolean;
+  periodEnd: string | null;
+};
+
+export async function ownSubscription(subscriptionId?: string | null): Promise<OwnSubscription | null> {
+  if (!subscriptionId) return null;
+  try {
+    const sub = await getSubscription(subscriptionId);
+    const item = sub.items?.data?.[0];
+    const lookup = item?.price?.lookup_key ?? "";
+    return {
+      id: sub.id,
+      plan: planOfPrice(lookup, sub.metadata?.plan),
+      period: lookup.endsWith("_year") ? "year" : "month",
+      cancelAtPeriodEnd: !!sub.cancel_at_period_end,
+      periodEnd: iso(item?.current_period_end ?? sub.current_period_end),
+    };
+  } catch (e) {
+    console.error("ownSubscription", e);
+    return null;
+  }
+}
+
+// De 8 årsakene Stripe godtar i cancellation_details.feedback (de samme som i kundeportalen).
+export const CANCEL_REASONS = ["too_expensive", "missing_features", "switched_service", "unused", "too_complex", "low_quality", "customer_service", "other"] as const;
+export type CancelReason = (typeof CANCEL_REASONS)[number];
