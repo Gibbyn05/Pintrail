@@ -430,3 +430,13 @@ a.file-name:hover { text-decoration: underline; }
 @media (max-width: 560px) {
   .cookie-notice { left: 12px; right: 12px; bottom: 12px; width: auto; padding: 12px 44px 12px 14px; box-shadow: 4px 4px 0 var(--black); }
 }
+
+.notice-card { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; padding: 20px 22px; background: var(--note); border: 1.5px solid var(--black); border-radius: var(--radius); box-shadow: 4px 4px 0 var(--black); }
+.notice-icon { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 1.5px solid var(--black); }
+.notice-body { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; }
+.notice-body h2 { font-size: 18px; }
+.notice-body .muted { color: var(--black); opacity: .75; font-size: 14px; }
+.notice-action { flex: none; }
+.billing-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; padding: 16px 20px; background: #fff; border: 1.5px solid var(--black); border-radius: var(--radius); }
+.billing-text { display: flex; flex-direction: column; gap: 2px; }
+.billing-bar .btn svg { flex: none; }

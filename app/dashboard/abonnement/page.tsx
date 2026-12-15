@@ -83,19 +83,38 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
       {sp.oppsagt === "angret" && <p className="ok" role="status" style={{ marginBottom: 20 }}>{en ? "Great, your plan continues as before." : "Fint, abonnementet ditt fortsetter som før."}</p>}
       {sp.byttet === "1" && <p className="ok" role="status" style={{ marginBottom: 20 }}>{en ? "Your plan is changed. The difference is settled on your next invoice." : "Abonnementet er endret. Differansen gjøres opp forholdsmessig på neste faktura."}</p>}
       {sub?.cancelAtPeriodEnd && (
-        <div className="card" style={{ marginBottom: 20 }}>
-          {sp.oppsagt === "1" && <p className="small muted" role="status">{en ? "Thanks for the feedback." : "Takk for tilbakemeldingen."}</p>}
-          <p>{en ? `Your plan is cancelled and ends ${endDate ?? "when the period ends"}. After that you're on Free.` : `Abonnementet er sagt opp og avsluttes ${endDate ?? "når perioden er ute"}. Etter det er du på Gratis.`}</p>
-          <ActionButton action={resumeSubscription} pendingText={en ? "Resuming…" : "Fortsetter …"}>{en ? "Keep my plan" : "Fortsett abonnementet"}</ActionButton>
+        <div className="notice-card" role="status">
+          <span className="notice-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+          </span>
+          <div className="notice-body">
+            <h2>{en ? `Your plan ends ${endDate ?? "when the period ends"}` : `Abonnementet avsluttes ${endDate ?? "når perioden er ute"}`}</h2>
+            <p className="muted">
+              {sp.oppsagt === "1" ? (en ? "Thanks for the feedback. " : "Takk for tilbakemeldingen. ") : ""}
+              {en ? "Until then you keep everything in your plan. After that you're on Free." : "Frem til da beholder du alt i abonnementet. Etter det er du på Gratis."}
+            </p>
+          </div>
+          <div className="notice-action">
+            <ActionButton action={resumeSubscription} pendingText={en ? "Resuming…" : "Fortsetter …"} className="btn btn-primary btn-sm">{en ? "Keep my plan" : "Fortsett abonnementet"}</ActionButton>
+          </div>
         </div>
       )}
       {ws.isOwner && pay && hasSub && (
-        <div className="row" style={{ gap: 12, marginBottom: 20, flexWrap: "wrap" }}>
+        <div className="billing-bar">
           <RefreshOnFocus />
-          <form method="post" action="/api/stripe/portal" target="_blank" rel="noopener">
-            <button className="btn btn-outline btn-sm">{en ? "Update card and invoices" : "Oppdater kort og fakturaer"}</button>
-          </form>
-          {sub && !sub.cancelAtPeriodEnd && <a className="btn btn-outline btn-sm" href="/dashboard/abonnement/si-opp">{en ? "Cancel plan" : "Si opp abonnementet"}</a>}
+          <div className="billing-text">
+            <strong>{en ? "Payment and invoices" : "Betaling og fakturaer"}</strong>
+            <span className="muted small">{en ? "Change card, see invoices and receipts. Opens in a new tab." : "Bytt kort, se fakturaer og kvitteringer. Åpnes i ny fane."}</span>
+          </div>
+          <div className="row" style={{ gap: 10 }}>
+            <form method="post" action="/api/stripe/portal" target="_blank" rel="noopener">
+              <button className="btn btn-outline btn-sm">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg>
+                {en ? "Update card and invoices" : "Oppdater kort og fakturaer"}
+              </button>
+            </form>
+            {sub && !sub.cancelAtPeriodEnd && <a className="btn btn-ghost btn-sm" href="/dashboard/abonnement/si-opp">{en ? "Cancel plan" : "Si opp abonnementet"}</a>}
+          </div>
         </div>
       )}
       {!ws.isOwner && <p className="muted" style={{ marginBottom: 20 }}>{en ? "The team owner manages the plan." : "Eieren av teamet styrer abonnementet."}</p>}
