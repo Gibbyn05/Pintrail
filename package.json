@@ -11,6 +11,7 @@
     "build:review": "node scripts/build-review.mjs"
   },
   "dependencies": {
+    "@number-flow/react": "^0.6.2",
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.3.2",
     "@supabase/ssr": "^0.12.7",

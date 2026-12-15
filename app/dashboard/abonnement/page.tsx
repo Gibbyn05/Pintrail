@@ -8,6 +8,7 @@ import RefreshOnFocus from "@/components/RefreshOnFocus";
 import { ownSubscription } from "@/lib/billing";
 import { changePlan, resumeSubscription } from "./actions";
 import { ActionButton } from "@/components/ActionButton";
+import PlanCards, { type PlanCardData } from "@/components/PlanCards";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lang } = await getUi();
@@ -78,11 +79,12 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
             : (en ? "Could not start the payment. Try again, or contact us." : "Kunne ikke starte betalingen. Prøv igjen, eller ta kontakt.")}
         </p>
       )}
-      {sp.oppsagt === "1" && <p className="ok" role="status" style={{ marginBottom: 20 }}>{en ? "Your plan is cancelled. Thanks for the feedback. It stays active until the period ends." : "Abonnementet er sagt opp. Takk for tilbakemeldingen. Det varer ut perioden du har betalt for."}</p>}
+      {sp.oppsagt === "1" && !sub?.cancelAtPeriodEnd && <p className="ok" role="status" style={{ marginBottom: 20 }}>{en ? "Your plan is cancelled. Thanks for the feedback. It stays active until the period ends." : "Abonnementet er sagt opp. Takk for tilbakemeldingen. Det varer ut perioden du har betalt for."}</p>}
       {sp.oppsagt === "angret" && <p className="ok" role="status" style={{ marginBottom: 20 }}>{en ? "Great, your plan continues as before." : "Fint, abonnementet ditt fortsetter som før."}</p>}
       {sp.byttet === "1" && <p className="ok" role="status" style={{ marginBottom: 20 }}>{en ? "Your plan is changed. The difference is settled on your next invoice." : "Abonnementet er endret. Differansen gjøres opp forholdsmessig på neste faktura."}</p>}
       {sub?.cancelAtPeriodEnd && (
         <div className="card" style={{ marginBottom: 20 }}>
+          {sp.oppsagt === "1" && <p className="small muted" role="status">{en ? "Thanks for the feedback." : "Takk for tilbakemeldingen."}</p>}
           <p>{en ? `Your plan is cancelled and ends ${endDate ?? "when the period ends"}. After that you're on Free.` : `Abonnementet er sagt opp og avsluttes ${endDate ?? "når perioden er ute"}. Etter det er du på Gratis.`}</p>
           <ActionButton action={resumeSubscription} pendingText={en ? "Resuming…" : "Fortsetter …"}>{en ? "Keep my plan" : "Fortsett abonnementet"}</ActionButton>
         </div>
@@ -98,63 +100,42 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
       )}
       {!ws.isOwner && <p className="muted" style={{ marginBottom: 20 }}>{en ? "The team owner manages the plan." : "Eieren av teamet styrer abonnementet."}</p>}
 
-      <div className="plan-grid">
-        {order.map((p) => {
+      <PlanCards
+        order={order}
+        currentPlan={ws.ready ? ws.plan : null}
+        defaultPeriod={sub?.period === "year" ? "year" : "month"}
+        changeAction={changePlan}
+        plans={order.map((p) => {
           const current = ws.ready && p === ws.plan;
-          return (
-            <section key={p} className={`card plan-card${current ? " is-current" : ""}`}>
-              <div className="spread">
-                <h2>{planName(p, lang)}</h2>
-                {current && <span className="badge badge-done">{en ? "Your plan" : "Ditt abonnement"}</span>}
-              </div>
-              <p className="plan-price">{en ? `NOK ${PRICE[p]}` : `${PRICE[p]} kr`}<span className="muted small">{en ? "/mo" : "/mnd"}</span></p>
-              <ul className="plan-list">
-                {FEATURES[p].map((f) => <li key={f.nb}>{en ? f.en : f.nb}</li>)}
-              </ul>
-              {ws.isOwner && p !== "free" && sub && !sub.cancelAtPeriodEnd && (
-                <form action={changePlan} className="stack-sm" style={{ gap: 10 }}>
-                  <input type="hidden" name="plan" value={p} />
-                  <fieldset style={{ border: 0, padding: 0, margin: 0 }} className="stack-sm">
-                    <legend className="sr">{en ? "Billing period" : "Betalingsperiode"}</legend>
-                    {(["month", "year"] as const).map((per) => (
-                      <label key={per} className="row small" style={{ gap: 8 }}>
-                        <input type="radio" name="period" value={per} defaultChecked={per === sub.period} />
-                        <span>{per === "month"
-                          ? (en ? `Monthly, NOK ${PLAN_PRICES[p as "solo" | "byra"].month}/mo` : `Månedlig, ${PLAN_PRICES[p as "solo" | "byra"].month} kr/mnd`)
-                          : (en ? `Yearly, NOK ${PLAN_PRICES[p as "solo" | "byra"].year} (save 20%)` : `Årlig, ${PLAN_PRICES[p as "solo" | "byra"].year} kr (spar 20 %)`)}</span>
-                      </label>
-                    ))}
-                  </fieldset>
-                  <button className="btn btn-outline btn-sm">
-                    {current ? (en ? "Change billing period" : "Bytt betalingsperiode") : order.indexOf(p) > order.indexOf(ws.plan) ? (en ? `Upgrade to ${planName(p, lang)}` : `Oppgrader til ${planName(p, lang)}`) : (en ? `Switch to ${planName(p, lang)}` : `Bytt til ${planName(p, lang)}`)}
-                  </button>
-                </form>
-              )}
-              {!current && ws.isOwner && !hasSub && p !== "free" && (!ws.ready || order.indexOf(p) > order.indexOf(ws.plan)) && (
-                pay ? (
-                  <form method="post" action="/api/stripe/checkout" className="stack-sm" style={{ gap: 10 }}>
-                    <input type="hidden" name="plan" value={p} />
-                    <fieldset style={{ border: 0, padding: 0, margin: 0 }} className="stack-sm">
-                      <legend className="sr">{en ? "Billing period" : "Betalingsperiode"}</legend>
-                      <label className="row small" style={{ gap: 8 }}>
-                        <input type="radio" name="period" value="month" defaultChecked />
-                        <span>{en ? `Monthly, NOK ${PLAN_PRICES[p].month}/mo` : `Månedlig, ${PLAN_PRICES[p].month} kr/mnd`}</span>
-                      </label>
-                      <label className="row small" style={{ gap: 8 }}>
-                        <input type="radio" name="period" value="year" />
-                        <span>{en ? `Yearly, NOK ${PLAN_PRICES[p].year} (save 20%)` : `Årlig, ${PLAN_PRICES[p].year} kr (spar 20 %)`}</span>
-                      </label>
-                    </fieldset>
-                    <button className="btn btn-primary btn-sm">{en ? `Upgrade to ${planName(p, lang)}` : `Oppgrader til ${planName(p, lang)}`}</button>
-                  </form>
-                ) : (
-                  <a className="btn btn-outline btn-sm" href={mail}>{en ? `Upgrade to ${planName(p, lang)}` : `Oppgrader til ${planName(p, lang)}`}</a>
-                )
-              )}
-            </section>
-          );
+          const paid = p === "free" ? null : PLAN_PRICES[p];
+          const canChange = ws.isOwner && p !== "free" && !!sub && !sub.cancelAtPeriodEnd;
+          const canBuy = !current && ws.isOwner && !hasSub && p !== "free" && (!ws.ready || order.indexOf(p) > order.indexOf(ws.plan));
+          const cta = canChange ? "change" : canBuy ? (pay ? "checkout" : "mail") : "none";
+          const note = cta !== "none" ? undefined
+            : p === "free" ? (en ? "No card needed. Always free." : "Trenger ikke kort. Alltid gratis.")
+            : !ws.isOwner ? (en ? "Managed by the team owner." : "Styres av teameieren.")
+            : current ? undefined
+            : sub?.cancelAtPeriodEnd ? (en ? "Keep your plan first to change it." : "Fortsett abonnementet først for å endre det.")
+            : undefined;
+          return {
+            id: p, name: planName(p, lang), features: FEATURES[p].map((f) => (en ? f.en : f.nb)),
+            month: PRICE[p], yearMonthly: paid ? paid.year / 12 : 0, yearTotal: paid ? paid.year : 0,
+            current, cta, note, currentPeriod: current ? sub?.period : undefined,
+          } satisfies PlanCardData;
         })}
-      </div>
+        labels={{
+          monthly: en ? "Monthly" : "Månedlig", yearly: en ? "Yearly" : "Årlig",
+          perMonth: en ? "/mo" : "/mnd", currency: en ? "NOK" : "kr", locale: en ? "en-GB" : "nb-NO",
+          free: en ? "Free forever" : "Gratis for alltid",
+          yearlyBilled: (n) => (en ? `NOK ${n} billed yearly` : `${n} kr faktureres årlig`),
+          badge: en ? "Your plan" : "Ditt abonnement", billingPeriod: en ? "Billing period" : "Betalingsperiode",
+          current: en ? "Your current plan" : "Ditt nåværende abonnement",
+          upgrade: (n) => (en ? `Upgrade to ${n}` : `Oppgrader til ${n}`),
+          switchTo: (n) => (en ? `Switch to ${n}` : `Bytt til ${n}`),
+          changePeriod: en ? "Change billing period" : "Bytt betalingsperiode",
+          mailHref: mail,
+        }}
+      />
       <p className="muted small" style={{ marginTop: 20, maxWidth: 640 }}>
         {pay
           ? (en ? "Payment by card via Stripe. Save 20% when billed yearly. You can cancel any time." : "Betaling med kort via Stripe. Spar 20 % med årlig betaling. Du kan si opp når som helst.")
