@@ -71,7 +71,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
         </p>
       )}
       {ws.isOwner && pay && hasSub && (
-        <form method="post" action="/api/stripe/portal" style={{ marginBottom: 20 }}>
+        <form method="post" action="/api/stripe/portal" target="_blank" rel="noopener" style={{ marginBottom: 20 }}>
           <button className="btn btn-outline btn-sm">{en ? "Manage subscription, card and invoices" : "Administrer abonnement, kort og fakturaer"}</button>
         </form>
       )}
