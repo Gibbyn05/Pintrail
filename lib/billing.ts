@@ -9,6 +9,9 @@ type Sub = {
   status: string;
   metadata?: Record<string, string>;
   current_period_end?: number;
+  cancel_at_period_end?: boolean;
+  canceled_at?: number | null;
+  cancellation_details?: { feedback?: string | null; comment?: string | null; reason?: string | null } | null;
   items?: { data: { current_period_end?: number; price?: { lookup_key?: string | null; metadata?: Record<string, string> } }[] };
 };
 
@@ -42,4 +45,29 @@ export async function applySubscription(sub: Sub, ownerId?: string) {
 
 export async function getSubscription(id: string) {
   return stripe<Sub>(`/subscriptions/${id}`, { "expand": ["items.data.price"] }, "GET");
+}
+
+// Lagrer svaret på «hvorfor sier du opp?» fra Stripes kundeportal, én rad per abonnement.
+export async function recordCancellation(sub: Sub) {
+  const d = sub.cancellation_details;
+  const cancelling = sub.cancel_at_period_end || sub.status === "canceled";
+  if (!cancelling || !d || (!d.feedback && !d.comment)) return;
+  const price = sub.items?.data?.[0]?.price;
+  const lookup = price?.lookup_key ?? "";
+  const db = admin();
+  const { data: prof } = await db.from("profiles").select("id").eq("stripe_customer_id", sub.customer).maybeSingle();
+  const { error } = await db.from("cancellation_feedback").upsert(
+    {
+      subscription_id: sub.id,
+      customer_id: sub.customer,
+      owner_id: prof?.id ?? null,
+      plan: planOfPrice(lookup, sub.metadata?.plan),
+      period: lookup.endsWith("_year") ? "year" : lookup.endsWith("_month") ? "month" : null,
+      reason: d.feedback ?? null,
+      comment: d.comment?.slice(0, 2000) ?? null,
+      canceled_at: iso(sub.canceled_at ?? undefined),
+    },
+    { onConflict: "subscription_id" },
+  );
+  if (error) console.error("cancellation_feedback", error.message); // skal aldri stoppe selve betalingsflyten
 }

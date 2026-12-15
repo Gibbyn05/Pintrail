@@ -3,6 +3,7 @@ import { getWorkspace } from "@/lib/workspace";
 import { env } from "@/lib/env";
 import { priceId, stripe, stripeConfigured } from "@/lib/stripe";
 import { admin } from "@/lib/supabase/admin";
+import { SELLER } from "@/lib/receipt";
 
 // Starter betaling (Stripe Checkout) for Solo eller Byrå, månedlig eller årlig.
 export async function POST(req: NextRequest) {
@@ -21,6 +22,7 @@ export async function POST(req: NextRequest) {
   try {
     const price = await priceId(plan, period);
     if (!price) return back("?betaling=feil");
+    const en = ws.profile.language === "en";
     const meta = { owner_id: ws.ownerId, plan, period };
     const { data: prof } = await admin().from("profiles").select("stripe_customer_id").eq("id", ws.ownerId).maybeSingle();
     const customer = (prof as { stripe_customer_id?: string | null } | null)?.stripe_customer_id;
@@ -31,8 +33,13 @@ export async function POST(req: NextRequest) {
       ...(customer ? { customer } : { customer_email: ws.email }),
       metadata: meta,
       subscription_data: { metadata: meta },
-      locale: ws.profile.language === "en" ? "en" : "nb",
+      locale: en ? "en" : "nb",
       allow_promotion_codes: "true",
+      // Tekst på betalingssiden: trygghet rett ved knappen
+      custom_text: {
+        submit: { message: en ? "Cancel any time under Subscription in Pintrail. Your plan stays active until the period ends." : "Du kan si opp når som helst under Abonnement i Pintrail. Planen varer ut perioden du har betalt for." },
+        after_submit: { message: en ? `Questions? Write to ${SELLER.contact}.` : `Spørsmål? Skriv til ${SELLER.contact}.` },
+      },
       success_url: `${env.appUrl()}/betalt?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${env.appUrl()}/dashboard/abonnement?betaling=avbrutt`,
     });
