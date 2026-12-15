@@ -9,8 +9,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const { user } = await requireUser();
   const ws = await getWorkspace();
   const profile = ws.profile;
-  const logo = ws.limits.logo ? await logoUrl(profile.logo_path) : null;
-  const { lang, tr } = await getUi();
+  const [logo, { lang, tr }] = await Promise.all([ws.limits.logo ? logoUrl(profile.logo_path) : null, getUi()]);
   return (
     <div className="shell">
       <aside className="side">

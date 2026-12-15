@@ -21,10 +21,14 @@ export type Workspace = {
 export const getWorkspace = cache(async (): Promise<Workspace> => {
   const { user } = await requireUser();
   const db = admin();
-  const member = await db.from("team_members").select("owner_id").eq("user_id", user.id).maybeSingle();
+  // Egen profil hentes samtidig med teamsjekken; bare team-medlemmer trenger en ekstra runde.
+  const [member, own] = await Promise.all([
+    db.from("team_members").select("owner_id").eq("user_id", user.id).maybeSingle(),
+    db.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+  ]);
   const ready = !member.error;
   const ownerId = (member.data?.owner_id as string | undefined) ?? user.id;
-  const { data } = await db.from("profiles").select("*").eq("id", ownerId).maybeSingle();
+  const data = ownerId === user.id ? own.data : (await db.from("profiles").select("*").eq("id", ownerId).maybeSingle()).data;
   const profile = (data as Profile | null) ?? { id: ownerId, studio_name: "", logo_path: null, language: "nb" };
   // Før databaseoppdateringen finnes ikke abonnement: da stenges ingenting.
   const plan: Plan = ready ? asPlan(profile.plan) : "byra";

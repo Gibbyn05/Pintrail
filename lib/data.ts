@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getUser } from "./supabase/server";
 import { admin } from "./supabase/admin";
@@ -19,13 +20,14 @@ export async function getProfile(): Promise<Profile> {
 }
 
 // Prosjekt som tilhører innlogget selger (RLS sørger for eierskapet).
-export async function getOwnProject(id: string): Promise<Project> {
+// Hentes én gang per forespørsel, selv om både layout og side spør.
+export const getOwnProject = cache(async (id: string): Promise<Project> => {
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { supabase } = await requireUser();
   const { data } = await supabase.from("projects").select("*").eq("id", id).maybeSingle();
   if (!data) notFound();
   return data as Project;
-}
+});
 
 export async function getProjectData(id: string) {
   const { supabase } = await requireUser();

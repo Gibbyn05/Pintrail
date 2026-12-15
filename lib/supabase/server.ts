@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { env } from "../env";
 
 // Klient for innlogget selger. Respekterer RLS.
@@ -19,9 +20,12 @@ export async function createClient() {
   });
 }
 
-// Innlogget bruker, eller null.
-export async function getUser() {
+// Innlogget bruker, eller null. Én gang per forespørsel (layout, side og hjelpere deler svaret).
+// getClaims sjekker signaturen lokalt der det er mulig, i stedet for en tur til Supabase Auth hver gang.
+export const getUser = cache(async () => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  return { supabase, user: data.user };
-}
+  const { data } = await supabase.auth.getClaims();
+  const c = data?.claims;
+  const user = c?.sub ? { id: c.sub, email: (c.email as string | undefined) ?? undefined } : null;
+  return { supabase, user };
+});

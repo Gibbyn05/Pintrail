@@ -5,10 +5,8 @@ import { getUi } from "@/lib/uiLang";
 
 export default async function ProjectLayout(props: LayoutProps<"/dashboard/projects/[id]">) {
   const { id } = await props.params;
-  const p = await getOwnProject(id);
   const base = `/dashboard/projects/${id}`;
-  const { tr, lang } = await getUi();
-  const { supabase } = await requireUser();
+  const [p, { tr, lang }, { supabase }] = await Promise.all([getOwnProject(id), getUi(), requireUser()]);
   let unread = supabase.from("messages").select("id", { count: "exact", head: true }).eq("project_id", id).eq("author_role", "client");
   if (p.messages_read_at) unread = unread.gt("created_at", p.messages_read_at);
   const { count } = await unread;

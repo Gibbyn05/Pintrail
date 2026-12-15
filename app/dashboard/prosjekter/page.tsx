@@ -21,8 +21,7 @@ export default async function ProjectsPage(props: PageProps<"/dashboard/prosjekt
   const sp = await props.searchParams;
   const showArchived = sp.vis === "arkiv";
   const { supabase } = await requireUser();
-  const ws = await getWorkspace();
-  const { lang, tr } = await getUi();
+  const [ws, { lang, tr }, folders] = await Promise.all([getWorkspace(), getUi(), listFolders()]);
   const { data } = await supabase
     .from("projects")
     .select("*")
@@ -30,7 +29,6 @@ export default async function ProjectsPage(props: PageProps<"/dashboard/prosjekt
     .eq("status", showArchived ? "archived" : "active")
     .order("created_at", { ascending: false });
   const projects = (data ?? []) as Project[];
-  const folders = await listFolders();
   const ids = projects.map((p) => p.id);
 
   const agg: Record<string, Agg> = Object.fromEntries(ids.map((id) => [id, { done: 0, total: 0, high: 0, mid: 0, low: 0, approved: false }]));

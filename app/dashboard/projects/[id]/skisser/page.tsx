@@ -17,9 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DesignsPage(props: PageProps<"/dashboard/projects/[id]/skisser">) {
   const { id } = await props.params;
-  const p = await getOwnProject(id);
-  const { supabase } = await requireUser();
-  const { lang } = await getUi();
+  const [p, { supabase }, { lang }] = await Promise.all([getOwnProject(id), requireUser(), getUi()]);
   const en = lang === "en";
   const [{ data, error }, { data: cRows }] = await Promise.all([
     supabase.from("review_files").select("*").eq("project_id", id).order("created_at", { ascending: false }),
