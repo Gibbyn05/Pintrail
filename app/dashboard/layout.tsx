@@ -19,7 +19,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <SideNav
           label={tr.mainMenu}
           items={[
-            { href: "/dashboard", label: tr.projects },
+            { href: "/dashboard", label: lang === "en" ? "Overview" : "Oversikt", exact: true },
+            { href: "/dashboard/prosjekter", label: tr.projects, also: ["/dashboard/projects"] },
             { href: "/dashboard/team", label: "Team" },
             { href: "/dashboard/abonnement", label: lang === "en" ? "Plan" : "Abonnement" },
             { href: "/dashboard/settings", label: tr.settings },

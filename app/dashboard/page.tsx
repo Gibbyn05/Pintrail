@@ -2,108 +2,269 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/data";
 import { getWorkspace } from "@/lib/workspace";
-import { planName } from "@/lib/plans";
-import { isExtraRound, type Project } from "@/lib/types";
 import { getUi } from "@/lib/uiLang";
+import { formatDateTime } from "@/lib/i18n";
+import { daysUntil, formatDay, hasProgress, phaseName, phasePercent, todayOslo, DONE_PHASE } from "@/lib/phases";
+import type { Followup, Lang, Project } from "@/lib/types";
+import { ActionButton } from "@/components/ActionButton";
+import { FollowupForm } from "@/components/ProgressForms";
+import { completeFollowup, markInboxSeen } from "./progress-actions";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { tr } = await getUi();
-  return { title: tr.projects };
+  const { lang } = await getUi();
+  return { title: lang === "en" ? "Overview" : "Oversikt" };
 }
 
-type Agg = { done: number; total: number; high: number; mid: number; low: number; approved: boolean };
+type Tone = "late" | "today" | "new";
+type Entry = { key: string; tone: Tone; label: string; title: string; sub: string; href?: string; at: string; followupId?: string };
 
-export default async function ProjectsPage(props: PageProps<"/dashboard">) {
-  const sp = await props.searchParams;
-  const showArchived = sp.vis === "arkiv";
+export default async function Overview() {
   const { supabase } = await requireUser();
   const ws = await getWorkspace();
-  const { lang, tr } = await getUi();
-  const { data } = await supabase
-    .from("projects")
-    .select("*")
-    .eq("owner_id", ws.ownerId)
-    .eq("status", showArchived ? "archived" : "active")
-    .order("created_at", { ascending: false });
-  const projects = (data ?? []) as Project[];
-  const ids = projects.map((p) => p.id);
+  const { lang } = await getUi();
+  const en = lang === "en";
+  const L = (nb: string, enText: string) => (en ? enText : nb);
+  const today = todayOslo();
 
-  const agg: Record<string, Agg> = Object.fromEntries(ids.map((id) => [id, { done: 0, total: 0, high: 0, mid: 0, low: 0, approved: false }]));
+  const [projRes, meRes, fuRes] = await Promise.all([
+    supabase.from("projects").select("*").eq("owner_id", ws.ownerId).eq("status", "active").order("created_at", { ascending: false }),
+    supabase.from("profiles").select("inbox_seen_at").eq("id", ws.userId).maybeSingle(),
+    supabase.from("followups").select("*").eq("owner_id", ws.ownerId).is("done_at", null).order("due_date", { ascending: true }),
+  ]);
+  const projects = (projRes.data ?? []) as Project[];
+  const byId = new Map(projects.map((p) => [p.id, p]));
+  const ids = projects.map((p) => p.id);
+  const followups = (fuRes.error ? [] : fuRes.data ?? []) as Followup[];
+  const progressReady = !meRes.error && projects.every((p) => hasProgress(p));
+  const seenAt = (meRes.data as { inbox_seen_at?: string | null } | null)?.inbox_seen_at ?? null;
+  const since = seenAt ?? new Date(Date.now() - 14 * 864e5).toISOString();
+
+  let openComments = 0;
+  const waiting = new Set<string>();
+  const entries: Entry[] = [];
+
   if (ids.length) {
-    const [items, comments, approvals] = await Promise.all([
-      supabase.from("checklist_items").select("project_id, done").in("project_id", ids),
-      supabase.from("comments").select("project_id, priority").in("project_id", ids).eq("status", "open"),
-      supabase.from("approvals").select("project_id").in("project_id", ids).is("page_path", null),
+    const [cRes, iRes, aRes] = await Promise.all([
+      supabase.from("comments").select("project_id, author_role, status, created_at").in("project_id", ids),
+      supabase.from("checklist_items").select("project_id, title, done, content, files, updated_at").in("project_id", ids),
+      supabase.from("approvals").select("project_id, page_path, approver_name, approved_at").in("project_id", ids).gt("approved_at", since),
     ]);
-    for (const it of items.data ?? []) { agg[it.project_id].total++; if (it.done) agg[it.project_id].done++; }
-    for (const c of comments.data ?? []) agg[c.project_id][c.priority as "high" | "mid" | "low"]++;
-    for (const a of approvals.data ?? []) agg[a.project_id].approved = true;
+
+    // Nye kundekommentarer, samlet per prosjekt
+    const newComments = new Map<string, { n: number; at: string }>();
+    for (const c of cRes.data ?? []) {
+      if (c.status === "open") openComments++;
+      if (c.author_role === "client" && c.created_at > since) {
+        const g = newComments.get(c.project_id) ?? { n: 0, at: c.created_at };
+        g.n++; if (c.created_at > g.at) g.at = c.created_at;
+        newComments.set(c.project_id, g);
+      }
+    }
+    for (const [pid, g] of newComments) {
+      entries.push({
+        key: `c-${pid}`, tone: "new", label: L("Kommentarer", "Comments"),
+        title: en ? `${g.n} new ${g.n === 1 ? "comment" : "comments"}` : `${g.n} ${g.n === 1 ? "ny kommentar" : "nye kommentarer"}`,
+        sub: byId.get(pid)?.name ?? "", href: `/dashboard/projects/${pid}/kommentarer`, at: g.at,
+      });
+    }
+
+    // Levert innhold og ubesvarte spørsmål
+    const delivered = new Map<string, { n: number; at: string; title: string }>();
+    for (const it of iRes.data ?? []) {
+      if (!it.done) waiting.add(it.project_id);
+      const has = it.content || (Array.isArray(it.files) && it.files.length);
+      if (has && it.updated_at > since) {
+        const g = delivered.get(it.project_id) ?? { n: 0, at: it.updated_at, title: it.title };
+        g.n++; if (it.updated_at > g.at) g.at = it.updated_at;
+        delivered.set(it.project_id, g);
+      }
+    }
+    for (const [pid, g] of delivered) {
+      entries.push({
+        key: `i-${pid}`, tone: "new", label: L("Innhold", "Content"),
+        title: g.n === 1 ? L(`Kunden svarte: ${g.title}`, `Client answered: ${g.title}`) : L(`Kunden svarte på ${g.n} spørsmål`, `Client answered ${g.n} questions`),
+        sub: byId.get(pid)?.name ?? "", href: `/dashboard/projects/${pid}/innhold`, at: g.at,
+      });
+    }
+
+    for (const a of aRes.data ?? []) {
+      entries.push({
+        key: `a-${a.project_id}-${a.page_path ?? "all"}`, tone: "new", label: L("Godkjenning", "Approval"),
+        title: a.page_path ? L(`${a.approver_name} godkjente ${a.page_path}`, `${a.approver_name} approved ${a.page_path}`) : L(`${a.approver_name} godkjente hele siden`, `${a.approver_name} approved the whole site`),
+        sub: byId.get(a.project_id)?.name ?? "", href: `/dashboard/projects/${a.project_id}/godkjenning`, at: a.approved_at,
+      });
+    }
   }
+
+  // Fasefrister som er passert eller er i dag
+  for (const p of projects) {
+    if (!p.phase_due || (p.phase ?? 0) >= DONE_PHASE) continue;
+    const d = daysUntil(p.phase_due);
+    if (d > 0) continue;
+    entries.push({
+      key: `d-${p.id}`, tone: d < 0 ? "late" : "today", label: d < 0 ? L("Forsinket", "Overdue") : L("Frist i dag", "Due today"),
+      title: L(`${phaseName(p, lang)} skulle vært ferdig`, `${phaseName(p, lang)} was due`),
+      sub: `${p.name} · ${formatDay(p.phase_due, lang)}`, href: `/dashboard/projects/${p.id}`, at: p.phase_due,
+    });
+  }
+
+  // Egne oppfølginger innen en uke
+  for (const f of followups) {
+    const d = daysUntil(f.due_date);
+    if (d > 7) continue;
+    const proj = f.project_id ? byId.get(f.project_id) : undefined;
+    entries.push({
+      key: `f-${f.id}`, tone: d < 0 ? "late" : d === 0 ? "today" : "new",
+      label: d < 0 ? L("Forsinket", "Overdue") : d === 0 ? L("I dag", "Today") : formatDay(f.due_date, lang),
+      title: f.title, sub: proj?.name ?? L("Oppfølging", "Follow-up"),
+      href: proj ? `/dashboard/projects/${proj.id}` : undefined, at: f.due_date, followupId: f.id,
+    });
+  }
+
+  const rank: Record<Tone, number> = { late: 0, today: 1, new: 2 };
+  entries.sort((a, b) => rank[a.tone] - rank[b.tone] || (a.tone === "new" ? b.at.localeCompare(a.at) : a.at.localeCompare(b.at)));
+  const canClear = entries.some((e) => !e.followupId);
+
+  // Nærmeste fasefrist
+  const next = projects
+    .filter((p) => p.phase_due && (p.phase ?? 0) < DONE_PHASE)
+    .sort((a, b) => (a.phase_due as string).localeCompare(b.phase_due as string))[0];
+
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Oslo" }).format(new Date()));
+  const greet = hour < 5 ? L("God natt", "Good night") : hour < 10 ? L("God morgen", "Good morning") : hour < 18 ? L("God dag", "Good afternoon") : L("God kveld", "Good evening");
+  const dateLine = new Intl.DateTimeFormat(en ? "en-GB" : "nb-NO", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Oslo" }).format(new Date());
 
   return (
     <>
       <div className="page-head">
-        <div className="stack-sm">
-          <h1>{showArchived ? tr.archivedProjects : tr.projects}</h1>
-          <p className="muted small">
-            {showArchived ? <Link href="/dashboard">{tr.showActive}</Link> : <Link href="/dashboard?vis=arkiv">{tr.showArchived}</Link>}
-          </p>
+        <div className="stack-sm" style={{ gap: 4 }}>
+          <span className="muted small home-date">{dateLine}</span>
+          <h1>{greet}</h1>
         </div>
-        {!showArchived && <Link className="btn btn-primary" href="/dashboard/projects/new">{tr.newProject}</Link>}
+        <Link className="btn btn-primary" href="/dashboard/projects/new">{L("Nytt prosjekt", "New project")}</Link>
       </div>
-      {ws.ready && !showArchived && Number.isFinite(ws.limits.projects) && (
-        <p className="plan-note">
-          {lang === "en"
-            ? `${planName(ws.plan, lang)}: ${projects.length} of ${ws.limits.projects} active ${ws.limits.projects === 1 ? "project" : "projects"}.`
-            : `${planName(ws.plan, lang)}: ${projects.length} av ${ws.limits.projects} aktive prosjekter.`}{" "}
-          {projects.length >= ws.limits.projects && <Link href="/dashboard/abonnement">{lang === "en" ? "Upgrade for more" : "Oppgrader for flere"}</Link>}
-        </p>
-      )}
 
-      {projects.length === 0 ? (
+      {projects.length === 0 && followups.length === 0 ? (
         <div className="empty">
-          <h2>{showArchived ? tr.noArchived : tr.firstProject}</h2>
-          {!showArchived && (
-            <p className="muted">{tr.firstProjectLede}</p>
-          )}
+          <h2>{L("Opprett ditt første prosjekt", "Create your first project")}</h2>
+          <p className="muted">{L("Her samles alt som venter på deg: nye kommentarer, innhold fra kunden, frister og egne oppfølginger.", "Everything waiting for you gathers here: new comments, client content, deadlines and your own follow-ups.")}</p>
         </div>
       ) : (
-        <div className="list">
-          {projects.map((p) => {
-            const a = agg[p.id];
-            const open = a.high + a.mid + a.low;
-            const pct = a.total ? Math.round((a.done / a.total) * 100) : 0;
-            return (
-              <Link key={p.id} href={`/dashboard/projects/${p.id}`} className="project-row" style={{ display: "grid", gridTemplateColumns: "minmax(0,2fr) minmax(0,1.2fr) minmax(0,1.3fr) auto", gap: 20, alignItems: "center", textDecoration: "none" }}>
-                <div className="stack-sm" style={{ gap: 2 }}>
-                  <h3>{p.name}</h3>
-                  <span className="muted small">{p.client_name}</span>
-                </div>
-                <div className="stack-sm" style={{ gap: 6 }}>
-                  <span className="small">{tr.contentShort} {a.total ? `${a.done}/${a.total}` : "–"}</span>
-                  <div className="progress" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
-                </div>
-                <div className="row" style={{ gap: 6 }}>
-                  {open === 0 ? <span className="small muted">{tr.noOpenComments}</span> : (
-                    <>
-                      {a.high > 0 && <span className="tag tag-high">{a.high} {tr.prioCount.high}</span>}
-                      {a.mid > 0 && <span className="tag tag-mid">{a.mid} {tr.prioCount.mid}</span>}
-                      {a.low > 0 && <span className="tag tag-low">{a.low} {tr.prioCount.low}</span>}
-                    </>
+        <div className="stack" style={{ gap: 28 }}>
+          <section className="grid-3">
+            <Link href="/dashboard/prosjekter" className="card stat">
+              <span className="label">{L("Aktive prosjekter", "Active projects")}</span>
+              <strong>{projects.length}</strong>
+            </Link>
+            <div className="card stat">
+              <span className="label">{L("Åpne kommentarer", "Open comments")}</span>
+              <strong>{openComments}</strong>
+            </div>
+            <div className="card stat">
+              <span className="label">{L("Venter på kunden", "Waiting on client")}</span>
+              <strong>{en ? `${waiting.size} ${waiting.size === 1 ? "project" : "projects"}` : `${waiting.size} ${waiting.size === 1 ? "prosjekt" : "prosjekter"}`}</strong>
+            </div>
+          </section>
+
+          <div className="home-grid">
+            <div className="stack" style={{ gap: 28, minWidth: 0 }}>
+              {next?.phase_due && <NextDeadline p={next} lang={lang} />}
+
+              <section className="card stack">
+                <div className="spread">
+                  <div className="stack-sm" style={{ gap: 4 }}>
+                    <h2>{L("Til deg i dag", "For you today")}</h2>
+                    <p className="muted small">
+                      {entries.length
+                        ? (en ? `${entries.length} ${entries.length === 1 ? "thing" : "things"} to look at.` : `${entries.length} ting å se på.`)
+                        : L("Alt er tatt unna. Nytt fra kundene dukker opp her.", "All caught up. New things from clients show up here.")}
+                    </p>
+                  </div>
+                  {canClear && (
+                    <ActionButton action={markInboxSeen} pendingText={L("Markerer …", "Marking…")}>
+                      {L("Marker som sett", "Mark as seen")}
+                    </ActionButton>
                   )}
                 </div>
-                <div className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
-                  {a.approved ? <span className="badge badge-done">{tr.approved}</span> : (
-                    <span className={`badge ${isExtraRound(p.current_round, p.rounds_included) ? "badge-extra" : ""}`}>
-                      {tr.roundOf(p.current_round, p.rounds_included)}
-                    </span>
-                  )}
-                </div>
-              </Link>
-            );
-          })}
+                {entries.length > 0 && (
+                  <ul className="inbox">
+                    {entries.map((e) => (
+                      <li key={e.key} className={`inbox-row tone-${e.tone}`}>
+                        <span className="inbox-label">{e.label}</span>
+                        <div className="inbox-main">
+                          {e.href ? <Link href={e.href} className="inbox-title">{e.title}</Link> : <span className="inbox-title">{e.title}</span>}
+                          <span className="inbox-sub">{e.sub}{e.tone === "new" && !e.followupId && e.at.length > 10 ? ` · ${formatDateTime(e.at, lang)}` : ""}</span>
+                        </div>
+                        {e.followupId && (
+                          <ActionButton action={completeFollowup.bind(null, e.followupId)} className="btn btn-outline btn-sm">
+                            {L("Ferdig", "Done")}
+                          </ActionButton>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {progressReady ? (
+                  <details className="stack-sm" open={entries.length === 0}>
+                    <summary className="small">{L("Legg til egen oppfølging", "Add a follow-up")}</summary>
+                    <FollowupForm projects={projects.map((p) => ({ id: p.id, name: p.name }))} today={today} lang={lang} />
+                  </details>
+                ) : null}
+              </section>
+            </div>
+
+            <aside className="card stack-sm home-side">
+              <div className="spread">
+                <h2>{L("Prosjekter", "Projects")}</h2>
+                <Link className="small" href="/dashboard/prosjekter">{L("Se alle", "See all")}</Link>
+              </div>
+              <ul className="mini-projects">
+                {projects.slice(0, 8).map((p) => {
+                  const d = p.phase_due && (p.phase ?? 0) < DONE_PHASE ? daysUntil(p.phase_due) : null;
+                  return (
+                    <li key={p.id}>
+                      <Link href={`/dashboard/projects/${p.id}`}>
+                        <span className="spread" style={{ gap: 10 }}>
+                          <strong className="mini-name">{p.name}</strong>
+                          {hasProgress(p) && <span className="badge">{phaseName(p, lang)}</span>}
+                        </span>
+                        <span className="small muted">
+                          {p.client_name || "–"}
+                          {d !== null && p.phase_due && (
+                            <span className={d < 0 ? "late-text" : ""}> · {d < 0 ? L("forsinket", "overdue") : L("frist", "due")} {formatDay(p.phase_due, lang)}</span>
+                          )}
+                        </span>
+                        {hasProgress(p) && <span className="progress"><span style={{ width: `${phasePercent(p)}%` }} /></span>}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              {projects.length === 0 && <p className="small muted">{L("Ingen aktive prosjekter.", "No active projects.")}</p>}
+            </aside>
+          </div>
         </div>
       )}
     </>
+  );
+}
+
+function NextDeadline({ p, lang }: { p: Project; lang: Lang }) {
+  const en = lang === "en";
+  const d = daysUntil(p.phase_due as string);
+  const when = d < 0
+    ? (en ? `${-d} ${d === -1 ? "day" : "days"} overdue` : `${-d} ${d === -1 ? "dag" : "dager"} på overtid`)
+    : d === 0 ? (en ? "Today" : "I dag")
+    : d === 1 ? (en ? "Tomorrow" : "I morgen")
+    : (en ? `In ${d} days` : `Om ${d} dager`);
+  return (
+    <Link href={`/dashboard/projects/${p.id}`} className={`card next-due${d < 0 ? " is-late" : ""}`}>
+      <span className="label">{en ? "Next deadline" : "Neste frist"}</span>
+      <span className="next-due-row">
+        <strong>{when}</strong>
+        <span className="muted small">{formatDay(p.phase_due as string, lang, true)}</span>
+      </span>
+      <span className="small">{p.name} · {phaseName(p, lang)}</span>
+    </Link>
   );
 }

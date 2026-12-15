@@ -12,6 +12,7 @@ export type Profile = {
   plan_renews_at?: string | null;
   custom_domain?: string | null;
   custom_domain_verified?: boolean;
+  inbox_seen_at?: string | null;
 };
 
 export type Project = {
@@ -31,6 +32,20 @@ export type Project = {
   last_client_activity_at: string | null;
   last_reminder_at: string | null;
   reminder_days: number;
+  created_at: string;
+  // Fra 0004_progress_inbox.sql (mangler før databaseoppdateringen er kjørt)
+  phase?: number;
+  phase_due?: string | null;
+  launch_date?: string | null;
+};
+
+export type Followup = {
+  id: string;
+  owner_id: string;
+  project_id: string | null;
+  title: string;
+  due_date: string;
+  done_at: string | null;
   created_at: string;
 };
 

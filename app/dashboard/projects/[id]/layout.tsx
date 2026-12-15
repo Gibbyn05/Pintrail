@@ -10,7 +10,7 @@ export default async function ProjectLayout(props: LayoutProps<"/dashboard/proje
   const { tr } = await getUi();
   return (
     <>
-      <p className="small"><Link href="/dashboard">{tr.back}</Link></p>
+      <p className="small"><Link href="/dashboard/prosjekter">{tr.back}</Link></p>
       <div className="page-head">
         <div className="stack-sm" style={{ gap: 4 }}>
           <h1>{p.name}</h1>

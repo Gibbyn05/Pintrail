@@ -15,7 +15,7 @@ export default async function NewProjectPage() {
   const { lang, tr } = await getUi();
   return (
     <>
-      <p className="small"><Link href="/dashboard">{tr.back}</Link></p>
+      <p className="small"><Link href="/dashboard/prosjekter">{tr.back}</Link></p>
       <div className="page-head"><h1>{tr.newProject}</h1></div>
       <ProjectForm action={createProject} defaultLanguage={profile.language} lang={lang} />
     </>

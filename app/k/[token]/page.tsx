@@ -10,6 +10,8 @@ import { t, formatDateTime } from "@/lib/i18n";
 import { PortalChecklist } from "@/components/PortalChecklist";
 import { ApproveForm } from "@/components/ApproveForm";
 import { PinIcon } from "@/components/Logo";
+import { Phases } from "@/components/Phases";
+import { DONE_PHASE, formatDay, hasProgress, phaseName, phaseOf, phasePercent } from "@/lib/phases";
 import type { Approval, ChecklistItem, Comment } from "@/lib/types";
 
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -56,6 +58,30 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
           <h1>{tr.hello(p.client_name.split(" ")[0])}</h1>
           <p className="muted" style={{ maxWidth: "60ch" }}>{tr.intro(studio)}</p>
         </section>
+
+        {hasProgress(p) && (() => {
+          const lang = p.language === "en" ? "en" : "nb";
+          const en = lang === "en";
+          const ph = phaseOf(p);
+          return (
+            <section className="card stack portal-progress" aria-labelledby="sp">
+              <div className="spread">
+                <div className="stack-sm" style={{ gap: 4 }}>
+                  <span className="label">{en ? "Where we are" : "Her er vi nå"}</span>
+                  <h2 id="sp">{ph >= DONE_PHASE ? (en ? "The project is done" : "Prosjektet er ferdig") : phaseName(p, lang)}</h2>
+                </div>
+                <span className="badge">{phasePercent(p)} %</span>
+              </div>
+              <Phases phase={ph} lang={lang} />
+              {(p.phase_due && ph < DONE_PHASE) || p.launch_date ? (
+                <dl className="facts">
+                  {p.phase_due && ph < DONE_PHASE && <div><dt>{en ? "This phase done" : "Fasen ferdig"}</dt><dd>{formatDay(p.phase_due, lang, true)}</dd></div>}
+                  {p.launch_date && <div><dt>{en ? "Planned launch" : "Planlagt lansering"}</dt><dd>{formatDay(p.launch_date, lang, true)}</dd></div>}
+                </dl>
+              ) : null}
+            </section>
+          );
+        })()}
 
         {list.length > 0 && (
           <section className="stack" aria-labelledby="s1">

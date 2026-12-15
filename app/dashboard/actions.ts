@@ -113,7 +113,7 @@ export async function setArchived(id: string, archived: boolean) {
   const { error } = await supabase.from("projects").update({ status: archived ? "archived" : "active" }).eq("id", id);
   // Grensen for aktive prosjekter: gjenåpning stoppes, og brukeren sendes til abonnementet.
   if (error?.message?.includes("project_limit")) redirect("/dashboard/abonnement?grense=1");
-  revalidatePath("/dashboard");
+  revalidatePath("/dashboard", "layout");
   revalidatePath(`/dashboard/projects/${id}`, "layout");
 }
 
@@ -132,8 +132,8 @@ export async function deleteProject(id: string) {
     if (nested.length) await admin().storage.from(bucket).remove(nested);
   }
   await supabase.from("projects").delete().eq("id", id);
-  revalidatePath("/dashboard");
-  redirect("/dashboard");
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/prosjekter");
 }
 
 function limitMsg(l: Lang, n: number) {

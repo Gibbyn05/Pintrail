@@ -9,6 +9,10 @@ import { ActionButton } from "@/components/ActionButton";
 import { startNextRound } from "@/app/dashboard/actions";
 import { SendInviteForm } from "@/components/SendInviteForm";
 import { getUi } from "@/lib/uiLang";
+import { Phases } from "@/components/Phases";
+import { ProgressDatesForm } from "@/components/ProgressForms";
+import { setPhase } from "@/app/dashboard/progress-actions";
+import { DONE_PHASE, daysUntil, formatDay, hasProgress, phaseName, phaseOf, phasePercent, PHASES } from "@/lib/phases";
 
 export default async function ProjectOverview(props: PageProps<"/dashboard/projects/[id]">) {
   const { id } = await props.params;
@@ -79,6 +83,41 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
           {fullApproval && <span className="small muted">{fullApproval.approver_name}, {formatDateTime(fullApproval.approved_at, lang)}</span>}
         </Link>
       </section>
+
+      {/* Fremdrift */}
+      {hasProgress(p) && (() => {
+        const ph = phaseOf(p);
+        const d = p.phase_due && ph < DONE_PHASE ? daysUntil(p.phase_due) : null;
+        return (
+          <section className="card stack">
+            <div className="spread">
+              <div className="stack-sm" style={{ gap: 4 }}>
+                <h2>{L("Fremdrift", "Progress")}</h2>
+                <p className="muted small">
+                  {ph >= DONE_PHASE ? L("Alle faser er ferdige.", "All phases are done.") : L(`Fase ${ph + 1} av ${DONE_PHASE}: ${phaseName(p, lang)}`, `Phase ${ph + 1} of ${DONE_PHASE}: ${phaseName(p, lang)}`)}
+                  {d !== null && p.phase_due && <> · <span className={d < 0 ? "late-text" : ""}>{d < 0 ? L("forsinket, frist", "overdue, due") : L("frist", "due")} {formatDay(p.phase_due, lang)}</span></>}
+                </p>
+              </div>
+              <span className="badge">{phasePercent(p)} %</span>
+            </div>
+            <Phases phase={ph} lang={lang} />
+            <div className="row">
+              {ph > 0 && (
+                <ActionButton action={setPhase.bind(null, id, ph - 1)} className="btn btn-outline btn-sm">
+                  {L("Forrige fase", "Previous phase")}
+                </ActionButton>
+              )}
+              {ph < DONE_PHASE && (
+                <ActionButton action={setPhase.bind(null, id, ph + 1)} className="btn btn-sm" pendingText={L("Oppdaterer …", "Updating…")}>
+                  {ph === DONE_PHASE - 1 ? L("Marker som ferdig", "Mark as done") : L(`Gå til ${PHASES[lang][ph + 1]}`, `Move to ${PHASES[lang][ph + 1]}`)}
+                </ActionButton>
+              )}
+            </div>
+            <p className="muted small">{L("Kunden ser fasen og datoene øverst i kundeportalen.", "The client sees the phase and dates at the top of the client portal.")}</p>
+            <ProgressDatesForm projectId={id} phaseDue={p.phase_due ?? null} launch={p.launch_date ?? null} lang={lang} />
+          </section>
+        );
+      })()}
 
       {/* Runder */}
       <section className="card stack">

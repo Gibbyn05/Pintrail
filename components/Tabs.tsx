@@ -15,10 +15,12 @@ export function Tabs({ items, label }: { items: { href: string; label: string }[
   );
 }
 
-export function SideNav({ items, label }: { items: { href: string; label: string }[]; label: string }) {
+type NavItem = { href: string; label: string; exact?: boolean; also?: string[] };
+export function SideNav({ items, label }: { items: NavItem[]; label: string }) {
   const path = usePathname();
-  // Den lengste adressen som passer, er aktiv
-  const best = items.filter((it) => path === it.href || path.startsWith(it.href + "/")).sort((a, b) => b.href.length - a.href.length)[0];
+  // Den lengste adressen som passer, er aktiv. «also» lar en meny-lenke eie andre stier.
+  const hits = (it: NavItem) => path === it.href || (!it.exact && path.startsWith(it.href + "/")) || (it.also ?? []).some((a) => path === a || path.startsWith(a + "/"));
+  const best = items.filter(hits).sort((a, b) => b.href.length - a.href.length)[0];
   return (
     <nav aria-label={label}>
       {items.map((it) => {
