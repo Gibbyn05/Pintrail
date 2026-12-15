@@ -12,6 +12,7 @@ import { ApproveForm } from "@/components/ApproveForm";
 import { PinIcon } from "@/components/Logo";
 import { Phases } from "@/components/Phases";
 import { PortalMessages } from "@/components/PortalMessages";
+import { PortalFiles, type PortalFile } from "@/components/PortalFiles";
 import { DONE_PHASE, formatDay, hasProgress, phaseName, phaseOf, phasePercent } from "@/lib/phases";
 import type { Approval, ChecklistItem, Comment, Message } from "@/lib/types";
 
@@ -26,16 +27,19 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
   await onRightHost(p.owner_id, `/k/${token}`);
   const db = admin();
 
-  const [profile, items, comments, approvals, msgs] = await Promise.all([
+  const [profile, items, comments, approvals, msgs, pfiles] = await Promise.all([
     ownerProfile(p.owner_id),
     db.from("checklist_items").select("*").eq("project_id", p.id).order("sort"),
     db.from("comments").select("id, body, priority, status, page_path, round, created_at").eq("project_id", p.id).eq("author_role", "client").order("created_at", { ascending: false }),
     db.from("approvals").select("*").eq("project_id", p.id).order("approved_at", { ascending: false }),
     db.from("messages").select("id, author_role, author_name, body, created_at").eq("project_id", p.id).order("created_at", { ascending: true }).limit(500),
+    db.from("project_files").select("id, role, name, size, path, created_at").eq("project_id", p.id).order("created_at", { ascending: false }),
   ]);
   const logo = await logoUrl(profile.logo_path);
   const list = (items.data ?? []) as ChecklistItem[];
-  const fileUrls = await signedUrls("content", list.flatMap((i) => i.files.map((f) => f.path)));
+  const shared = (pfiles.data ?? []) as (Omit<PortalFile, "url"> & { path: string })[];
+  const fileUrls = await signedUrls("content", [...list.flatMap((i) => i.files.map((f) => f.path)), ...shared.map((f) => f.path)]);
+  const portalFiles: PortalFile[] = shared.map(({ path, ...f }) => ({ ...f, url: fileUrls[path] ?? null }));
   const myComments = (comments.data ?? []) as Pick<Comment, "id" | "body" | "priority" | "status" | "page_path" | "round" | "created_at">[];
   const studio = profile.studio_name || "Webdesigneren din";
 
@@ -137,6 +141,12 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
           <p className="muted">{tr.approvalLede}</p>
           <ApproveForm token={token} lang={p.language} clientName={p.client_name} initial={(approvals.data ?? []) as Approval[]} />
         </section>
+        {!pfiles.error && (
+          <section className="stack" aria-labelledby="sf" id="filer">
+            <h2 id="sf">{p.language === "en" ? "Files" : "Filer"}</h2>
+            <PortalFiles token={token} lang={p.language} studio={studio} initial={portalFiles} />
+          </section>
+        )}
       </main>
 
       <footer className="portal-foot">

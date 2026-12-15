@@ -22,6 +22,7 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
   const { supabase } = await requireUser();
   const { data: invRows } = await supabase.from("invoices").select("amount, status, due_date").eq("project_id", id);
   const inv = totals((invRows ?? []) as Pick<Invoice, "amount" | "status" | "due_date">[]);
+  const { data: fileRows } = await supabase.from("project_files").select("name, uploader_name, created_at").eq("project_id", id).eq("role", "client").order("created_at", { ascending: false }).limit(7);
   const { data: msgRows } = await supabase.from("messages").select("author_role, author_name, body, created_at").eq("project_id", id).order("created_at", { ascending: false }).limit(7);
   const app = env.appUrl();
   const { lang, tr } = await getUi();
@@ -57,6 +58,10 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
     ...(msgRows ?? []).filter((m) => m.author_role === "client").map((m) => ({
       at: m.created_at as string, href: `/dashboard/projects/${id}/meldinger`,
       who: m.author_name as string, what: L("skrev en melding", "sent a message"), detail: String(m.body).slice(0, 90),
+    })),
+    ...(fileRows ?? []).map((f) => ({
+      at: f.created_at as string, href: `/dashboard/projects/${id}/filer`,
+      who: (f.uploader_name as string) || p.client_name || L("Kunden", "The client"), what: L("lastet opp en fil", "uploaded a file"), detail: f.name as string,
     })),
     ...approvals.map((a) => ({
       at: a.approved_at, href: `/dashboard/projects/${id}/godkjenning`,

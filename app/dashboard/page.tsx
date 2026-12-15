@@ -48,12 +48,28 @@ export default async function Overview() {
   const entries: Entry[] = [];
 
   if (ids.length) {
-    const [cRes, iRes, aRes, mRes] = await Promise.all([
+    const [cRes, iRes, aRes, mRes, fRes] = await Promise.all([
       supabase.from("comments").select("project_id, author_role, status, created_at").in("project_id", ids),
       supabase.from("checklist_items").select("project_id, title, done, content, files, updated_at").in("project_id", ids),
       supabase.from("approvals").select("project_id, page_path, approver_name, approved_at").in("project_id", ids).gt("approved_at", since),
       supabase.from("messages").select("project_id, author_name, body, created_at").in("project_id", ids).eq("author_role", "client").gt("created_at", since).order("created_at", { ascending: false }),
+      supabase.from("project_files").select("project_id, name, created_at").in("project_id", ids).eq("role", "client").gt("created_at", since),
     ]);
+
+    // Filer kunden har lastet opp under «Filer»
+    const newFiles = new Map<string, { n: number; at: string; name: string }>();
+    for (const f of fRes.error ? [] : fRes.data ?? []) {
+      const g = newFiles.get(f.project_id) ?? { n: 0, at: f.created_at, name: f.name };
+      g.n++; if (f.created_at > g.at) g.at = f.created_at;
+      newFiles.set(f.project_id, g);
+    }
+    for (const [pid, g] of newFiles) {
+      entries.push({
+        key: `pf-${pid}`, tone: "new", label: L("Filer", "Files"),
+        title: g.n === 1 ? L(`Kunden lastet opp ${g.name}`, `Client uploaded ${g.name}`) : L(`Kunden lastet opp ${g.n} filer`, `Client uploaded ${g.n} files`),
+        sub: byId.get(pid)?.name ?? "", href: `/dashboard/projects/${pid}/filer`, at: g.at,
+      });
+    }
 
     // Uleste meldinger fra kunden, samlet per prosjekt
     const newMsgs = new Map<string, { n: number; at: string; who: string; body: string }>();

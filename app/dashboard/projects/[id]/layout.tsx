@@ -31,6 +31,7 @@ export default async function ProjectLayout(props: LayoutProps<"/dashboard/proje
           { href: `${base}/innhold`, label: tr.tabs.content },
           { href: `${base}/kommentarer`, label: tr.tabs.comments },
           { href: `${base}/meldinger`, label: (lang === "en" ? "Messages" : "Meldinger") + (count ? ` (${count})` : "") },
+          { href: `${base}/filer`, label: lang === "en" ? "Files" : "Filer" },
           { href: `${base}/godkjenning`, label: tr.tabs.approval },
           { href: `${base}/fakturaer`, label: lang === "en" ? "Invoices" : "Fakturaer" },
           { href: `${base}/innstillinger`, label: tr.tabs.settings },
