@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
+import { LangSwitch } from "@/components/LangSwitch";
+import { logout } from "@/app/auth/actions";
 import { logoUrl } from "@/lib/data";
 import { ProfileForm } from "@/components/ProfileForm";
 import { DomainForm } from "@/components/DomainForm";
@@ -48,8 +51,21 @@ export default async function SettingsPage() {
           <section className="stack-sm">
             <h2>{en ? "Plan" : "Abonnement"}</h2>
             <p className="small">{planName(ws.plan, lang)} · <Link href="/dashboard/abonnement">{en ? "See what's included" : "Se hva som er med"}</Link></p>
+            <div><Link className="btn btn-outline btn-sm" href="/dashboard/abonnement">{en ? "Manage plan" : "Administrer abonnement"}</Link></div>
           </section>
         )}
+
+        <section className="stack-sm">
+          <h2>{en ? "Language" : "Språk"}</h2>
+          <p className="small"><Suspense><LangSwitch lang={lang} /></Suspense></p>
+        </section>
+
+        <section className="stack-sm">
+          <h2>{en ? "Account" : "Konto"}</h2>
+          <form action={logout}>
+            <button type="submit" className="btn btn-outline btn-sm">{tr.logout}</button>
+          </form>
+        </section>
       </div>
     </>
   );

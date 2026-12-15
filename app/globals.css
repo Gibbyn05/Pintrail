@@ -79,8 +79,8 @@ code, .mono { font-family: var(--f-mono), ui-monospace, monospace; font-size: .8
 .side nav { display: flex; flex-direction: column; gap: 2px; }
 .side a.nav { text-decoration: none; padding: 9px 10px; border-radius: 8px; opacity: .8; font-size: 15px; }
 .side a.nav:hover, .side a.nav[aria-current="page"] { opacity: 1; background: rgba(255,253,242,.1); }
-.side .foot { margin-top: auto; font-size: 13px; opacity: .7; padding: 0 10px; display: flex; flex-direction: column; gap: 8px; }
-.side .foot button { all: unset; cursor: pointer; text-decoration: underline; }
+.side .foot { margin-top: auto; font-size: 13px; padding: 0;  display: flex; flex-direction: column; gap: 8px; }
+.side .foot > span { opacity: .7; padding: 0 10px; }
 .main { padding: 36px 40px 80px; max-width: 1440px; width: 100%; min-width: 0; }
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
 @media (max-width: 860px) {
