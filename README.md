@@ -29,6 +29,15 @@ Slik sitter lappene fast: hver lapp lagrer CSS-velger, tekstavtrykk (med 30 tegn
 4. **Miljøvariabler:** kopier `.env.example` til `.env.local` (lokalt) eller legg dem inn i Vercel.
 5. **Vercel:** importer repoet. `vercel.json` kjører varslene én gang i døgnet (07:00 UTC), som er det Hobby-planen tillater. På Pro kan du sette `"schedule": "*/5 * * * *"`, eller kalle `/api/cron/notify` oftere fra en ekstern tjeneste med `Authorization: Bearer $CRON_SECRET`.
 
+## Betaling (Stripe)
+
+Abonnementene Solo og Byrå betales med Stripe Checkout, og Stripes kundeportal brukes til å bytte plan, endre kort og si opp. Kjør `supabase/migrations/0009_stripe.sql` først.
+
+1. **Priser:** `STRIPE_SECRET_KEY=sk_test_… node scripts/stripe-setup.mjs` lager produktene og prisene (199 og 499 kr/mnd, 20 % rabatt årlig). Appen finner dem på «lookup key» (`pintrail_solo_month` osv.), så ingen pris-ID-er skal kopieres. Kjør skriptet på nytt med `sk_live_…` når du går live.
+2. **Miljøvariabler (Vercel):** `STRIPE_SECRET_KEY` og `STRIPE_WEBHOOK_SECRET`.
+3. **Webhook:** i Stripe, Utviklere → Webhooks, legg til `https://DITT-DOMENE/api/stripe/webhook` med hendelsene `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` og `invoice.paid`. Signeringshemmeligheten (`whsec_…`) er `STRIPE_WEBHOOK_SECRET`.
+4. **Kundeportal:** i Stripe, Innstillinger → Billing → Customer portal, lagre oppsettet (tillat endring av plan og oppsigelse). Test- og live-modus har hvert sitt oppsett.
+
 ## Kjør lokalt
 
 ```bash

@@ -14,6 +14,9 @@ export type Profile = {
   custom_domain?: string | null;
   custom_domain_verified?: boolean;
   inbox_seen_at?: string | null;
+  // Fra 0009_stripe.sql
+  stripe_customer_id?: string | null;
+  stripe_subscription_id?: string | null;
 };
 
 export type Project = {
