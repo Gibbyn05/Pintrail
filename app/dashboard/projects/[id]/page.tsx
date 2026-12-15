@@ -9,6 +9,7 @@ import { ActionButton } from "@/components/ActionButton";
 import { startNextRound } from "@/app/dashboard/actions";
 import { SendInviteForm } from "@/components/SendInviteForm";
 import { getUi } from "@/lib/uiLang";
+import { money, totals, type Invoice } from "@/lib/invoices";
 import { Phases } from "@/components/Phases";
 import { ProgressDatesForm } from "@/components/ProgressForms";
 import { setPhase } from "@/app/dashboard/progress-actions";
@@ -19,6 +20,8 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
   const p = await getOwnProject(id);
   const { items, comments, approvals } = await getProjectData(id);
   const { supabase } = await requireUser();
+  const { data: invRows } = await supabase.from("invoices").select("amount, status, due_date").eq("project_id", id);
+  const inv = totals((invRows ?? []) as Pick<Invoice, "amount" | "status" | "due_date">[]);
   const { data: msgRows } = await supabase.from("messages").select("author_role, author_name, body, created_at").eq("project_id", id).order("created_at", { ascending: false }).limit(7);
   const app = env.appUrl();
   const { lang, tr } = await getUi();
@@ -223,6 +226,9 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
           <div><dt>{L("Sist aktiv", "Last active")}</dt><dd>{p.last_client_activity_at ? formatDateTime(p.last_client_activity_at, lang) : L("Ikke ennå", "Not yet")}</dd></div>
           <div><dt>{L("Påminnelser", "Reminders")}</dt><dd>{L(`Hver ${p.reminder_days}. dag`, `Every ${p.reminder_days} days`)}</dd></div>
           <div><dt>{L("Kundens språk", "Client language")}</dt><dd>{p.language === "en" ? "English" : "Norsk"}</dd></div>
+          {invRows && invRows.length > 0 && (
+            <div><dt>{L("Betalt", "Paid")}</dt><dd><Link href={`/dashboard/projects/${id}/fakturaer`}>{money(inv.paid, lang)} {L("av", "of")} {money(inv.total, lang)}</Link>{inv.overdue > 0 && <span className="late-text"> · {money(inv.overdue, lang)} {L("forfalt", "overdue")}</span>}</dd></div>
+          )}
           <div><dt>{L("Opprettet", "Created")}</dt><dd>{formatDateTime(p.created_at, lang)}</dd></div>
         </dl>
         <Link className="small" href={`/dashboard/projects/${id}/innstillinger`}>{L("Endre innstillinger", "Edit settings")}</Link>

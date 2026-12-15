@@ -125,7 +125,9 @@ details.more > summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .project-row:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) { .project-row { grid-template-columns: 1fr !important; gap: 8px !important; } .project-row > :last-child { justify-content: flex-start !important; } }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-@media (max-width: 640px) { .grid-3 { grid-template-columns: 1fr; } }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .grid-3, .grid-4 { grid-template-columns: 1fr; } }
 .stat { display: flex; flex-direction: column; gap: 8px; text-decoration: none; }
 .stat strong { font: 600 22px/1.2 var(--f-display), Arial, sans-serif; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .stat:hover { background: #fff; }
@@ -367,3 +369,30 @@ a.inbox-title:hover { text-decoration: underline; }
 .thread-name { flex: 1 1 200px; max-width: 280px; }
 .link-btn { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; justify-self: start; font: inherit; }
 @media (max-width: 600px) { .thread li { max-width: 92%; } .thread-name { max-width: none; } }
+
+/* Fakturaer */
+.btn-ghost { background: transparent; color: var(--ink-soft); border-color: transparent; }
+.btn-ghost:hover { color: var(--black); text-decoration: underline; }
+.invoice-list { list-style: none; margin: 0; padding: 0; }
+.invoice-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 140px auto; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.invoice-row:first-child { border-top: 0; padding-top: 0; }
+.inv-main { display: grid; gap: 2px; min-width: 0; }
+.inv-main .small { overflow-wrap: anywhere; }
+.inv-amount { font: 600 16px/1.2 var(--f-display), Arial, sans-serif; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.invoice-row.st-paid .inv-amount { color: var(--ink-soft); }
+.inv-status { justify-self: end; font: 500 11px/1 var(--f-mono), monospace; padding: 5px 8px; border-radius: 999px; border: 1px solid var(--black); background: #fff; white-space: nowrap; }
+.inv-status.st-paid { background: var(--black); color: var(--cream); }
+.inv-status.st-sent { background: #fff; }
+.inv-status.st-planned { border-style: dashed; color: var(--ink-soft); }
+.inv-status.st-overdue { background: var(--high); border-color: var(--high); color: #fff; }
+.inv-actions { display: flex; gap: 4px; justify-content: flex-end; flex-wrap: wrap; }
+.invoice-add { border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 12px; }
+.invoice-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.invoice-form:has(.if-project) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 900px) {
+  .invoice-form, .invoice-form:has(.if-project) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .if-title, .if-project { grid-column: 1 / -1; }
+  .invoice-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; }
+  .inv-amount { text-align: left; }
+  .inv-actions { justify-content: flex-end; }
+}

@@ -9,6 +9,7 @@ import type { Followup, Lang, Project } from "@/lib/types";
 import { ActionButton } from "@/components/ActionButton";
 import { FollowupForm } from "@/components/ProgressForms";
 import { completeFollowup, markInboxSeen } from "./progress-actions";
+import { money, shownStatus, totals, type Invoice } from "@/lib/invoices";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lang } = await getUi();
@@ -26,11 +27,14 @@ export default async function Overview() {
   const L = (nb: string, enText: string) => (en ? enText : nb);
   const today = todayOslo();
 
-  const [projRes, meRes, fuRes] = await Promise.all([
+  const [projRes, meRes, fuRes, invRes] = await Promise.all([
     supabase.from("projects").select("*").eq("owner_id", ws.ownerId).eq("status", "active").order("created_at", { ascending: false }),
     supabase.from("profiles").select("inbox_seen_at").eq("id", ws.userId).maybeSingle(),
     supabase.from("followups").select("*").eq("owner_id", ws.ownerId).is("done_at", null).order("due_date", { ascending: true }),
+    supabase.from("invoices").select("*").eq("owner_id", ws.ownerId).neq("status", "paid"),
   ]);
+  const invoices = (invRes.error ? [] : invRes.data ?? []) as Invoice[];
+  const money_ = totals(invoices);
   const projects = (projRes.data ?? []) as Project[];
   const byId = new Map(projects.map((p) => [p.id, p]));
   const ids = projects.map((p) => p.id);
@@ -138,6 +142,20 @@ export default async function Overview() {
     });
   }
 
+  // Fakturaer som har forfalt eller forfaller i dag
+  for (const i of invoices) {
+    if (i.status !== "sent" || !i.due_date) continue;
+    const d = daysUntil(i.due_date);
+    if (d > 0) continue;
+    const proj = byId.get(i.project_id);
+    entries.push({
+      key: `inv-${i.id}`, tone: shownStatus(i) === "overdue" ? "late" : "today",
+      label: d < 0 ? L("Faktura forfalt", "Invoice overdue") : L("Forfaller i dag", "Due today"),
+      title: `${i.title} · ${money(i.amount, lang)}`,
+      sub: `${proj?.name ?? ""} · ${formatDay(i.due_date, lang)}`, href: `/dashboard/projects/${i.project_id}/fakturaer`, at: i.due_date,
+    });
+  }
+
   const rank: Record<Tone, number> = { late: 0, today: 1, new: 2 };
   entries.sort((a, b) => rank[a.tone] - rank[b.tone] || (a.tone === "new" ? b.at.localeCompare(a.at) : a.at.localeCompare(b.at)));
   const canClear = entries.some((e) => !e.followupId);
@@ -168,7 +186,7 @@ export default async function Overview() {
         </div>
       ) : (
         <div className="stack" style={{ gap: 28 }}>
-          <section className="grid-3">
+          <section className={invRes.error ? "grid-3" : "grid-4"}>
             <Link href="/dashboard/prosjekter" className="card stat">
               <span className="label">{L("Aktive prosjekter", "Active projects")}</span>
               <strong>{projects.length}</strong>
@@ -177,6 +195,13 @@ export default async function Overview() {
               <span className="label">{L("Åpne kommentarer", "Open comments")}</span>
               <strong>{openComments}</strong>
             </div>
+            {!invRes.error && (
+              <Link href="/dashboard/fakturaer" className="card stat">
+                <span className="label">{L("Utestående", "Outstanding")}</span>
+                <strong>{money(money_.outstanding, lang)}</strong>
+                {money_.overdue > 0 && <span className="small late-text">{money(money_.overdue, lang)} {L("forfalt", "overdue")}</span>}
+              </Link>
+            )}
             <div className="card stat">
               <span className="label">{L("Venter på kunden", "Waiting on client")}</span>
               <strong>{en ? `${waiting.size} ${waiting.size === 1 ? "project" : "projects"}` : `${waiting.size} ${waiting.size === 1 ? "prosjekt" : "prosjekter"}`}</strong>
