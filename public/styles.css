@@ -66,9 +66,9 @@ p { margin: 0; }
 .topbar { background: var(--black); color: var(--cream); position: sticky; top: 0; z-index: 50; }
 .topbar__inner { display: flex; align-items: center; gap: 32px; height: 64px; }
 .logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font: 600 20px/1 var(--f-display); letter-spacing: -.02em; }
-.logo__pin { width: 18px; height: 23px; }
-.logo__pin path { fill: var(--blue); }
-.logo__pin circle { fill: var(--cream); }
+.logo__pin { width: 28px; height: 28px; }
+/* På svart bakgrunn: lysere blå, så den ikke forsvinner */
+.topbar .pt-b, .footer .pt-b { stroke: #5B86FF; }
 .topnav { display: flex; gap: 24px; margin-left: auto; font-size: 15px; }
 .topnav a { text-decoration: none; opacity: .8; }
 .topnav a:hover, .topnav a[aria-current="page"] { opacity: 1; }

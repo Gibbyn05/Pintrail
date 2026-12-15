@@ -97,9 +97,9 @@ code, .mono { font-family: var(--f-mono), ui-monospace, monospace; font-size: .8
 }
 
 .logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font: 600 20px/1 var(--f-display), Arial, sans-serif; letter-spacing: -.02em; }
-.logo svg { width: 16px; height: 21px; }
-.logo path { fill: var(--blue); }
-.logo circle { fill: var(--cream); }
+.logo svg { width: 28px; height: 28px; }
+/* På svart bakgrunn: lysere blå, så den ikke forsvinner */
+.side .pt-b { stroke: #5B86FF; }
 
 /* Faner */
 .tabs { display: flex; gap: 4px; border-bottom: 1.5px solid var(--black); margin: 8px 0 24px; overflow-x: auto; }

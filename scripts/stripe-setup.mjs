@@ -9,8 +9,8 @@ const key = process.env.STRIPE_SECRET_KEY;
 if (!key) throw new Error("Sett STRIPE_SECRET_KEY.");
 
 const PLANS = [
-  { id: "solo", name: "Pintrail Solo", prices: { month: 19900, year: 190800 } },
-  { id: "byra", name: "Pintrail Byrå", prices: { month: 49900, year: 478800 } },
+  { id: "solo", name: "Pintrail Solo", desc: "Opptil 10 prosjekter, egen logo og kommentarer på nettsider, skisser og PDF.", prices: { month: 19900, year: 190800 } },
+  { id: "byra", name: "Pintrail Byrå", desc: "Ubegrenset med prosjekter, 5 plasser i teamet, egen logo og eget domene.", prices: { month: 49900, year: 478800 } },
 ];
 
 async function api(path, params, method = "POST") {
@@ -40,6 +40,8 @@ for (const plan of PLANS) {
     product = (await api("/products", { name: plan.name, "metadata[plan]": plan.id })).id;
     console.log("Produkt opprettet:", plan.name, product);
   }
+  // Navn, beskrivelse og logo som vises på betalingssiden (logoen ligger på pintrail.io/brand)
+  await api(`/products/${product}`, { name: plan.name, description: plan.desc, "images[0]": "https://pintrail.io/brand/icon.png" });
   for (const [period, amount] of Object.entries(plan.prices)) {
     const lookup = `pintrail_${plan.id}_${period}`;
     const found = await api("/prices", { "lookup_keys[0]": lookup, limit: 1 }, "GET");

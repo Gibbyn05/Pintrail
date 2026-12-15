@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { applySubscription, getSubscription, planOfPrice } from "@/lib/billing";
+import { applySubscription, getSubscription, planOfPrice, recordCancellation } from "@/lib/billing";
 import { verifyWebhook } from "@/lib/stripe";
 import { admin } from "@/lib/supabase/admin";
 import { planItem } from "@/lib/receipt";
@@ -35,8 +35,11 @@ export async function POST(req: NextRequest) {
     } else if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.created") {
       const sub = await getSubscription(String(obj.id));
       await applySubscription(sub);
+      await recordCancellation(sub);
     } else if (event.type === "customer.subscription.deleted") {
-      await applySubscription({ ...(obj as any), status: "canceled", customer: String(obj.customer) });
+      const gone = { ...(obj as any), status: "canceled", customer: String(obj.customer) };
+      await applySubscription(gone);
+      await recordCancellation(gone);
     } else if (event.type === "invoice.paid" && obj.billing_reason === "subscription_cycle" && obj.customer) {
       // Fornyelse: kvittering for neste periode. Abonnementet ligger i «parent» i nyere API-versjoner.
       const subId = obj.subscription ?? obj.parent?.subscription_details?.subscription;
