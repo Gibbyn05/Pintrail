@@ -20,9 +20,9 @@ export type PlanCardData = {
 };
 
 type Labels = {
-  monthly: string; yearly: string; perMonth: string; yearlyBilled: (n: string) => string; free: string;
+  monthly: string; yearly: string; perMonth: string; yearlyBilled: string; free: string;
   badge: string; billingPeriod: string; currency: "kr" | "NOK";
-  upgrade: (n: string) => string; switchTo: (n: string) => string; changePeriod: string; current: string;
+  upgrade: string; switchTo: string; changePeriod: string; current: string;
   locale: string; mailHref: string;
 };
 
@@ -67,7 +67,7 @@ export default function PlanCards({
           const samePeriod = p.current && p.currentPeriod === period;
           const target = order.indexOf(p.id);
           const cur = currentPlan ? order.indexOf(currentPlan) : -1;
-          const verb = p.current ? labels.changePeriod : target > cur && cur >= 0 ? labels.upgrade(p.name) : cur < 0 ? labels.upgrade(p.name) : labels.switchTo(p.name);
+          const verb = p.current ? labels.changePeriod : target > cur && cur >= 0 ? labels.upgrade.replace("{n}", p.name) : cur < 0 ? labels.upgrade.replace("{n}", p.name) : labels.switchTo.replace("{n}", p.name);
           return (
             <section key={p.id} className={`card plan-card${p.current ? " is-current" : ""}`}>
               <div className="spread">
@@ -86,7 +86,7 @@ export default function PlanCards({
                   <span className="muted small">{labels.perMonth}</span>
                 </p>
                 <p className="plan-billed muted small">
-                  {p.id === "free" ? labels.free : yearly ? labels.yearlyBilled(fmt(p.yearTotal)) : " "}
+                  {p.id === "free" ? labels.free : yearly ? labels.yearlyBilled.replace("{n}", fmt(p.yearTotal)) : " "}
                 </p>
               </div>
               <ul className="plan-list">
@@ -105,10 +105,10 @@ export default function PlanCards({
                   <form method="post" action="/api/stripe/checkout">
                     <input type="hidden" name="plan" value={p.id} />
                     <input type="hidden" name="period" value={period} />
-                    <button className="btn btn-primary btn-sm plan-btn">{labels.upgrade(p.name)}</button>
+                    <button className="btn btn-primary btn-sm plan-btn">{labels.upgrade.replace("{n}", p.name)}</button>
                   </form>
                 )}
-                {p.cta === "mail" && <a className="btn btn-outline btn-sm plan-btn" href={labels.mailHref}>{labels.upgrade(p.name)}</a>}
+                {p.cta === "mail" && <a className="btn btn-outline btn-sm plan-btn" href={labels.mailHref}>{labels.upgrade.replace("{n}", p.name)}</a>}
                 {p.current && (p.cta === "none" || samePeriod) && (
                   <button className="btn btn-outline btn-sm plan-btn" disabled>{labels.current}</button>
                 )}
