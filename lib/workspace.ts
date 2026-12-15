@@ -46,3 +46,11 @@ export async function seatsUsed(ownerId: string) {
   return 1 + (m.count ?? 0) + (i.count ?? 0);
 }
 
+
+// Alle som kan få en lapp tildelt: eieren og teammedlemmene (e-post vises i listen).
+export async function teamPeople(ownerId: string): Promise<{ id: string; email: string }[]> {
+  const db = admin();
+  const { data } = await db.from("team_members").select("user_id").eq("owner_id", ownerId).order("created_at");
+  const ids = [ownerId, ...(data ?? []).map((m) => m.user_id as string)];
+  return Promise.all(ids.map(async (id) => ({ id, email: (await db.auth.admin.getUserById(id)).data.user?.email ?? "" })));
+}

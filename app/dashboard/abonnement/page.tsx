@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getWorkspace, activeProjectCount } from "@/lib/workspace";
 import { getUi } from "@/lib/uiLang";
 import { planName, type Plan } from "@/lib/plans";
-import { SELLER } from "@/lib/receipt";
+import { PLAN_PRICES, SELLER } from "@/lib/receipt";
+import { stripeConfigured } from "@/lib/stripe";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lang } = await getUi();
@@ -32,13 +33,15 @@ const FEATURES: Record<Plan, { nb: string; en: string }[]> = {
 };
 const PRICE: Record<Plan, number> = { free: 0, solo: 199, byra: 499 };
 
-export default async function PlanPage({ searchParams }: { searchParams: Promise<{ grense?: string }> }) {
+export default async function PlanPage({ searchParams }: { searchParams: Promise<{ grense?: string; betaling?: string }> }) {
   const sp = await searchParams;
   const ws = await getWorkspace();
   const { lang } = await getUi();
   const en = lang === "en";
   const active = await activeProjectCount(ws.ownerId);
   const order: Plan[] = ["free", "solo", "byra"];
+  const pay = stripeConfigured();
+  const hasSub = !!ws.profile.stripe_customer_id;
   const mail = `mailto:${SELLER.contact}?subject=${encodeURIComponent(en ? "Upgrade Pintrail" : "Oppgradere Pintrail")}`;
 
   return (
@@ -59,6 +62,19 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
           {en ? "You've reached the number of active projects in your plan. Archive a project or upgrade." : "Du har nådd antallet aktive prosjekter i abonnementet ditt. Arkiver et prosjekt eller oppgrader."}
         </p>
       )}
+      {sp.betaling === "avbrutt" && <p className="muted" style={{ marginBottom: 20 }}>{en ? "The payment was cancelled. Nothing was charged." : "Betalingen ble avbrutt. Ingenting er trukket."}</p>}
+      {(sp.betaling === "feil" || sp.betaling === "portal") && (
+        <p className="error" role="alert" style={{ marginBottom: 20 }}>
+          {sp.betaling === "portal"
+            ? (en ? "Could not open subscription management. Try again, or contact us." : "Kunne ikke åpne administrasjon av abonnementet. Prøv igjen, eller ta kontakt.")
+            : (en ? "Could not start the payment. Try again, or contact us." : "Kunne ikke starte betalingen. Prøv igjen, eller ta kontakt.")}
+        </p>
+      )}
+      {ws.isOwner && pay && hasSub && (
+        <form method="post" action="/api/stripe/portal" style={{ marginBottom: 20 }}>
+          <button className="btn btn-outline btn-sm">{en ? "Manage subscription, card and invoices" : "Administrer abonnement, kort og fakturaer"}</button>
+        </form>
+      )}
       {!ws.isOwner && <p className="muted" style={{ marginBottom: 20 }}>{en ? "The team owner manages the plan." : "Eieren av teamet styrer abonnementet."}</p>}
 
       <div className="plan-grid">
@@ -75,14 +91,36 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
                 {FEATURES[p].map((f) => <li key={f.nb}>{en ? f.en : f.nb}</li>)}
               </ul>
               {!current && ws.isOwner && (!ws.ready || order.indexOf(p) > order.indexOf(ws.plan)) && p !== "free" && (
-                <a className="btn btn-outline btn-sm" href={mail}>{en ? `Upgrade to ${planName(p, lang)}` : `Oppgrader til ${planName(p, lang)}`}</a>
+                pay && !hasSub ? (
+                  <form method="post" action="/api/stripe/checkout" className="stack-sm" style={{ gap: 10 }}>
+                    <input type="hidden" name="plan" value={p} />
+                    <fieldset style={{ border: 0, padding: 0, margin: 0 }} className="stack-sm">
+                      <legend className="sr">{en ? "Billing period" : "Betalingsperiode"}</legend>
+                      <label className="row small" style={{ gap: 8 }}>
+                        <input type="radio" name="period" value="month" defaultChecked />
+                        <span>{en ? `Monthly, NOK ${PLAN_PRICES[p].month}/mo` : `Månedlig, ${PLAN_PRICES[p].month} kr/mnd`}</span>
+                      </label>
+                      <label className="row small" style={{ gap: 8 }}>
+                        <input type="radio" name="period" value="year" />
+                        <span>{en ? `Yearly, NOK ${PLAN_PRICES[p].year} (save 20%)` : `Årlig, ${PLAN_PRICES[p].year} kr (spar 20 %)`}</span>
+                      </label>
+                    </fieldset>
+                    <button className="btn btn-primary btn-sm">{en ? `Upgrade to ${planName(p, lang)}` : `Oppgrader til ${planName(p, lang)}`}</button>
+                  </form>
+                ) : pay && hasSub ? (
+                  <p className="small muted">{en ? "Change plan under “Manage subscription” above." : "Bytt plan under «Administrer abonnement» over."}</p>
+                ) : (
+                  <a className="btn btn-outline btn-sm" href={mail}>{en ? `Upgrade to ${planName(p, lang)}` : `Oppgrader til ${planName(p, lang)}`}</a>
+                )
               )}
             </section>
           );
         })}
       </div>
       <p className="muted small" style={{ marginTop: 20, maxWidth: 640 }}>
-        {en
+        {pay
+          ? (en ? "Payment by card via Stripe. Save 20% when billed yearly. You can cancel any time." : "Betaling med kort via Stripe. Spar 20 % med årlig betaling. Du kan si opp når som helst.")
+          : en
           ? `Card payment opens soon. Until then, email ${SELLER.contact} and we'll upgrade your account. Save 20% when billed yearly.`
           : `Kortbetaling åpner snart. Frem til da sender du en e-post til ${SELLER.contact}, så oppgraderer vi kontoen din. Spar 20 % med årlig betaling.`}
       </p>

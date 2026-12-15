@@ -28,7 +28,7 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
   const { lang, tr } = await getUi();
 
   const done = items.filter((i) => i.done).length;
-  const open = comments.filter((c) => c.status === "open");
+  const open = comments.filter((c) => c.status !== "resolved");
   const thisRound = comments.filter((c) => c.round === p.current_round);
   const extra = isExtraRound(p.current_round, p.rounds_included);
   const nextExtra = isExtraRound(p.current_round + 1, p.rounds_included);

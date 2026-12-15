@@ -27,14 +27,17 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
   await onRightHost(p.owner_id, `/k/${token}`);
   const db = admin();
 
-  const [profile, items, comments, approvals, msgs, pfiles] = await Promise.all([
+  const [profile, items, comments, approvals, msgs, pfiles, rfiles] = await Promise.all([
     ownerProfile(p.owner_id),
     db.from("checklist_items").select("*").eq("project_id", p.id).order("sort"),
     db.from("comments").select("id, body, priority, status, page_path, round, created_at").eq("project_id", p.id).eq("author_role", "client").order("created_at", { ascending: false }),
     db.from("approvals").select("*").eq("project_id", p.id).order("approved_at", { ascending: false }),
     db.from("messages").select("id, author_role, author_name, body, created_at").eq("project_id", p.id).order("created_at", { ascending: true }).limit(500),
     db.from("project_files").select("id, role, name, size, path, created_at").eq("project_id", p.id).order("created_at", { ascending: false }),
+    // Skisser og PDF til gjennomgang (finnes først etter databaseoppdateringen 0008)
+    db.from("review_files").select("id, name, kind").eq("project_id", p.id).order("created_at", { ascending: false }),
   ]);
+  const reviewFiles = (rfiles.data ?? []) as { id: string; name: string; kind: "image" | "pdf" }[];
   const logo = await logoUrl(profile.logo_path);
   const list = (items.data ?? []) as ChecklistItem[];
   const shared = (pfiles.data ?? []) as (Omit<PortalFile, "url"> & { path: string })[];
@@ -114,8 +117,23 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
               <p className="muted">{tr.draftLede}</p>
               <div><a className="btn" href={draftUrl} target="_blank" rel="noreferrer">{tr.openDraft}</a></div>
             </>
-          ) : (
+          ) : reviewFiles.length === 0 ? (
             <p className="muted">{tr.noDraft}</p>
+          ) : null}
+          {reviewFiles.length > 0 && (
+            <div className="stack-sm">
+              <h3>{p.language === "en" ? "Designs and PDFs to review" : "Skisser og PDF til gjennomgang"}</h3>
+              <p className="muted small">{p.language === "en" ? "Open a file, click the spot you want to change and write a note." : "Åpne en fil, klikk på stedet du vil endre og skriv en lapp."}</p>
+              <ul className="file-list">
+                {reviewFiles.map((f) => (
+                  <li key={f.id} className="portal-comment">
+                    <span className="badge">{f.kind === "pdf" ? "PDF" : p.language === "en" ? "Image" : "Bilde"}</span>
+                    <span className="grow">{f.name}</span>
+                    <a className="btn btn-sm" href={`${env.appUrl()}/r/${token}/${f.id}`} target="_blank" rel="noreferrer">{p.language === "en" ? "Open and comment" : "Åpne og kommenter"}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           <div className="stack-sm">
             <h3>{tr.yourComments}</h3>
@@ -128,7 +146,7 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
                     <span className={`tag tag-${c.priority}`}>{tr.priority[c.priority]}</span>
                     <span className="grow">{c.body}</span>
                     <span className="small muted">{c.page_path} · {formatDateTime(c.created_at, p.language)}</span>
-                    <span className={`badge ${c.status === "resolved" ? "badge-done" : ""}`}>{c.status === "resolved" ? tr.resolved : tr.open}</span>
+                    <span className={`badge ${c.status === "resolved" ? "badge-done" : ""}`}>{c.status === "resolved" ? tr.resolved : c.status === "in_progress" ? (p.language === "en" ? "In progress" : "Under arbeid") : tr.open}</span>
                   </li>
                 ))}
               </ul>

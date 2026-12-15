@@ -11,13 +11,16 @@ export function ProjectForm({
   project,
   defaultLanguage = "nb",
   lang = "nb",
+  stagingUser = null,
 }: {
   action: (s: FormState, f: FormData) => Promise<FormState>;
   project?: Project;
   defaultLanguage?: "nb" | "en";
   lang?: Lang;
+  stagingUser?: string | null;
 }) {
   const tr = ui(lang);
+  const en = lang === "en";
   const [state, formAction, pending] = useActionState(action, {});
   const editing = !!project;
   return (
@@ -43,6 +46,33 @@ export function ProjectForm({
         <input className="input" name="staging_url" defaultValue={project?.staging_url ?? ""} placeholder="https://hansenror.no" />
         <span className="hint">{tr.siteUrlHint}</span>
       </label>
+      <details className="field" open={!!stagingUser}>
+        <summary style={{ cursor: "pointer", fontWeight: 600 }}>{en ? "The test site is password protected" : "Testsiden er passordbeskyttet"}</summary>
+        <div className="stack-sm" style={{ marginTop: 10 }}>
+          <p className="hint">
+            {en
+              ? "If the site asks for a username and password in a pop-up (HTTP login, common on staging sites), enter them here. Pintrail uses them to show the site to you and the client. The password is stored encrypted and never shown again."
+              : "Hvis nettsiden ber om brukernavn og passord i en egen dialogboks (HTTP-innlogging, vanlig på testsider), legger du dem inn her. Pintrail bruker dem til å vise siden for deg og kunden. Passordet lagres kryptert og vises aldri igjen."}
+          </p>
+          <div className="grid-2">
+            <label className="field">
+              <span>{en ? "Username" : "Brukernavn"}</span>
+              <input className="input" name="auth_user" maxLength={200} autoComplete="off" defaultValue={stagingUser ?? ""} />
+            </label>
+            <label className="field">
+              <span>{en ? "Password" : "Passord"}</span>
+              <input className="input" name="auth_pass" type="password" maxLength={200} autoComplete="new-password" placeholder={stagingUser ? (en ? "Saved. Leave empty to keep it" : "Lagret. La stå tomt for å beholde") : ""} />
+            </label>
+          </div>
+          {stagingUser && (
+            <label className="row small" style={{ gap: 8 }}>
+              <input type="checkbox" name="auth_clear" value="1" />
+              <span>{en ? "Remove the saved login" : "Fjern innloggingen som er lagret"}</span>
+            </label>
+          )}
+          <p className="hint">{en ? "Sites that use their own login page or a plugin (for example a WordPress password page) aren't covered yet." : "Sider med egen innloggingsside eller programtillegg (for eksempel passordside i WordPress) er ikke dekket ennå."}</p>
+        </div>
+      </details>
       <div className="grid-2">
         <label className="field">
           <span>{tr.rounds}</span>

@@ -67,6 +67,7 @@ code, .mono { font-family: var(--f-mono), ui-monospace, monospace; font-size: .8
 .badge { display: inline-block; font: 500 11px/1 var(--f-mono), monospace; padding: 5px 8px; border-radius: 999px; border: 1px solid var(--black); background: #fff; white-space: nowrap; }
 .badge-extra { background: var(--note); }
 .badge-done { background: var(--black); color: var(--cream); }
+.badge-progress { background: var(--note); }
 
 .progress { height: 8px; border: 1px solid var(--black); border-radius: 99px; background: #fff; overflow: hidden; }
 .progress > span { display: block; height: 100%; background: var(--black); }

@@ -23,7 +23,7 @@ type Note = {
   author_name: string;
   body: string;
   priority: Priority;
-  status: "open" | "resolved";
+  status: "open" | "in_progress" | "resolved";
   page_path: string;
   selector: string | null;
   text_snippet: string | null;
@@ -64,6 +64,8 @@ const STR = {
     importance: "Hvor viktig?",
     prio: { low: "Lav", mid: "Middels", high: "Høy" } as Record<Priority, string>,
     resolve: "Merk som rettet",
+    start: "Start arbeid",
+    inProgress: "Under arbeid",
     reopen: "Åpne igjen",
     remove: "Slett",
     resolved: "Rettet",
@@ -108,6 +110,8 @@ const STR = {
     importance: "How important?",
     prio: { low: "Low", mid: "Medium", high: "High" } as Record<Priority, string>,
     resolve: "Mark as fixed",
+    start: "Start work",
+    inProgress: "In progress",
     reopen: "Reopen",
     remove: "Delete",
     resolved: "Fixed",
@@ -264,7 +268,8 @@ const STR = {
 
     const isOurs = (e: Event) => e.composedPath().includes(host);
     const pageNotes = () => notes.filter((n) => n.page_path === pagePath());
-    const openOnPage = () => notes.filter((n) => n.page_path === pagePath() && n.status === "open").length;
+    const tabOf = (n: Note): "open" | "resolved" => (n.status === "resolved" ? "resolved" : "open");
+    const openOnPage = () => notes.filter((n) => n.page_path === pagePath() && n.status !== "resolved").length;
 
     // ---------- Finn igjen ----------
     function resolveAll() {
@@ -281,7 +286,7 @@ const STR = {
     function renderPins() {
       layer.textContent = "";
       placed.forEach((p) => {
-        if (!p.el || (p.note.status !== tab && p.note.id !== openId)) return;
+        if (!p.el || (tabOf(p.note) !== tab && p.note.id !== openId)) return;
         const r = p.el.getBoundingClientRect();
         const x = r.left + r.width * (p.note.x_pct ?? 0.5);
         const y = r.top + r.height * (p.note.y_pct ?? 0.5);
@@ -326,9 +331,11 @@ const STR = {
         <span class="meta">${esc(n.author_name)}${mine ? ` (${L.you})` : ""} · ${L.round(n.round)}${extra ? ` · ${L.extra}` : ""}</span>
         <button class="x" data-act="close" aria-label="${L.close}">×</button></div>
         <p class="body">${esc(n.body)}</p>
-        ${n.status === "resolved" ? `<p class="resolved">${L.resolved}</p>` : ""}
+        ${n.status === "resolved" ? `<p class="resolved">${L.resolved}</p>` : n.status === "in_progress" ? `<p class="resolved">${L.inProgress}</p>` : ""}
         <div class="acts">
-          ${session.role === "owner" ? `<button class="btn" data-act="status">${n.status === "open" ? L.resolve : L.reopen}</button>` : ""}
+          ${session.role === "owner" && n.status === "open" ? `<button class="btn ghost" data-act="status" data-to="in_progress">${L.start}</button>` : ""}
+          ${session.role === "owner" ? `<button class="btn" data-act="status" data-to="${n.status === "resolved" ? "open" : "resolved"}">${n.status === "resolved" ? L.reopen : L.resolve}</button>` : ""}
+          ${session.role === "owner" && n.status === "in_progress" ? `<button class="btn ghost" data-act="status" data-to="open">${L.reopen}</button>` : ""}
           ${canDelete ? `<button class="btn ghost" data-act="delete">${L.remove}</button>` : ""}
         </div>`;
     }
@@ -342,7 +349,7 @@ const STR = {
           b.disabled = true;
           try {
             if (act === "status") {
-              const status = n.status === "open" ? "resolved" : "open";
+              const status = (b.dataset.to as Note["status"]) || (n.status === "resolved" ? "open" : "resolved");
               await api("/api/embed/comments", { op: "status", id: n.id, status });
               n.status = status;
             } else if (act === "delete") {
@@ -468,7 +475,7 @@ const STR = {
       side.hidden = !docked && !sideOpen;
       side.classList.remove("busy");
       if (side.hidden) return;
-      const count = (st: string) => notes.filter((n) => n.status === st).length;
+      const count = (st: string) => notes.filter((n) => tabOf(n) === st).length;
       side.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((b) => {
         const t = b.dataset.tab!;
         b.textContent = t === "open" ? L.active(count("open")) : L.done(count("resolved"));
@@ -476,7 +483,7 @@ const STR = {
       });
 
       const here = pagePath();
-      const shown = notes.filter((n) => n.status === tab && (!query || `${n.body} ${n.author_name}`.toLowerCase().includes(query)));
+      const shown = notes.filter((n) => tabOf(n) === tab && (!query || `${n.body} ${n.author_name}`.toLowerCase().includes(query)));
       const groups = new Map<string, Note[]>();
       groups.set(here, []);
       [...shown].sort((a, b) => a.page_path.localeCompare(b.page_path)).forEach((n) => {
@@ -494,6 +501,7 @@ const STR = {
             <span class="who"><b>${esc(n.author_name)}</b>${mine ? ` (${L.you})` : ""}<small>${ago(n.created_at)}</small></span>
             <span class="txt">${esc(n.body)}</span>
             <span class="tags"><span class="tag ${n.priority}">${L.prio[n.priority]}</span>
+              ${n.status === "in_progress" ? `<span class="badge">${L.inProgress}</span>` : ""}
               ${n.round > session.roundsIncluded ? `<span class="badge">${L.extra}</span>` : ""}
               ${off && p?.reason === "device" && n.device ? `<span class="badge">${L.madeOn(n.device)}</span>` : ""}
               ${off && p?.reason === "hidden" ? `<span class="badge">${L.hidden}</span>` : ""}

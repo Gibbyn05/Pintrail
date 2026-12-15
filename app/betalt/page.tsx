@@ -23,7 +23,7 @@ export default async function PaidPage({ searchParams }: { searchParams: Promise
   const demo = sp.demo === "1";
 
   let purchase: Purchase | null = null;
-  if (sp.session_id) purchase = await purchaseFromCheckout(sp.session_id);
+  if (sp.session_id) purchase = await purchaseFromCheckout(sp.session_id, user.id);
   else if (demo) {
     const profile = await getProfile();
     purchase = {

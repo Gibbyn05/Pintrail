@@ -12,12 +12,18 @@ export async function GET(req: NextRequest) {
   if (!auth) return fail(404, "Lenken er ugyldig for denne siden.");
   const { project: p, role } = auth;
   const profile = await ownerProfile(p.owner_id);
-  const { data: comments } = await admin()
-    .from("comments")
-    .select("id, round, author_role, author_name, body, priority, status, page_path, selector, text_snippet, text_before, text_after, x_pct, y_pct, viewport_w, device, created_at")
-    .eq("project_id", p.id)
-    .order("created_at", { ascending: true })
-    .limit(1000);
+  const cols = "id, round, author_role, author_name, body, priority, status, page_path, selector, text_snippet, text_before, text_after, x_pct, y_pct, viewport_w, device, created_at";
+  const fileId = sp.get("file");
+  const db = admin();
+  // Lapper på filer (bilder og PDF) hører til gjennomgangssiden og vises ikke i panelet på nettsiden.
+  // Før databaseoppdateringen 0008 er kjørt finnes ikke kolonnen file_id, og alle lapper hører til nettsiden.
+  let q = db.from("comments").select(`${cols}, file_id, page_no`).eq("project_id", p.id);
+  q = fileId && /^[0-9a-f-]{36}$/i.test(fileId) ? q.eq("file_id", fileId) : q.is("file_id", null);
+  const first = await q.order("created_at", { ascending: true }).limit(1000);
+  let comments: unknown[] | null = first.data;
+  if (first.error && !fileId) {
+    ({ data: comments } = await db.from("comments").select(cols).eq("project_id", p.id).order("created_at", { ascending: true }).limit(1000));
+  }
   return json({
     role,
     me: role === "client" ? p.client_name : profile.studio_name || "Selger",
