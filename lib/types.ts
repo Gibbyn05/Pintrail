@@ -42,6 +42,15 @@ export type Project = {
   phase_due?: string | null;
   launch_date?: string | null;
   messages_read_at?: string | null;
+  // Fra 0011_project_folders.sql
+  folder_id?: string | null;
+};
+
+export type ProjectFolder = {
+  id: string;
+  owner_id: string;
+  name: string;
+  created_at: string;
 };
 
 export type Message = {

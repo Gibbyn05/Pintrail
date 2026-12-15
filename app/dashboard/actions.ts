@@ -53,6 +53,7 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
   if (!client) return { error: tr.errClientName };
   if (email === false) return { error: tr.errEmails(MAX_EMAILS) };
   if (staging === false) return { error: tr.errStaging };
+  const folderId = /^[0-9a-f-]{36}$/i.test(str(f, "folder_id", 40)) ? str(f, "folder_id", 40) : null;
 
   const { data, error } = await supabase
     .from("projects")
@@ -64,10 +65,12 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
       staging_url: staging,
       rounds_included: intIn(str(f, "rounds_included"), 0, 20, 2),
       language: lang(str(f, "language")),
+      ...(folderId ? { folder_id: folderId } : {}),
     })
     .select("id")
     .single();
   if (error?.message?.includes("project_limit")) return { error: limitMsg(uiLang, ws.limits.projects) };
+  if (error?.message?.includes("invalid_folder")) return { error: uiLang === "en" ? "That folder doesn't exist." : "Mappen finnes ikke." };
   if (error || !data) return { error: tr.errCreateProject };
 
   const authErr = await applyStagingAuth(data.id, f);
@@ -94,9 +97,11 @@ export async function updateProject(_: FormState, f: FormData): Promise<FormStat
   if (!name || !client) return { error: tr.errNameClient };
   if (email === false) return { error: tr.errEmails(MAX_EMAILS) };
   if (staging === false) return { error: tr.errStaging };
+  const folderField = f.has("folder_id") ? str(f, "folder_id", 40) : undefined;
   const { error } = await supabase
     .from("projects")
     .update({
+      ...(folderField === undefined ? {} : { folder_id: /^[0-9a-f-]{36}$/i.test(folderField) ? folderField : null }),
       name,
       client_name: client,
       client_email: email,
@@ -138,6 +143,56 @@ export async function setArchived(id: string, archived: boolean) {
   if (error?.message?.includes("project_limit")) redirect("/dashboard/abonnement?grense=1");
   revalidatePath("/dashboard", "layout");
   revalidatePath(`/dashboard/projects/${id}`, "layout");
+}
+
+// ---------- Mapper ----------
+
+const UUID = /^[0-9a-f-]{36}$/i;
+
+export async function createFolder(_: FormState, f: FormData): Promise<FormState> {
+  const { supabase } = await requireUser();
+  const ws = await getWorkspace();
+  const { lang: l } = await getUi();
+  const name = str(f, "name", 80);
+  if (!name) return { error: l === "en" ? "Give the folder a name." : "Gi mappen et navn." };
+  const { error } = await supabase.from("project_folders").insert({ owner_id: ws.ownerId, name });
+  if (error) return { error: l === "en" ? "Couldn't create the folder. Try again." : "Kunne ikke lage mappen. Prøv igjen." };
+  revalidatePath("/dashboard/prosjekter");
+  return { ok: "" };
+}
+
+export async function renameFolder(id: string, name: string): Promise<FormState> {
+  const { supabase } = await requireUser();
+  const { lang: l } = await getUi();
+  const clean = name.trim().slice(0, 80);
+  if (!UUID.test(id) || !clean) return { error: l === "en" ? "Give the folder a name." : "Gi mappen et navn." };
+  const { error } = await supabase.from("project_folders").update({ name: clean }).eq("id", id);
+  if (error) return { error: l === "en" ? "Couldn't save." : "Kunne ikke lagre." };
+  revalidatePath("/dashboard/prosjekter");
+  return {};
+}
+
+// Prosjektene i mappen havner utenfor mapper (databasen nuller folder_id).
+export async function deleteFolder(id: string): Promise<FormState> {
+  const { supabase } = await requireUser();
+  const { lang: l } = await getUi();
+  if (!UUID.test(id)) return { error: l === "en" ? "Couldn't delete." : "Kunne ikke slette." };
+  const { error } = await supabase.from("project_folders").delete().eq("id", id);
+  if (error) return { error: l === "en" ? "Couldn't delete." : "Kunne ikke slette." };
+  revalidatePath("/dashboard/prosjekter");
+  return {};
+}
+
+export async function moveProject(projectId: string, folderId: string): Promise<FormState> {
+  await getOwnProject(projectId);
+  const { supabase } = await requireUser();
+  const { lang: l } = await getUi();
+  const target = UUID.test(folderId) ? folderId : null;
+  const { error } = await supabase.from("projects").update({ folder_id: target }).eq("id", projectId);
+  if (error) return { error: l === "en" ? "Couldn't move the project." : "Kunne ikke flytte prosjektet." };
+  revalidatePath("/dashboard/prosjekter");
+  revalidatePath(`/dashboard/projects/${projectId}`, "layout");
+  return {};
 }
 
 export async function deleteProject(id: string) {

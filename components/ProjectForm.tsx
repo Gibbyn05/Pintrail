@@ -1,7 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import type { FormState } from "@/app/dashboard/actions";
-import type { Project } from "@/lib/types";
+import type { Project, ProjectFolder } from "@/lib/types";
 import { QuestionsEditor } from "@/components/QuestionsEditor";
 import type { Lang } from "@/lib/types";
 import { ui } from "@/lib/ui";
@@ -12,12 +12,16 @@ export function ProjectForm({
   defaultLanguage = "nb",
   lang = "nb",
   stagingUser = null,
+  folders = [],
+  defaultFolderId = "",
 }: {
   action: (s: FormState, f: FormData) => Promise<FormState>;
   project?: Project;
   defaultLanguage?: "nb" | "en";
   lang?: Lang;
   stagingUser?: string | null;
+  folders?: ProjectFolder[];
+  defaultFolderId?: string;
 }) {
   const tr = ui(lang);
   const en = lang === "en";
@@ -46,6 +50,15 @@ export function ProjectForm({
         <input className="input" name="staging_url" defaultValue={project?.staging_url ?? ""} placeholder="https://hansenror.no" />
         <span className="hint">{tr.siteUrlHint}</span>
       </label>
+      {folders.length > 0 && (
+        <label className="field" style={{ maxWidth: 300 }}>
+          <span>{en ? "Folder" : "Mappe"}</span>
+          <select className="select" name="folder_id" defaultValue={project?.folder_id ?? defaultFolderId}>
+            <option value="">{en ? "No folder" : "Ingen mappe"}</option>
+            {folders.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          </select>
+        </label>
+      )}
       <details className="field" open={!!stagingUser}>
         <summary style={{ cursor: "pointer", fontWeight: 600 }}>{en ? "The test site is password protected" : "Testsiden er passordbeskyttet"}</summary>
         <div className="stack-sm" style={{ marginTop: 10 }}>
