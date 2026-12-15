@@ -100,6 +100,17 @@ async function heard(file, lang) {
   return (await res.json()).text ?? "";
 }
 
+// Nivåer i miksen. Med disse ligger talen i snitt 14 dB (nb) og 17 dB (en) over musikk og effekter mens det snakkes
+// (målt med --stammer). Første versjon lå 6,6 dB under, og talen druknet.
+const MIX = {
+  // Den engelske stemmen er sterkere enn den norske, så engelsk tåler mer musikk og effekter.
+  music: (lang) => Number(process.env.MUSIKK ?? { nb: 0.22, en: 0.45 }[lang]), // musikken i videoen
+  fx: (lang) => Number(process.env.EFFEKTER ?? { nb: 0.35, en: 0.6 }[lang]), // alle effekter samlet
+  duck: process.env.DEMPING ?? "threshold=0.006:ratio=20:attack=15:release=350", // hvor mye musikken dempes under tale
+};
+const REMIX = process.argv.includes("--bare-miks"); // bruk voiceover som allerede er laget
+const STEMS = process.argv.includes("--stammer"); // skriv tale og bakgrunn til hver sin fil, for måling
+
 async function voiceover(lang) {
   const out = join(DIR, lang);
   await mkdir(out, { recursive: true });
@@ -107,6 +118,7 @@ async function voiceover(lang) {
   for (const [i, [start, max, nb, en]] of LINES.entries()) {
     const text = lang === "nb" ? nb : en;
     const file = join(out, `${String(i + 1).padStart(2, "0")}.mp3`);
+    if (REMIX && (await exists(file))) { files.push([file, start]); continue; }
     // Prøv vanlig tempo først. Blir replikken for lang for delen sin, lages den litt raskere.
     let speed = 1.0, d = await speak(lang, text, file, speed);
     while (d > max && speed < 1.2) { speed = Math.min(1.2, +(speed + 0.07).toFixed(2)); d = await speak(lang, text, file, speed); }
@@ -148,10 +160,17 @@ function mix(lang, voFiles) {
   // Voiceover-bussen brukes både i miksen og til å dempe musikken (sidechain).
   parts.push(`${vo.join("")}amix=inputs=${vo.length}:normalize=0:duration=longest,apad=whole_dur=${length}[vo]`);
   parts.push(`[vo]asplit=2[vomix][vokey]`);
-  parts.push(`[0:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.7[mus]`);
-  parts.push(`[mus][vokey]sidechaincompress=threshold=0.03:ratio=6:attack=30:release=400:makeup=1[ducked]`);
-  parts.push(`${fx.join("")}amix=inputs=${fx.length}:normalize=0:duration=longest[fx]`);
+  parts.push(`[0:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=${MIX.music(lang)}[mus]`);
+  parts.push(`[mus][vokey]sidechaincompress=${MIX.duck}:makeup=1[ducked]`);
+  parts.push(`${fx.join("")}amix=inputs=${fx.length}:normalize=0:duration=longest,volume=${MIX.fx(lang)}[fx]`);
   parts.push(`[ducked][vomix][fx]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.79:level=false,atrim=0:${length}[aout]`);
+  if (STEMS) {
+    // Samme miks, men tale og bakgrunn hver for seg og uten normalisering.
+    const stem = parts.slice(0, -1).concat([`[ducked][fx]amix=inputs=2:normalize=0:duration=first[bed]`]);
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", stem.join(";"),
+      "-map", "[vomix]", "-t", String(length), join(DIR, "out", `stamme-tale-${lang}.wav`),
+      "-map", "[bed]", "-t", String(length), join(DIR, "out", `stamme-bakgrunn-${lang}.wav`)]);
+  }
   const outFile = join(DIR, "out", `pintrail-promo-${lang}-v2-lyd.mp4`);
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", parts.join(";"),
     "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", outFile]);
