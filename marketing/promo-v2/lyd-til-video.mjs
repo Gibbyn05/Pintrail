@@ -1,7 +1,7 @@
 // Legger voiceover (norsk og engelsk) og lydeffekter fra ElevenLabs på Pintrail-reklamen (pintrail-promo-en-v2.mp4).
 // Kjør: NODE_USE_ENV_PROXY=1 ELEVENLABS_API_KEY=... node marketing/promo-v2/lyd-til-video.mjs <video.mp4> [nb|en|begge]
 // Krever ffmpeg. Musikken som ligger i videoen beholdes og dempes mens det snakkes.
-import { mkdir, writeFile, access } from "node:fs/promises";
+import { mkdir, writeFile, readFile, access } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,15 +21,16 @@ const VOICE = {
 };
 
 // [start i videoen (s), lengste tillatte varighet (s), norsk, engelsk]. Starttidene følger teksten i bildet.
+// Den norske teksten følger overskriftene i den norske videoen (pintrail-reklame-v2.mp4).
 const LINES = [
-  [0.4, 3.3, "Nettsideprosjekter har altfor mange løse tråder.", "Website projects have too many loose ends."],
-  [3.7, 2.2, "E-post, skjermbilder, Excel.", "Emails, screenshots, spreadsheets."],
+  [0.4, 3.3, "Nettsideprosjekter har for mange løse tråder.", "Website projects have too many loose ends."],
+  [3.7, 2.2, "E-poster, skjermbilder, Excel.", "Emails, screenshots, spreadsheets."],
   [5.95, 1.5, "Samle alt i Pintrail.", "Bring it all into Pintrail."],
-  [7.9, 6.5, "Hele dagen din i ett bilde. Alle prosjekter på ett sted.", "Your day, in one view. Every project, in one place."],
+  [7.9, 6.5, "Alt som venter på deg. Fra alle prosjekter, samlet.", "Your day, in one view. Every project, in one place."],
   [15.3, 6.2, "Kunden ser fremdriften. Ett klikk, og alle er oppdatert.", "Clients see the progress. One click updates everyone."],
-  [22.5, 7.0, "Snakk med kunden rett i prosjektet. Slutt på lange e-posttråder.", "Talk to clients right in the project. No more email threads."],
-  [30.3, 8.0, "Kunden klikker rett på siden for å gi tilbakemelding, og godkjenner når alt er klart.", "Clients click right on the page to give feedback, then approve."],
-  [39.3, 6.5, "Full oversikt over hver betaling. Sendt, betalt og forfalt.", "Every payment, tracked. Sent, paid and overdue."],
+  [22.5, 7.0, "Snakk med kunden rett i prosjektet. Uten e-posttråder.", "Talk to clients right in the project. No more email threads."],
+  [30.3, 8.0, "Kommentarer rett på siden. Kunden klikker, og godkjenner.", "Clients click right on the page to give feedback, then approve."],
+  [39.3, 6.5, "Oversikt over betalinger. Sendt, betalt og forfalt.", "Every payment, tracked. Sent, paid and overdue."],
   [48.2, 2.0, "Ett sted. Hele prosjektet.", "One place. The whole project."],
   [50.8, 4.4, "Pintrail. Fra første utkast til godkjent nettside.", "Pintrail. From first draft to approved website."],
 ];
@@ -88,6 +89,17 @@ async function speak(lang, text, file, speed) {
   return dur(file);
 }
 
+// Hva ElevenLabs' talegjenkjenning hører i en lydfil.
+async function heard(file, lang) {
+  const form = new FormData();
+  form.append("model_id", "scribe_v1");
+  form.append("language_code", lang === "nb" ? "nor" : "eng");
+  form.append("file", new Blob([await readFile(file)]), "replikk.mp3");
+  const res = await fetch(`${API}/speech-to-text`, { method: "POST", headers: { "xi-api-key": KEY }, body: form });
+  if (!res.ok) throw new Error(`speech-to-text: ${res.status} ${await res.text()}`);
+  return (await res.json()).text ?? "";
+}
+
 async function voiceover(lang) {
   const out = join(DIR, lang);
   await mkdir(out, { recursive: true });
@@ -98,6 +110,10 @@ async function voiceover(lang) {
     // Prøv vanlig tempo først. Blir replikken for lang for delen sin, lages den litt raskere.
     let speed = 1.0, d = await speak(lang, text, file, speed);
     while (d > max && speed < 1.2) { speed = Math.min(1.2, +(speed + 0.07).toFixed(2)); d = await speak(lang, text, file, speed); }
+    // Navnet uttales ikke alltid tydelig. Lag replikken på nytt til talegjenkjenningen hører «Pintrail».
+    for (let tries = 1; text.includes("Pintrail") && tries < 5 && !(await heard(file, lang)).toLowerCase().includes("pintrail"); tries++) {
+      d = await speak(lang, text, file, speed);
+    }
     console.log(`${lang} ${i + 1}: ${d.toFixed(2)} s (maks ${max}, tempo ${speed})${d > max ? "  FOR LANG" : ""}`);
     files.push([file, start]);
   }
@@ -135,7 +151,7 @@ function mix(lang, voFiles) {
   parts.push(`[0:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.7[mus]`);
   parts.push(`[mus][vokey]sidechaincompress=threshold=0.03:ratio=6:attack=30:release=400:makeup=1[ducked]`);
   parts.push(`${fx.join("")}amix=inputs=${fx.length}:normalize=0:duration=longest[fx]`);
-  parts.push(`[ducked][vomix][fx]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,atrim=0:${length}[aout]`);
+  parts.push(`[ducked][vomix][fx]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.79:level=false,atrim=0:${length}[aout]`);
   const outFile = join(DIR, "out", `pintrail-promo-${lang}-v2-lyd.mp4`);
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", parts.join(";"),
     "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", outFile]);
