@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { getOwnProject, requireUser } from "@/lib/data";
 import { getUi } from "@/lib/uiLang";
 import type { Message } from "@/lib/types";
-import { MessageThread } from "@/components/MessageThread";
-import { OwnerMessageForm } from "@/components/OwnerMessageForm";
+import { OwnerChat } from "@/components/OwnerMessageForm";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lang } = await getUi();
@@ -37,8 +36,7 @@ export default async function MessagesPage(props: PageProps<"/dashboard/projects
         <p className="card-flat small">{en ? "Messages need a database update (0005). Run the SQL in Supabase first." : "Meldinger krever en databaseoppdatering (0005). Kjør SQL-en i Supabase først."}</p>
       ) : (
         <section className="card stack">
-          <MessageThread messages={messages} mine="owner" lang={lang} empty={en ? "No messages yet. Write the first one, for example a status update." : "Ingen meldinger ennå. Skriv den første, for eksempel en statusoppdatering."} />
-          <OwnerMessageForm projectId={id} lang={lang} hasEmail={!!p.client_email} />
+          <OwnerChat projectId={id} lang={lang} hasEmail={!!p.client_email} initial={messages} />
         </section>
       )}
     </div>

@@ -5,12 +5,15 @@ import { admin } from "@/lib/supabase/admin";
 const COLS = "id, author_role, author_name, body, created_at";
 
 // Kunden henter tråden (brukes for å se nye svar uten å laste siden på nytt)
-export async function GET(_: NextRequest, ctx: RouteContext<"/api/portal/[token]/messages">) {
+export async function GET(req: NextRequest, ctx: RouteContext<"/api/portal/[token]/messages">) {
   const { token } = await ctx.params;
   const project = await clientProject(token);
   if (!project) return jsonError(404, "Fant ikke prosjektet.");
-  const { data } = await admin().from("messages").select(COLS).eq("project_id", project.id).order("created_at", { ascending: true }).limit(500);
-  return NextResponse.json({ messages: data ?? [] });
+  const after = req.nextUrl.searchParams.get("after");
+  let q = admin().from("messages").select(COLS).eq("project_id", project.id).order("created_at", { ascending: true }).limit(500);
+  if (after && !Number.isNaN(Date.parse(after))) q = q.gt("created_at", after);
+  const { data } = await q;
+  return NextResponse.json({ messages: data ?? [] }, { headers: { "Cache-Control": "no-store" } });
 }
 
 // Kunden skriver en melding. Selgeren får e-post samlet etter 10 minutter.

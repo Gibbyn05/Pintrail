@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getOwnProject, ownerProfile, requireUser } from "@/lib/data";
 import { admin } from "@/lib/supabase/admin";
 import { getUi } from "@/lib/uiLang";
+import type { Message } from "@/lib/types";
 
 export type MessageState = { error?: string; ok?: string; sent?: number };
 
@@ -24,4 +25,18 @@ export async function sendOwnerMessage(prev: MessageState, f: FormData): Promise
   revalidatePath(`/dashboard/projects/${id}`, "layout");
   revalidatePath("/dashboard");
   return { sent: (prev.sent ?? 0) + 1 };
+}
+
+// Nye meldinger siden «after» (brukes for å oppdatere tråden uten å laste siden på nytt)
+export async function newMessages(projectId: string, after: string) {
+  const { supabase } = await requireUser();
+  let q = supabase.from("messages").select("id, author_role, author_name, body, created_at").eq("project_id", projectId).order("created_at", { ascending: true }).limit(200);
+  if (after) q = q.gt("created_at", after);
+  const { data } = await q;
+  const rows = (data ?? []) as Message[];
+  // Tråden er åpen hos selgeren, så nye meldinger fra kunden er lest
+  if (rows.some((m) => m.author_role === "client")) {
+    await supabase.from("projects").update({ messages_read_at: new Date().toISOString() }).eq("id", projectId);
+  }
+  return rows;
 }
