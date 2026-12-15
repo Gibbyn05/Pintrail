@@ -22,10 +22,20 @@ export async function POST(req: NextRequest) {
   if (b.op === "create") {
     const body = (s(b.body, 2000) ?? "").trim();
     if (!body) return fail(400, "Skriv en kommentar.");
-    const pageUrl = s(b.page_url, 2000);
-    if (!pageUrl) return fail(400, "Mangler side.");
+    // Lapp på en fil (bilde eller PDF) i stedet for en side på nettsiden
+    let fileId: string | null = null;
+    let pageUrl = s(b.page_url, 2000);
     let pagePath = "/";
-    try { pagePath = new URL(pageUrl).pathname.replace(/\/+$/, "") || "/"; } catch { return fail(400, "Ugyldig side."); }
+    if (b.file_id) {
+      fileId = String(b.file_id);
+      const { data: file } = await db.from("review_files").select("id, name").eq("id", fileId).eq("project_id", p.id).maybeSingle();
+      if (!file) return fail(404, "Fant ikke filen.");
+      pageUrl = `file:${file.id}`;
+      pagePath = `${p.language === "en" ? "File" : "Fil"}: ${String(file.name).slice(0, 120)}`;
+    } else {
+      if (!pageUrl) return fail(400, "Mangler side.");
+      try { pagePath = new URL(pageUrl).pathname.replace(/\/+$/, "") || "/"; } catch { return fail(400, "Ugyldig side."); }
+    }
 
     // Enkel bremse mot misbruk
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
@@ -45,8 +55,9 @@ export async function POST(req: NextRequest) {
         author_name: author,
         body,
         priority: PRIOS.includes(String(b.priority)) ? b.priority : "mid",
-        page_url: pageUrl,
+        page_url: pageUrl!,
         page_path: pagePath.slice(0, 500),
+        ...(fileId ? { file_id: fileId, page_no: Math.max(1, Math.min(2000, Math.round(n(b.page_no) ?? 1))) } : {}),
         selector: s(b.selector, 1000),
         text_snippet: s(b.text_snippet, 300),
         text_before: s(b.text_before, 60),
@@ -57,7 +68,7 @@ export async function POST(req: NextRequest) {
         device: DEVICES.includes(String(b.device)) ? b.device : null,
         user_agent: s(req.headers.get("user-agent"), 300),
       })
-      .select("id, round, author_role, author_name, body, priority, status, page_path, selector, text_snippet, text_before, text_after, x_pct, y_pct, viewport_w, device, created_at")
+      .select("*")
       .single();
     if (error || !row) return fail(500, "Kunne ikke lagre kommentaren.");
 
@@ -82,7 +93,7 @@ export async function POST(req: NextRequest) {
 
   if (b.op === "status") {
     if (role !== "owner") return fail(403, "Bare selgeren kan endre status.");
-    const status = b.status === "resolved" ? "resolved" : "open";
+    const status = b.status === "resolved" ? "resolved" : b.status === "in_progress" ? "in_progress" : "open";
     const { data: row } = await db
       .from("comments")
       .update({ status, resolved_at: status === "resolved" ? new Date().toISOString() : null })

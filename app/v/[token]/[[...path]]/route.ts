@@ -4,6 +4,7 @@ import { isIP } from "node:net";
 import { projectByToken } from "@/lib/data";
 import { env } from "@/lib/env";
 import { sameSite } from "@/lib/viewer";
+import { stagingAuthHeader } from "@/lib/secrets";
 import { RAW, SW_FILE, early, serviceWorker, shell } from "@/lib/viewerShell";
 
 // Kommentarvisningen: henter kundens side og viser den på Pintrail-domenet med panelet lagt inn.
@@ -39,7 +40,8 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
   // Hjelpefiler for visningen: en service worker som sender sidens filer via Pintrail,
   // og selve filene (bilder, skrifter, CSS, skript) hentet fra kundens nettsted.
   if (path?.[0] === SW_FILE) return serviceWorker(token, base.origin);
-  if (path?.[0] === RAW) return raw(req, base, path.slice(1));
+  const auth = await stagingAuthHeader(p.id);
+  if (path?.[0] === RAW) return raw(req, base, path.slice(1), auth);
 
   // Øverste nivå: rammen med kommentarlisten til venstre og siden i en iframe til høyre.
   const framed = req.headers.get("sec-fetch-dest") === "iframe" || req.nextUrl.searchParams.has("pintrail_frame");
@@ -71,11 +73,19 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
         "user-agent": req.headers.get("user-agent") || "Mozilla/5.0 (compatible; Pintrail)",
         accept: "text/html,application/xhtml+xml,*/*;q=0.8",
         "accept-language": req.headers.get("accept-language") || "nb-NO,nb;q=0.9",
+        ...(auth ? { authorization: auth } : {}),
       },
       signal: AbortSignal.timeout(15000),
     });
   } catch {
     return page(502, "Fikk ikke kontakt med nettsiden", `Vi nådde ikke ${base.host}. Sjekk at adressen virker, og prøv igjen.`);
+  }
+
+  // Testsiden ber om passord: si fra hva som mangler, i stedet for en tom side.
+  if (res.status === 401) {
+    return page(401, auth ? "Feil brukernavn eller passord" : "Nettsiden er passordbeskyttet",
+      auth ? "Innloggingen som er lagt inn i prosjektet ble avvist av nettsiden. Selgeren må oppdatere den i prosjektinnstillingene."
+           : "Selgeren må legge inn brukernavn og passord til testsiden i prosjektinnstillingene før den kan vises her.");
   }
 
   const final = new URL(res.url || target.toString());
@@ -134,7 +144,7 @@ function rewrite(html: string, o: { base: string; early: string; script: string 
 }
 
 // Én fil fra kundens nettsted, sendt videre uendret (uten cookies og sikkerhetspolicy).
-async function raw(req: NextRequest, base: URL, rest: string[]) {
+async function raw(req: NextRequest, base: URL, rest: string[], auth: string | null) {
   // Åpnes en ren fil som side (f.eks. når sidens skript laster siden på nytt), vis den i visningen i stedet.
   if (req.headers.get("sec-fetch-mode") === "navigate" && req.method === "GET") {
     const to = new URL(req.nextUrl.pathname.replace(`/${RAW}`, "") + req.nextUrl.search, env.viewerUrl());
@@ -151,6 +161,8 @@ async function raw(req: NextRequest, base: URL, rest: string[]) {
     accept: req.headers.get("accept") || "*/*",
     "accept-language": req.headers.get("accept-language") || "nb-NO,nb;q=0.9",
     referer: base.origin + "/",
+    // Innloggingen til testsiden sendes bare til selve nettstedet
+    ...(auth ? { authorization: auth } : {}),
   };
   // Det sidens egne skript trenger for søk og innhold som lastes i farten (f.eks. Next.js og vanlige API-kall).
   for (const h of ["range", "content-type", "if-none-match", "if-modified-since", "x-requested-with", "rsc", "next-router-state-tree", "next-router-prefetch", "next-router-segment-prefetch", "next-url", "next-action", "x-inertia", "x-inertia-version", "hx-request", "x-csrf-token"]) {
@@ -196,7 +208,7 @@ async function other(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...path]]
   if (!found || found.project.status !== "active" || !found.project.staging_url) return new Response(null, { status: 404 });
   let base: URL;
   try { base = new URL(found.project.staging_url); } catch { return new Response(null, { status: 400 }); }
-  return raw(req, base, path.slice(1));
+  return raw(req, base, path.slice(1), await stagingAuthHeader(found.project.id));
 }
 export const POST = other;
 export const PUT = other;

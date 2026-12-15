@@ -32,7 +32,7 @@ export default async function ProjectsPage(props: PageProps<"/dashboard/prosjekt
   if (ids.length) {
     const [items, comments, approvals] = await Promise.all([
       supabase.from("checklist_items").select("project_id, done").in("project_id", ids),
-      supabase.from("comments").select("project_id, priority").in("project_id", ids).eq("status", "open"),
+      supabase.from("comments").select("project_id, priority").in("project_id", ids).neq("status", "resolved"),
       supabase.from("approvals").select("project_id").in("project_id", ids).is("page_path", null),
     ]);
     for (const it of items.data ?? []) { agg[it.project_id].total++; if (it.done) agg[it.project_id].done++; }

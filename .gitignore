@@ -8,3 +8,5 @@ next-env.d.ts
 public/p.js
 supabase/.temp
 supabase/.branches
+public/review.js
+public/pdfjs

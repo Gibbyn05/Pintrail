@@ -90,7 +90,7 @@ export default async function Overview() {
     // Nye kundekommentarer, samlet per prosjekt
     const newComments = new Map<string, { n: number; at: string }>();
     for (const c of cRes.data ?? []) {
-      if (c.status === "open") openComments++;
+      if (c.status !== "resolved") openComments++;
       if (c.author_role === "client" && c.created_at > since) {
         const g = newComments.get(c.project_id) ?? { n: 0, at: c.created_at };
         g.n++; if (c.created_at > g.at) g.at = c.created_at;

@@ -1,6 +1,7 @@
 export type Lang = "nb" | "en";
 export type Priority = "low" | "mid" | "high";
 export type Device = "mobile" | "tablet" | "desktop";
+export type CommentStatus = "open" | "in_progress" | "resolved";
 
 export type Profile = {
   id: string;
@@ -83,7 +84,7 @@ export type Comment = {
   author_name: string;
   body: string;
   priority: Priority;
-  status: "open" | "resolved";
+  status: CommentStatus;
   page_url: string;
   page_path: string;
   selector: string | null;
@@ -98,6 +99,10 @@ export type Comment = {
   screenshot_path: string | null;
   created_at: string;
   resolved_at: string | null;
+  // Fra 0008_review_features.sql
+  assigned_to?: string | null;
+  file_id?: string | null;
+  page_no?: number | null;
 };
 
 export type Approval = {
@@ -117,3 +122,17 @@ export const PRIORITY_RANK: Record<Priority, number> = { high: 0, mid: 1, low: 2
 export function isExtraRound(round: number, included: number) {
   return round > included;
 }
+
+// En lapp er «aktiv» til den er løst (både «åpen» og «under arbeid»).
+export const isActive = (c: { status: CommentStatus }) => c.status !== "resolved";
+
+export type ReviewFile = {
+  id: string;
+  project_id: string;
+  owner_id: string;
+  name: string;
+  path: string;
+  kind: "image" | "pdf";
+  size: number;
+  created_at: string;
+};

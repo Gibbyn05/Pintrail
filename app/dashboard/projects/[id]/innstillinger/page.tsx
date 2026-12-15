@@ -3,6 +3,7 @@ import { ProjectForm } from "@/components/ProjectForm";
 import { ActionButton } from "@/components/ActionButton";
 import { updateProject, setArchived, deleteProject } from "@/app/dashboard/actions";
 import { getUi } from "@/lib/uiLang";
+import { stagingAuthUser } from "@/lib/secrets";
 
 export default async function ProjectSettings(props: PageProps<"/dashboard/projects/[id]/innstillinger">) {
   const { id } = await props.params;
@@ -10,7 +11,7 @@ export default async function ProjectSettings(props: PageProps<"/dashboard/proje
   const { lang, tr } = await getUi();
   return (
     <div className="stack" style={{ gap: 40 }}>
-      <ProjectForm action={updateProject} project={p} lang={lang} />
+      <ProjectForm action={updateProject} project={p} lang={lang} stagingUser={await stagingAuthUser(id)} />
       <section className="stack" style={{ maxWidth: 640 }}>
         <h2>{tr.archiveOrDelete}</h2>
         <p className="muted small">{tr.archiveLede}</p>

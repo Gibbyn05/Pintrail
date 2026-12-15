@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser, getOwnProject, ownerProfile, clientBase } from "@/lib/data";
-import { getWorkspace, activeProjectCount } from "@/lib/workspace";
+import { getWorkspace, activeProjectCount, teamPeople } from "@/lib/workspace";
 import { admin } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email";
 import { ClientInvite } from "@/emails/templates";
@@ -10,7 +10,8 @@ import { claimQuestionBatch, mailQuestions, pendingQuestionCount } from "@/lib/q
 import { t } from "@/lib/i18n";
 import { env } from "@/lib/env";
 import { cleanEmails, emailList, MAX_EMAILS } from "@/lib/emails";
-import type { Lang } from "@/lib/types";
+import { clearStagingAuth, saveStagingAuth } from "@/lib/secrets";
+import type { CommentStatus, Lang } from "@/lib/types";
 import { getUi } from "@/lib/uiLang";
 import { cookies } from "next/headers";
 import { ui, UI_COOKIE } from "@/lib/ui";
@@ -69,6 +70,9 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
   if (error?.message?.includes("project_limit")) return { error: limitMsg(uiLang, ws.limits.projects) };
   if (error || !data) return { error: tr.errCreateProject };
 
+  const authErr = await applyStagingAuth(data.id, f);
+  if (authErr) redirect(`/dashboard/projects/${data.id}/innstillinger`);
+
   const items = questions(f.get("items"));
   if (items.length) {
     await supabase.from("checklist_items").insert(
@@ -103,8 +107,27 @@ export async function updateProject(_: FormState, f: FormData): Promise<FormStat
     })
     .eq("id", id);
   if (error) return { error: tr.errSave };
+  const authErr = await applyStagingAuth(id, f);
+  if (authErr) return { error: authErr };
   revalidatePath(`/dashboard/projects/${id}`, "layout");
   return { ok: tr.saved };
+}
+
+// Brukernavn og passord til en passordbeskyttet testside (HTTP-innlogging).
+// Tomt passord beholder det som er lagret. «Fjern» sletter innloggingen.
+async function applyStagingAuth(projectId: string, f: FormData): Promise<string | null> {
+  const { lang: l } = await getUi();
+  const en = l === "en";
+  if (f.get("auth_clear")) { await clearStagingAuth(projectId); return null; }
+  const user = str(f, "auth_user", 200);
+  const pass = String(f.get("auth_pass") ?? "").slice(0, 200);
+  if (!user && !pass) return null;
+  if (!user) return en ? "Enter the username for the password-protected site." : "Skriv inn brukernavnet til den passordbeskyttede siden.";
+  if (/[:\u0000-\u001f]/.test(user)) return en ? "The username can't contain a colon." : "Brukernavnet kan ikke inneholde kolon.";
+  const r = await saveStagingAuth(projectId, user, pass || null);
+  if (r.error === "pass") return en ? "Enter the password too." : "Skriv inn passordet også.";
+  if (r.error) return en ? "Password-protected sites need a database update (0008). Run the SQL in Supabase first." : "Passordbeskyttede sider krever en databaseoppdatering (0008). Kjør SQL-en i Supabase først.";
+  return null;
 }
 
 export async function setArchived(id: string, archived: boolean) {
@@ -250,7 +273,7 @@ export async function toggleChecklistDone(projectId: string, itemId: string, don
 
 // ---------- Kommentarer ----------
 
-export async function setCommentStatus(projectId: string, commentId: string, status: "open" | "resolved") {
+export async function setCommentStatus(projectId: string, commentId: string, status: CommentStatus) {
   const p = await getOwnProject(projectId);
   const { supabase } = await requireUser();
   const { data: c } = await supabase
@@ -265,6 +288,21 @@ export async function setCommentStatus(projectId: string, commentId: string, sta
     await admin().rpc("bump_notification", { p_project: projectId, p_kind: "resolved", p_actor: profile.studio_name || "Webdesigneren" });
   }
   revalidatePath(`/dashboard/projects/${projectId}`, "layout");
+}
+
+// Tildel en lapp til et teammedlem (Byrå). Tom verdi fjerner tildelingen.
+export async function assignComment(projectId: string, commentId: string, userId: string) {
+  const p = await getOwnProject(projectId);
+  const { supabase } = await requireUser();
+  let assignee: string | null = null;
+  if (userId) {
+    const people = await teamPeople(p.owner_id);
+    if (!people.some((x) => x.id === userId)) return { error: "?" };
+    assignee = userId;
+  }
+  await supabase.from("comments").update({ assigned_to: assignee }).eq("id", commentId).eq("project_id", projectId);
+  revalidatePath(`/dashboard/projects/${projectId}`, "layout");
+  return {};
 }
 
 // ---------- Innstillinger ----------

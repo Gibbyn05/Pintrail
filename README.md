@@ -11,6 +11,7 @@ Kundeportalen for webfrilansere: samle inn innhold, få tilbakemelding rett på 
 | Dashbord | `/dashboard` | Prosjekter, sjekkliste, kommentarer, endringsrunder, godkjenninger, logo og innstillinger |
 | Kundeportal | `/k/[kode]` | Kunden laster opp tekst og bilder, ser kommentarene sine og godkjenner |
 | Kommentarvisningen | `/v/[token]/…` | Pintrail henter kundens side og viser den på eget domene med panelet oppå. Ingenting legges på den ekte nettsiden |
+| Gjennomgang av bilder og PDF | `embed/review.ts` → `public/review.js`, siden `/r/<token>/<fil>` | Kunden klikker på en skisse eller PDF og skriver lapper, på samme måte som på nettsiden. PDF vises med pdf.js (kopiert til `public/pdfjs/` av `scripts/build-review.mjs`) |
 | Kommentarpanelet | `embed/p.ts` → `public/p.js` | Panelet i visningen. Kan også legges inn som én linje skript på en egen testside. Kunden klikker på siden og skriver lapper med prioritet |
 | Varsler | `/api/cron/notify` | Samler varsler til én e-post etter 10 minutter uten aktivitet, og minner kunden på innhold som mangler |
 | PDF-kvittering | `/api/projects/[id]/approvals/[id]/pdf` | Kvittering for hver godkjenning |
@@ -22,6 +23,7 @@ Slik sitter lappene fast: hver lapp lagrer CSS-velger, tekstavtrykk (med 30 tegn
 ## Oppsett
 
 1. **Supabase:** lag et prosjekt på supabase.com. Kjør `supabase/migrations/0001_init.sql` i SQL Editor (eller `npx supabase db push`). Den lager tabeller, tilgangsregler (RLS) og tre private lagringsbøtter.
+   Kjør deretter de nyere filene i `supabase/migrations/` i rekkefølge (0002 og utover). `0008_review_features.sql` gir passordbeskyttede testsider, skisser og PDF til gjennomgang, tre statuser (åpen, under arbeid, rettet) og tildeling av lapper. Passord til testsider krypteres med `PINTRAIL_SECRET` (valgfri, ellers brukes `SUPABASE_SERVICE_ROLE_KEY`). Bytter du hemmeligheten, må passordene legges inn på nytt.
 2. **Auth i Supabase:** under Authentication → URL Configuration, sett Site URL til adressen appen kjører på og legg til `https://DITT-DOMENE/auth/confirm` som redirect-URL.
 3. **Resend:** verifiser domenet du sender fra, og lag en API-nøkkel.
 4. **Miljøvariabler:** kopier `.env.example` til `.env.local` (lokalt) eller legg dem inn i Vercel.
