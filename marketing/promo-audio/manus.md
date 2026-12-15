@@ -18,4 +18,4 @@ Bildet følger landingssiden: problemet (purringer, tilbakemelding på SMS, «ba
 - `nb/voiceover-hel.mp3`, `en/voiceover-hel.mp3` – alle scenene i ett spor
 - `sfx/01-varsler.mp3` … `sfx/06-logo.mp3` – lydeffekter
 
-Lydene er laget med ElevenLabs (`eleven_multilingual_v2` for tale, sound-generation for effekter) av `lag-lyd.mjs`.
+Lydene er laget med ElevenLabs av `lag-lyd.mjs`: norsk tale med `eleven_v3` (norsk finnes ikke i `eleven_multilingual_v2`), engelsk tale med `eleven_multilingual_v2`, og effektene med sound-generation. Stemme: George. Norsk spor er 29,8 s, engelsk 26,4 s.

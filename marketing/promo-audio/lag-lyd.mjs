@@ -1,5 +1,6 @@
 // Lager voiceover (norsk og engelsk) og lydeffekter til Pintrail-reklamevideoen med ElevenLabs.
 // Kjør: ELEVENLABS_API_KEY=... node marketing/promo-audio/lag-lyd.mjs
+// Bak en HTTPS-proxy: legg til NODE_USE_ENV_PROXY=1 foran kommandoen.
 // Krever ffmpeg for å sette sammen hele voiceover-sporet.
 import { mkdir, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
@@ -9,7 +10,8 @@ import { fileURLToPath } from "node:url";
 const DIR = dirname(fileURLToPath(import.meta.url));
 const API = "https://api.elevenlabs.io/v1";
 const KEY = process.env.ELEVENLABS_API_KEY ?? "proxy-injected";
-const MODEL = "eleven_multilingual_v2";
+// Norsk finnes ikke i eleven_multilingual_v2, så norsk bruker eleven_v3.
+const MODELS = { nb: "eleven_v3", en: "eleven_multilingual_v2" };
 
 // Stemmer fra ElevenLabs' standardbibliotek. Bytt ID her for å prøve andre stemmer.
 const VOICES = {
@@ -62,8 +64,8 @@ async function voiceover(lang) {
   for (const [i, text] of LINES[lang].entries()) {
     const audio = await post(`/text-to-speech/${VOICES[lang]}?output_format=mp3_44100_128`, {
       text,
-      model_id: MODEL,
-      language_code: lang === "nb" ? "no" : "en",
+      model_id: MODELS[lang],
+      ...(lang === "nb" ? { language_code: "no" } : {}),
       voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
     });
     const file = join(out, `${String(i + 1).padStart(2, "0")}.mp3`);
