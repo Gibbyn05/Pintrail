@@ -11,8 +11,9 @@ import { PortalChecklist } from "@/components/PortalChecklist";
 import { ApproveForm } from "@/components/ApproveForm";
 import { PinIcon } from "@/components/Logo";
 import { Phases } from "@/components/Phases";
+import { PortalMessages } from "@/components/PortalMessages";
 import { DONE_PHASE, formatDay, hasProgress, phaseName, phaseOf, phasePercent } from "@/lib/phases";
-import type { Approval, ChecklistItem, Comment } from "@/lib/types";
+import type { Approval, ChecklistItem, Comment, Message } from "@/lib/types";
 
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
 
@@ -25,11 +26,12 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
   await onRightHost(p.owner_id, `/k/${token}`);
   const db = admin();
 
-  const [profile, items, comments, approvals] = await Promise.all([
+  const [profile, items, comments, approvals, msgs] = await Promise.all([
     ownerProfile(p.owner_id),
     db.from("checklist_items").select("*").eq("project_id", p.id).order("sort"),
     db.from("comments").select("id, body, priority, status, page_path, round, created_at").eq("project_id", p.id).eq("author_role", "client").order("created_at", { ascending: false }),
     db.from("approvals").select("*").eq("project_id", p.id).order("approved_at", { ascending: false }),
+    db.from("messages").select("id, author_role, author_name, body, created_at").eq("project_id", p.id).order("created_at", { ascending: true }).limit(500),
   ]);
   const logo = await logoUrl(profile.logo_path);
   const list = (items.data ?? []) as ChecklistItem[];
@@ -82,6 +84,16 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
             </section>
           );
         })()}
+
+        {!msgs.error && (
+          <section className="stack" aria-labelledby="sm" id="meldinger">
+            <div className="stack-sm" style={{ gap: 4 }}>
+              <h2 id="sm">{p.language === "en" ? "Messages" : "Meldinger"}</h2>
+              <p className="muted small">{p.language === "en" ? `Questions or something on your mind? Write to ${studio} here.` : `Lurer du på noe? Skriv til ${studio} her.`}</p>
+            </div>
+            <PortalMessages token={token} lang={p.language} studio={studio} clientName={p.client_name} initial={(msgs.data ?? []) as Message[]} />
+          </section>
+        )}
 
         {list.length > 0 && (
           <section className="stack" aria-labelledby="s1">

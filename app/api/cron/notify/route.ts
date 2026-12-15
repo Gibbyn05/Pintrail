@@ -3,14 +3,14 @@ import { emailList } from "@/lib/emails";
 import { admin } from "@/lib/supabase/admin";
 import { ownerProfile, clientBase } from "@/lib/data";
 import { sendEmail } from "@/lib/email";
-import { ClientReminder, ClientResolved, OwnerComments } from "@/emails/templates";
+import { ClientMessages, ClientReminder, ClientResolved, OwnerComments, OwnerMessages } from "@/emails/templates";
 import { env } from "@/lib/env";
 import { t } from "@/lib/i18n";
 import type { Project } from "@/lib/types";
 import { mailQuestions } from "@/lib/questionNotice";
 
 // Kjøres daglig av Vercel (vercel.json) og hvert 10. minutt av Cloudflare (cloudflare/cron-worker).
-// 1) Sender samlede varsler når det har gått 10 minutter uten ny aktivitet.
+// 1) Sender samlede varsler (kommentarer, meldinger, rettet, spørsmål) når det har gått 10 minutter uten ny aktivitet.
 // 2) Minner kunden på innhold som mangler.
 const QUIET_MS = 10 * 60 * 1000;
 
@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
     .limit(100);
 
   for (const b of batches ?? []) {
-    if (quiet && b.kind !== "comments") continue; // venter til morgenen
+    if (quiet && b.kind !== "comments" && b.kind !== "messages") continue; // venter til morgenen
     const p = (Array.isArray(b.projects) ? b.projects[0] : b.projects) as Project | null;
     // Merk som sendt først, så et nytt kjøremønster ikke sender dobbelt
     const { data: claimed } = await db.from("notification_batches").update({ sent_at: new Date().toISOString() }).eq("id", b.id).is("sent_at", null).select("id");
@@ -64,6 +64,26 @@ export async function GET(req: NextRequest) {
           comments: latest ?? [],
         }),
       })) sent++;
+    } else if (b.kind === "messages") {
+      const { data: owner } = await db.auth.admin.getUserById(p.owner_id);
+      const to = owner?.user?.email;
+      if (!to) continue;
+      const { data: rows } = await db.from("messages").select("body").eq("project_id", p.id).eq("author_role", "client").order("created_at", { ascending: false }).limit(Math.min(b.count, 5));
+      if (await sendEmail({
+        to,
+        subject: `${b.count === 1 ? `Ny melding fra ${b.actor_name}` : `${b.count} nye meldinger fra ${b.actor_name}`} – ${p.name}`,
+        react: OwnerMessages({ actor: b.actor_name, count: b.count, project: p.name, url: `${app}/dashboard/projects/${p.id}/meldinger`, messages: (rows ?? []).reverse().map((m) => ({ body: String(m.body).slice(0, 1200) })) }),
+      })) sent++;
+    } else if (b.kind === "replies" && p.client_email) {
+      const { data: rows } = await db.from("messages").select("body").eq("project_id", p.id).eq("author_role", "owner").order("created_at", { ascending: false }).limit(Math.min(b.count, 5));
+      const en = p.language === "en";
+      for (const to of emailList(p.client_email)) {
+        if (await sendEmail({
+          to,
+          subject: en ? `New message from ${studio} – ${p.name}` : `Ny melding fra ${studio} – ${p.name}`,
+          react: ClientMessages({ lang: p.language, studio, project: p.name, count: b.count, url: `${clientBase(profile)}/k/${p.client_token}#meldinger`, messages: (rows ?? []).reverse().map((m) => ({ body: String(m.body).slice(0, 1200) })) }),
+        })) sent++;
+      }
     } else if (b.kind === "questions") {
       sent += (await mailQuestions(p, b.count)).sent;
     } else if (b.kind === "resolved" && p.client_email) {

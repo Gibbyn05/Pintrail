@@ -44,11 +44,28 @@ export default async function Overview() {
   const entries: Entry[] = [];
 
   if (ids.length) {
-    const [cRes, iRes, aRes] = await Promise.all([
+    const [cRes, iRes, aRes, mRes] = await Promise.all([
       supabase.from("comments").select("project_id, author_role, status, created_at").in("project_id", ids),
       supabase.from("checklist_items").select("project_id, title, done, content, files, updated_at").in("project_id", ids),
       supabase.from("approvals").select("project_id, page_path, approver_name, approved_at").in("project_id", ids).gt("approved_at", since),
+      supabase.from("messages").select("project_id, author_name, body, created_at").in("project_id", ids).eq("author_role", "client").gt("created_at", since).order("created_at", { ascending: false }),
     ]);
+
+    // Uleste meldinger fra kunden, samlet per prosjekt
+    const newMsgs = new Map<string, { n: number; at: string; who: string; body: string }>();
+    for (const m of mRes.error ? [] : mRes.data ?? []) {
+      const read = byId.get(m.project_id)?.messages_read_at;
+      if (read && m.created_at <= read) continue;
+      const g = newMsgs.get(m.project_id);
+      if (g) g.n++; else newMsgs.set(m.project_id, { n: 1, at: m.created_at, who: m.author_name, body: String(m.body) });
+    }
+    for (const [pid, g] of newMsgs) {
+      entries.push({
+        key: `m-${pid}`, tone: "new", label: L("Melding", "Message"),
+        title: g.n === 1 ? `${g.who}: ${g.body.slice(0, 90)}${g.body.length > 90 ? "…" : ""}` : L(`${g.n} nye meldinger fra ${g.who}`, `${g.n} new messages from ${g.who}`),
+        sub: byId.get(pid)?.name ?? "", href: `/dashboard/projects/${pid}/meldinger`, at: g.at,
+      });
+    }
 
     // Nye kundekommentarer, samlet per prosjekt
     const newComments = new Map<string, { n: number; at: string }>();
@@ -147,7 +164,7 @@ export default async function Overview() {
       {projects.length === 0 && followups.length === 0 ? (
         <div className="empty">
           <h2>{L("Opprett ditt første prosjekt", "Create your first project")}</h2>
-          <p className="muted">{L("Her samles alt som venter på deg: nye kommentarer, innhold fra kunden, frister og egne oppfølginger.", "Everything waiting for you gathers here: new comments, client content, deadlines and your own follow-ups.")}</p>
+          <p className="muted">{L("Her samles alt som venter på deg: nye meldinger og kommentarer, innhold fra kunden, frister og egne oppfølginger.", "Everything waiting for you gathers here: new messages and comments, client content, deadlines and your own follow-ups.")}</p>
         </div>
       ) : (
         <div className="stack" style={{ gap: 28 }}>

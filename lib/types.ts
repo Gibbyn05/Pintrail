@@ -37,6 +37,16 @@ export type Project = {
   phase?: number;
   phase_due?: string | null;
   launch_date?: string | null;
+  messages_read_at?: string | null;
+};
+
+export type Message = {
+  id: string;
+  project_id: string;
+  author_role: "client" | "owner";
+  author_name: string;
+  body: string;
+  created_at: string;
 };
 
 export type Followup = {

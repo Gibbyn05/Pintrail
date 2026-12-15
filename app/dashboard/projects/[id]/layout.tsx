@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { Tabs } from "@/components/Tabs";
-import { getOwnProject } from "@/lib/data";
+import { getOwnProject, requireUser } from "@/lib/data";
 import { getUi } from "@/lib/uiLang";
 
 export default async function ProjectLayout(props: LayoutProps<"/dashboard/projects/[id]">) {
   const { id } = await props.params;
   const p = await getOwnProject(id);
   const base = `/dashboard/projects/${id}`;
-  const { tr } = await getUi();
+  const { tr, lang } = await getUi();
+  const { supabase } = await requireUser();
+  let unread = supabase.from("messages").select("id", { count: "exact", head: true }).eq("project_id", id).eq("author_role", "client");
+  if (p.messages_read_at) unread = unread.gt("created_at", p.messages_read_at);
+  const { count } = await unread;
   return (
     <>
       <p className="small"><Link href="/dashboard/prosjekter">{tr.back}</Link></p>
@@ -26,6 +30,7 @@ export default async function ProjectLayout(props: LayoutProps<"/dashboard/proje
           { href: base, label: tr.tabs.overview },
           { href: `${base}/innhold`, label: tr.tabs.content },
           { href: `${base}/kommentarer`, label: tr.tabs.comments },
+          { href: `${base}/meldinger`, label: (lang === "en" ? "Messages" : "Meldinger") + (count ? ` (${count})` : "") },
           { href: `${base}/godkjenning`, label: tr.tabs.approval },
           { href: `${base}/innstillinger`, label: tr.tabs.settings },
         ]}

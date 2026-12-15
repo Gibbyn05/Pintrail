@@ -80,6 +80,29 @@ export function ClientResolved(p: { lang: Lang; studio: string; project: string;
   );
 }
 
+export function ClientMessages(p: { lang: Lang; studio: string; project: string; messages: { body: string }[]; count: number; url: string }) {
+  const en = p.lang === "en";
+  const more = p.count - p.messages.length;
+  return (
+    <Layout lang={p.lang} sender={p.studio} preview={en ? `New message from ${p.studio}` : `Ny melding fra ${p.studio}`} cta={{ label: en ? "Reply" : "Svar", url: p.url }} footer={viaPintrail(p.lang, p.studio)}>
+      <H>{en ? (p.count === 1 ? `A message from ${p.studio}` : `${p.count} messages from ${p.studio}`) : p.count === 1 ? `En melding fra ${p.studio}` : `${p.count} meldinger fra ${p.studio}`}</H>
+      <P muted>{p.project}</P>
+      <MessageBoxes messages={p.messages} />
+      {more > 0 && <Text style={{ margin: "10px 0 0", fontSize: 13, color: C.muted }}>{en ? `+ ${more} more` : `+ ${more} til`}</Text>}
+    </Layout>
+  );
+}
+
+function MessageBoxes({ messages }: { messages: { body: string }[] }) {
+  return (
+    <Section style={{ margin: "20px 0 0" }}>
+      {messages.map((m, i) => (
+        <Text key={i} style={{ margin: i ? "10px 0 0" : 0, padding: "12px 14px", fontSize: 15, lineHeight: "22px", color: C.ink, backgroundColor: C.white, border: `1px solid ${C.line}`, borderRadius: 10, whiteSpace: "pre-wrap" }}>{m.body}</Text>
+      ))}
+    </Section>
+  );
+}
+
 // ---------- Til selgeren (alltid norsk) ----------
 
 export function OwnerComments(p: { actor: string; count: number; project: string; url: string; comments: { body: string; priority: Prio; page: string }[] }) {
@@ -101,6 +124,18 @@ export function OwnerComments(p: { actor: string; count: number; project: string
           {more > 0 && <Text style={{ margin: "10px 0 0", fontSize: 13, color: C.muted }}>{`+ ${more} til`}</Text>}
         </Section>
       )}
+    </Layout>
+  );
+}
+
+export function OwnerMessages(p: { actor: string; count: number; project: string; url: string; messages: { body: string }[] }) {
+  const more = p.count - p.messages.length;
+  return (
+    <Layout lang="nb" sender="Pintrail" preview={`${p.actor} har skrevet til deg om ${p.project}`} cta={{ label: "Svar", url: p.url }} footer="Du får denne e-posten fordi du eier prosjektet i Pintrail. Meldinger samles, så du får én e-post i stedet for mange.">
+      <H>{p.count === 1 ? `Ny melding fra ${p.actor}` : `${p.count} nye meldinger fra ${p.actor}`}</H>
+      <P muted>{p.project}</P>
+      <MessageBoxes messages={p.messages} />
+      {more > 0 && <Text style={{ margin: "10px 0 0", fontSize: 13, color: C.muted }}>{`+ ${more} til`}</Text>}
     </Layout>
   );
 }

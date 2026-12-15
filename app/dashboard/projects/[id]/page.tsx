@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getOwnProject, getProjectData, ownerProfile, clientBase } from "@/lib/data";
+import { getOwnProject, getProjectData, ownerProfile, clientBase, requireUser } from "@/lib/data";
 import { env } from "@/lib/env";
 import { formatDateTime } from "@/lib/i18n";
 import { isExtraRound } from "@/lib/types";
@@ -18,6 +18,8 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
   const { id } = await props.params;
   const p = await getOwnProject(id);
   const { items, comments, approvals } = await getProjectData(id);
+  const { supabase } = await requireUser();
+  const { data: msgRows } = await supabase.from("messages").select("author_role, author_name, body, created_at").eq("project_id", id).order("created_at", { ascending: false }).limit(7);
   const app = env.appUrl();
   const { lang, tr } = await getUi();
 
@@ -48,6 +50,10 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
     ...items.filter((i) => i.content || i.files.length).map((i) => ({
       at: i.updated_at, href: `/dashboard/projects/${id}/innhold`,
       who: p.client_name || L("Kunden", "The client"), what: L("leverte innhold", "added content"), detail: i.title,
+    })),
+    ...(msgRows ?? []).filter((m) => m.author_role === "client").map((m) => ({
+      at: m.created_at as string, href: `/dashboard/projects/${id}/meldinger`,
+      who: m.author_name as string, what: L("skrev en melding", "sent a message"), detail: String(m.body).slice(0, 90),
     })),
     ...approvals.map((a) => ({
       at: a.approved_at, href: `/dashboard/projects/${id}/godkjenning`,
