@@ -25,7 +25,7 @@ export async function proxy(request: NextRequest) {
     if (/^\/(k\/|api\/portal\/|_next\/|favicon)/.test(path)) return NextResponse.next();
     return NextResponse.redirect(new URL(path === "/" ? "/" : path + request.nextUrl.search, process.env.NEXT_PUBLIC_APP_URL), 307);
   }
-  if (!/^\/(dashboard|betalt|invitasjon|login|signup|auth)(\/|$)/.test(path)) return NextResponse.next();
+  if (!/^\/(dashboard|betalt|invitasjon|login|signup|auth|admin)(\/|$)/.test(path)) return NextResponse.next();
 
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

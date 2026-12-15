@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { sendEmail } from "@/lib/email";
 import { env } from "@/lib/env";
+import { admin } from "@/lib/supabase/admin";
 
 // Ventelisten på landingssiden: sender hver påmelding til WAITLIST_TO,
 // eller til innboksen personvern@pintrail.io (Resend) om den ikke er satt.
@@ -11,6 +12,11 @@ export async function POST(req: NextRequest) {
   if (body.company) return NextResponse.json({ ok: true }); // honningkrukke mot roboter
   const email = clean(body.email, 254);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Ugyldig e-postadresse." }, { status: 400 });
+  // Lagre påmeldingen i databasen, slik at den vises på adminsiden. Feil her stopper ikke e-posten.
+  const { error: dbError } = await admin()
+    .from("waitlist_signups")
+    .insert({ email, role: clean(body.role, 20) || null, platform: clean(body.platform, 40) || null, lang: body.lang === "en" ? "en" : "nb" });
+  if (dbError && dbError.code !== "23505") console.error("[venteliste] klarte ikke å lagre i databasen", dbError.message);
   const to = env.waitlistTo() || "personvern@pintrail.io";
   if (!env.resendKey()) {
     console.error("[venteliste] RESEND_API_KEY mangler");

@@ -4,6 +4,8 @@ function need(name: string, value: string | undefined): string {
   return value;
 }
 
+const list = (v?: string) => (v ?? "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+
 export const env = {
   supabaseUrl: () => need("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL),
   supabaseAnonKey: () => need("NEXT_PUBLIC_SUPABASE_ANON_KEY", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
@@ -15,4 +17,7 @@ export const env = {
   emailFrom: () => process.env.EMAIL_FROM || "Pintrail <notifications@pintrail.io>",
   cronSecret: () => process.env.CRON_SECRET,
   waitlistTo: () => process.env.WAITLIST_TO,
+  // Hvem som får åpne /admin: kommaseparerte bruker-ID-er og/eller e-poster. Tomt = ingen.
+  adminIds: () => list(process.env.ADMIN_USER_IDS),
+  adminEmails: () => list(process.env.ADMIN_EMAILS),
 };
