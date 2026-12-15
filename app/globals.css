@@ -80,7 +80,9 @@ code, .mono { font-family: var(--f-mono), ui-monospace, monospace; font-size: .8
 .side a.nav { text-decoration: none; padding: 9px 10px; border-radius: 8px; opacity: .8; font-size: 15px; }
 .side a.nav:hover, .side a.nav[aria-current="page"] { opacity: 1; background: rgba(255,253,242,.1); }
 .side .foot { margin-top: auto; font-size: 13px; padding: 0;  display: flex; flex-direction: column; gap: 8px; }
-.side .foot > span { opacity: .7; padding: 0 10px; }
+.side .foot > .studio { padding: 0 10px; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.side .foot > .studio > span { opacity: .7; overflow: hidden; text-overflow: ellipsis; }
+.side .studio-logo { height: 28px; max-width: 64px; object-fit: contain; flex: none; background: var(--cream); border-radius: 6px; padding: 3px; }
 .main { padding: 36px 40px 80px; max-width: 1440px; width: 100%; min-width: 0; }
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
 @media (max-width: 860px) {
@@ -191,7 +193,7 @@ label.btn { user-select: none; }
   .tabs a { padding: 12px 14px; }
 }
 @media (max-width: 480px) {
-  .side .foot > span { display: none; }
+  .side .foot > .studio { display: none; }
   .copy { flex-wrap: wrap; }
   .copy code { flex-basis: 100%; }
   .portal-wrap { padding-left: 16px; padding-right: 16px; }

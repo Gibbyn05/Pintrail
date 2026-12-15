@@ -1,13 +1,15 @@
 import CookieNotice from "@/components/ui/cookies";
 import { Logo } from "@/components/Logo";
 import { SideNav } from "@/components/Tabs";
-import { requireUser } from "@/lib/data";
+import { requireUser, logoUrl } from "@/lib/data";
 import { getWorkspace } from "@/lib/workspace";
 import { getUi } from "@/lib/uiLang";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user } = await requireUser();
-  const { profile } = await getWorkspace();
+  const ws = await getWorkspace();
+  const profile = ws.profile;
+  const logo = ws.limits.logo ? await logoUrl(profile.logo_path) : null;
   const { lang, tr } = await getUi();
   return (
     <div className="shell">
@@ -23,7 +25,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
           ]}
         />
         <div className="foot">
-          <span>{profile.studio_name || user.email}</span>
+          <span className="studio">
+            {logo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={logo} alt="" className="studio-logo" />}
+            <span>{profile.studio_name || user.email}</span>
+          </span>
           <SideNav
             label={tr.settings}
             items={[{ href: "/dashboard/settings", label: tr.settings, also: ["/dashboard/abonnement"] }]}
