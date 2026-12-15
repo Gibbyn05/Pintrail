@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /k/
+Disallow: /v/
+Disallow: /r/
+Disallow: /api/
+Disallow: /invitasjon/
+
+Sitemap: https://pintrail.io/sitemap.xml
