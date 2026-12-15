@@ -45,7 +45,18 @@ const SFX = [
   ["04-klikk", "A crisp mouse click followed by a soft paper sticky note being placed", 1.5],
   ["05-godkjent", "A satisfying rubber approval stamp, then a small receipt printer printing briefly", 3],
   ["06-logo", "Short warm uplifting logo sting, gentle chime with soft synth pad, friendly tech brand", 3],
+  // Én enkelt pop, som videoen legger på hver avkrysning i sjekklisten.
+  ["03-pop", "One single soft satisfying UI pop, like a checkbox being ticked, clean modern app sound", 0.6],
 ];
+
+const MUSIC_PROMPT =
+  "Light, optimistic, minimal background music for a 30 second SaaS product ad. Soft plucked synths, warm pads, gentle muted beat, starts slightly tense then resolves bright and friendly in the last 8 seconds. Instrumental, no vocals.";
+
+async function music() {
+  const audio = await post("/music", { prompt: MUSIC_PROMPT, music_length_ms: 32000 });
+  await writeFile(join(DIR, "musikk.mp3"), audio);
+  console.log("lagret", join(DIR, "musikk.mp3"));
+}
 
 async function post(path, body) {
   const res = await fetch(`${API}${path}`, {
@@ -97,3 +108,4 @@ const only = process.argv[2];
 if (!only || only === "nb") await voiceover("nb");
 if (!only || only === "en") await voiceover("en");
 if (!only || only === "sfx") await effects();
+if (!only || only === "musikk") await music();

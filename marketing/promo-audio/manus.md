@@ -16,6 +16,9 @@ Bildet følger landingssiden: problemet (purringer, tilbakemelding på SMS, «ba
 - `nb/01.mp3` … `nb/06.mp3` – norsk voiceover per scene
 - `en/01.mp3` … `en/06.mp3` – engelsk voiceover per scene
 - `nb/voiceover-hel.mp3`, `en/voiceover-hel.mp3` – alle scenene i ett spor
-- `sfx/01-varsler.mp3` … `sfx/06-logo.mp3` – lydeffekter
+- `sfx/01-varsler.mp3` … `sfx/06-logo.mp3` – lydeffekter, og `sfx/03-pop.mp3` (én pop per avkrysning)
+- `musikk.mp3` – musikkbunn på 32 s
+
+Ferdig video med lyd: `../promo-video/out/pintrail-reklame-nb.mp4` og `-en.mp4`, laget av `../promo-video/render.mjs`.
 
 Lydene er laget med ElevenLabs av `lag-lyd.mjs`: norsk tale med `eleven_v3` (norsk finnes ikke i `eleven_multilingual_v2`), engelsk tale med `eleven_multilingual_v2`, og effektene med sound-generation. Stemme: George. Norsk spor er 29,8 s, engelsk 26,4 s.
