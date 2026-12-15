@@ -4,6 +4,7 @@ import { getUi } from "@/lib/uiLang";
 import { planName, type Plan } from "@/lib/plans";
 import { PLAN_PRICES, SELLER } from "@/lib/receipt";
 import { stripeConfigured } from "@/lib/stripe";
+import RefreshOnFocus from "@/components/RefreshOnFocus";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lang } = await getUi();
@@ -71,9 +72,12 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
         </p>
       )}
       {ws.isOwner && pay && hasSub && (
+        <>
+        <RefreshOnFocus />
         <form method="post" action="/api/stripe/portal" target="_blank" rel="noopener" style={{ marginBottom: 20 }}>
           <button className="btn btn-outline btn-sm">{en ? "Manage subscription, card and invoices" : "Administrer abonnement, kort og fakturaer"}</button>
         </form>
+        </>
       )}
       {!ws.isOwner && <p className="muted" style={{ marginBottom: 20 }}>{en ? "The team owner manages the plan." : "Eieren av teamet styrer abonnementet."}</p>}
 
