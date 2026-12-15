@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://pintrail.io/</loc><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/"/><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/en"/></url>
+  <url><loc>https://pintrail.io/en</loc><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/"/><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/en"/></url>
+  <url><loc>https://pintrail.io/slik-virker-det</loc><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/slik-virker-det"/><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/en/how-it-works"/></url>
+  <url><loc>https://pintrail.io/en/how-it-works</loc><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/slik-virker-det"/><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/en/how-it-works"/></url>
+  <url><loc>https://pintrail.io/funksjoner</loc><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/funksjoner"/><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/en/features"/></url>
+  <url><loc>https://pintrail.io/en/features</loc><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/funksjoner"/><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/en/features"/></url>
+  <url><loc>https://pintrail.io/pris</loc><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/pris"/><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/en/pricing"/></url>
+  <url><loc>https://pintrail.io/en/pricing</loc><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/pris"/><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/en/pricing"/></url>
+  <url><loc>https://pintrail.io/sporsmal</loc><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/sporsmal"/><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/en/faq"/></url>
+  <url><loc>https://pintrail.io/en/faq</loc><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/sporsmal"/><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/en/faq"/></url>
+  <url><loc>https://pintrail.io/personvern</loc><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/personvern"/><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/en/privacy"/></url>
+  <url><loc>https://pintrail.io/en/privacy</loc><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/personvern"/><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/en/privacy"/></url>
+</urlset>

@@ -407,3 +407,7 @@ a.inbox-title:hover { text-decoration: underline; }
 .file-name { font-weight: 600; color: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.file-name:hover { text-decoration: underline; }
 .files-mine { border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .cookie-notice { left: 12px; right: 12px; bottom: 12px; width: auto; padding: 12px 44px 12px 14px; box-shadow: 4px 4px 0 var(--black); }
+}
