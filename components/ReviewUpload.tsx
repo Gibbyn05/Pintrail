@@ -37,11 +37,11 @@ export function ReviewUpload({ projectId, lang }: { projectId: string; lang: Lan
 
   return (
     <div className="row">
-      <input ref={ref} id="review-files" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf" className="sr" onChange={(e) => upload(e.target.files)} disabled={!!busy} />
+      <input ref={ref} id="review-files" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm" className="sr" onChange={(e) => upload(e.target.files)} disabled={!!busy} />
       <label htmlFor="review-files" className="btn btn-sm" aria-disabled={!!busy}>
-        {busy ? (en ? `Uploading ${busy}` : `Laster opp ${busy}`) : (en ? "Upload a design or PDF" : "Last opp skisse eller PDF")}
+        {busy ? (en ? `Uploading ${busy}` : `Laster opp ${busy}`) : (en ? "Upload a file or video" : "Last opp fil eller video")}
       </label>
-      <span className="small muted">{en ? "PNG, JPG, WebP, GIF or PDF. Max 25 MB per file." : "PNG, JPG, WebP, GIF eller PDF. Maks 25 MB per fil."}</span>
+      <span className="small muted">{en ? "PNG, JPG, WebP, GIF or PDF (max 25 MB). Video: MP4, MOV or WebM (max 50 MB, MP4/H.264 plays everywhere)." : "PNG, JPG, WebP, GIF eller PDF (maks 25 MB). Video: MP4, MOV eller WebM (maks 50 MB, MP4/H.264 spilles av overalt)."}</span>
       {err && <span className="error" role="alert">{err}</span>}
     </div>
   );

@@ -118,6 +118,8 @@ export type Comment = {
   assigned_to?: string | null;
   file_id?: string | null;
   page_no?: number | null;
+  // Sekund i videoen lappen gjelder (bare lapper på video)
+  time_sec?: number | null;
 };
 
 export type Approval = {
@@ -147,7 +149,7 @@ export type ReviewFile = {
   owner_id: string;
   name: string;
   path: string;
-  kind: "image" | "pdf";
+  kind: "image" | "pdf" | "video";
   size: number;
   created_at: string;
 };

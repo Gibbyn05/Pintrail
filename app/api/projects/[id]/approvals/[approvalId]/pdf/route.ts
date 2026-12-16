@@ -2,9 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { getUser } from "@/lib/supabase/server";
 import { ownerProfile } from "@/lib/data";
-import { formatDateTime } from "@/lib/i18n";
+import { formatDateTime, timecode } from "@/lib/i18n";
 import { emailList } from "@/lib/emails";
-import type { Approval, Project } from "@/lib/types";
+import type { Approval, Comment, Project, ReviewFile } from "@/lib/types";
 
 // PDF-kvittering for én godkjenning. Bare for selgeren som eier prosjektet.
 export async function GET(_req: NextRequest, ctx: RouteContext<"/api/projects/[id]/approvals/[approvalId]/pdf">) {
@@ -25,13 +25,15 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/projects/[i
   pdf.setProducer("Pintrail");
   pdf.setCreator("Pintrail");
   const W = 595.28, H = 841.89, L = 56, R = W - 56; // A4 og marger
-  const page = pdf.addPage([W, H]);
+  let page = pdf.addPage([W, H]);
+  let firstPage = true;
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const black = rgb(0, 0, 0);
   const grey = rgb(0.35, 0.35, 0.33);
   const rule = rgb(0.82, 0.81, 0.76);
-  page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: rgb(1, 0.992, 0.949) });
+  const paper = () => page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: rgb(1, 0.992, 0.949) });
+  paper();
 
   // Standardfontene i pdf-lib støtter WinAnsi (æøå er med). Fjern tegn utenfor.
   const safe = (s: string) => s.replace(/[^\x20-\x7E\u00A0-\u00FF–—‘’“”…]/g, "?");
@@ -60,9 +62,18 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/projects/[i
   };
 
   let y = H - 64;
+  // Ny side når teksten ikke får plass (første side har bunntekst)
+  const room = (need: number) => {
+    if (y - need >= (firstPage ? 96 : 56)) return;
+    page = pdf.addPage([W, H]);
+    firstPage = false;
+    paper();
+    y = H - 64;
+  };
   const text = (t: string, o: { x?: number; size: number; f?: F; color?: typeof black; width?: number; gap?: number }) => {
     const lines = wrap(t, o.f ?? font, o.size, o.width ?? R - (o.x ?? L));
     for (const ln of lines) {
+      room(o.size * 1.35);
       page.drawText(ln, { x: o.x ?? L, y, size: o.size, font: o.f ?? font, color: o.color ?? black });
       y -= o.size * 1.35;
     }
@@ -82,6 +93,7 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/projects/[i
     y -= 10;
   };
   const section = (t: string) => {
+    room(60);
     y -= 6;
     page.drawText(safe(t), { x: L, y, size: 12, font: bold, color: black });
     y -= 10;
@@ -114,9 +126,37 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/projects/[i
   if (a.user_agent) row("Enhet", device(a.user_agent), a.user_agent.slice(0, 300));
   row("Kvitterings-ID", a.id);
 
-  page.drawLine({ start: { x: L, y: 78 }, end: { x: R, y: 78 }, thickness: 1, color: black });
-  y = 62;
-  text("Godkjenningen ble gitt via kundens personlige prosjektlenke i Pintrail. IP-adresse, enhet og tidspunkt ble lagret i det øyeblikket kunden trykket Godkjenn.", { size: 8.5, color: grey });
+  // Lapper på video, med tidspunkt i videoen (status slik den er nå)
+  const { data: vfiles } = await supabase.from("review_files").select("id, name, kind").eq("project_id", id).eq("kind", "video").order("created_at", { ascending: true });
+  const videos = ((vfiles ?? []) as Pick<ReviewFile, "id" | "name" | "kind">[]).filter((f) => !a.page_path || f.name === a.page_path);
+  if (videos.length) {
+    const { data: crows } = await supabase.from("comments").select("file_id, author_name, body, status, time_sec, round").in("file_id", videos.map((f) => f.id)).not("time_sec", "is", null);
+    const byFile = new Map<string, Pick<Comment, "author_name" | "body" | "status" | "time_sec" | "round">[]>();
+    for (const c of (crows ?? []) as (Pick<Comment, "author_name" | "body" | "status" | "time_sec" | "round"> & { file_id: string })[]) {
+      byFile.set(c.file_id, [...(byFile.get(c.file_id) ?? []), c]);
+    }
+    const label = { open: "Åpen", in_progress: "Under arbeid", resolved: "Rettet" } as const;
+    for (const f of videos) {
+      const list = (byFile.get(f.id) ?? []).sort((x, y2) => (x.time_sec ?? 0) - (y2.time_sec ?? 0));
+      room(70);
+      section(`Kommentarer i videoen: ${f.name}`);
+      if (!list.length) { text("Ingen kommentarer på videoen.", { size: 10, color: grey, gap: 6 }); continue; }
+      for (const c of list) {
+        room(40);
+        const top = y;
+        page.drawText(safe(timecode(c.time_sec ?? 0)), { x: L, y: top, size: 11, font: bold, color: black });
+        text(c.body, { x: VX, size: 11 });
+        text(`${c.author_name} · runde ${c.round} · ${label[c.status]}`, { x: VX, size: 8.5, color: grey, gap: 6 });
+      }
+    }
+  }
+
+  {
+    // Bunntekst på første side
+    const first = pdf.getPage(0);
+    first.drawLine({ start: { x: L, y: 78 }, end: { x: R, y: 78 }, thickness: 1, color: black });
+    wrap("Godkjenningen ble gitt via kundens personlige prosjektlenke i Pintrail. IP-adresse, enhet og tidspunkt ble lagret i det øyeblikket kunden trykket Godkjenn.", font, 8.5, R - L).forEach((ln, i) => first.drawText(ln, { x: L, y: 62 - i * 11.5, size: 8.5, font, color: grey }));
+  }
 
   const bytes = await pdf.save();
   const file = `kvittering-${p.name.toLowerCase().replace(/[^a-z0-9æøå]+/gi, "-").replace(/^-|-$/g, "") || "prosjekt"}-${a.approved_at.slice(0, 10)}.pdf`;

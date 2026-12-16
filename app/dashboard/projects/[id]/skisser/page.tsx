@@ -46,8 +46,8 @@ export default async function DesignsPage(props: PageProps<"/dashboard/projects/
           {isFiles ? (en
             ? "Upload logos, branding, print files or PDFs (images and PDF, up to 25 MB each). Then send the client the link below: they see the files, click the spot and write a comment, and approve when happy. Upload a new version as a new file and start a new round on the overview."
             : "Last opp logo, branding, trykkfiler eller PDF-er (bilder og PDF, opptil 25 MB per fil). Send så kunden lenken under: de ser filene, klikker på stedet og skriver en kommentar, og godkjenner når de er fornøyde. Last opp ny versjon som ny fil og start ny runde på oversikten.") : en
-            ? "Upload sketches, logo proposals or PDFs before the site exists. The client clicks the spot and writes a note, just like on the site. The notes show up in the comment list with the rest."
-            : "Last opp skisser, logoforslag eller PDF-er før nettsiden finnes. Kunden klikker på stedet og skriver en lapp, akkurat som på nettsiden. Lappene havner i kommentarlisten sammen med resten."}
+            ? "Upload sketches, logo proposals, PDFs or videos before the site exists. The client clicks the spot and writes a note, just like on the site. On a video they pause, click the frame and the note is pinned to that second, with an arrow on the timeline. The notes show up in the comment list with the rest."
+            : "Last opp skisser, logoforslag, PDF-er eller videoer før nettsiden finnes. Kunden klikker på stedet og skriver en lapp, akkurat som på nettsiden. På en video pauser kunden, klikker i bildet, og lappen festes til det sekundet med en pil på tidslinjen. Lappene havner i kommentarlisten sammen med resten."}
         </p>
       </div>
       {isFiles && (
@@ -73,7 +73,7 @@ export default async function DesignsPage(props: PageProps<"/dashboard/projects/
                       <div className="stack-sm" style={{ gap: 2, minWidth: 0 }}>
                         <strong style={{ overflowWrap: "anywhere" }}>{f.name}</strong>
                         <span className="small muted">
-                          {f.kind === "pdf" ? "PDF" : en ? "Image" : "Bilde"} · {fileSize(f.size)} · {formatDateTime(f.created_at, lang)} ·{" "}
+                          {f.kind === "pdf" ? "PDF" : f.kind === "video" ? "Video" : en ? "Image" : "Bilde"} · {fileSize(f.size)} · {formatDateTime(f.created_at, lang)} ·{" "}
                           {en ? `${c.active} active of ${c.total} comments` : `${c.active} aktive av ${c.total} kommentarer`}
                         </span>
                       </div>

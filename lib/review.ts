@@ -4,19 +4,25 @@ import { safeFileName } from "./portal";
 import type { ReviewFile } from "./types";
 
 export const MAX_REVIEW_FILE = 25 * 1024 * 1024;
+// Video: 50 MB er taket på Supabase Free (global grense). Pro tillater mer: hev også bøtta «content» i Supabase.
+export const MAX_REVIEW_VIDEO = 50 * 1024 * 1024;
+export const maxReviewSize = (kind: ReviewFile["kind"]) => (kind === "video" ? MAX_REVIEW_VIDEO : MAX_REVIEW_FILE);
 export const MAX_REVIEW_FILES = 100;
 export const reviewFolder = (projectId: string) => `${projectId}/review`;
 
-// Bare bilder og PDF kan gjennomgås med lapper.
+// Bilder, PDF og video kan gjennomgås med lapper.
 export function reviewKind(name: string, type: string): ReviewFile["kind"] | null {
   const n = name.toLowerCase();
   if (type === "application/pdf" || n.endsWith(".pdf")) return "pdf";
   if (/^image\/(png|jpeg|webp|gif|avif)$/.test(type) || /\.(png|jpe?g|webp|gif|avif)$/.test(n)) return "image";
+  if (/^video\/(mp4|quicktime|webm|x-m4v)$/.test(type) || /\.(mp4|m4v|mov|webm)$/.test(n)) return "video";
   return null;
 }
 
 export async function startReviewUpload(projectId: string, name: string, size: number) {
-  if (!Number.isFinite(size) || size <= 0 || size > MAX_REVIEW_FILE) return { error: "size" as const };
+  const kind = reviewKind(name, "");
+  if (!kind) return { error: "type" as const };
+  if (!Number.isFinite(size) || size <= 0 || size > maxReviewSize(kind)) return { error: "size" as const };
   const path = `${reviewFolder(projectId)}/${Date.now()}-${safeFileName(name)}`;
   const { data, error } = await admin().storage.from("content").createSignedUploadUrl(path);
   if (error || !data) return { error: "start" as const };
@@ -37,6 +43,10 @@ export async function registerReviewFile(p: { id: string; owner_id: string }, pa
   if (!kind) {
     await db.storage.from("content").remove([path]);
     return { error: "type" as const };
+  }
+  if ((meta.size ?? 0) > maxReviewSize(kind)) {
+    await db.storage.from("content").remove([path]);
+    return { error: "size" as const };
   }
   const { data, error } = await db
     .from("review_files")

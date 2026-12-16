@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getOwnProject, getProjectData, requireUser, signedUrls } from "@/lib/data";
 import { getWorkspace, teamPeople } from "@/lib/workspace";
 import { AssignSelect } from "@/components/AssignSelect";
-import { formatDateTime } from "@/lib/i18n";
+import { formatDateTime, timecode } from "@/lib/i18n";
 import { env } from "@/lib/env";
 import { viewerUrl } from "@/lib/viewer";
 import { ActionButton } from "@/components/ActionButton";
@@ -134,7 +134,7 @@ function CommentRow({ c, p, shot, tr, lang, people, where }: { c: Comment; p: Pr
         </div>
         <p className="note comment-body">{c.body}</p>
         <p className="small muted">
-          {c.author_name}{c.author_role === "owner" ? tr.you : ""} · {formatDateTime(c.created_at, lang)} · <code>{where}</code>{c.file_id && c.page_no ? ` · ${lang === "en" ? "page" : "side"} ${c.page_no}` : ""}
+          {c.author_name}{c.author_role === "owner" ? tr.you : ""} · {formatDateTime(c.created_at, lang)} · <code>{where}</code>{c.file_id && c.time_sec != null ? ` · ${lang === "en" ? "at" : "ved"} ${timecode(c.time_sec)}` : c.file_id && c.page_no ? ` · ${lang === "en" ? "page" : "side"} ${c.page_no}` : ""}
           {c.device && ` · ${tr.device[c.device]}`}{c.viewport_w ? ` ${c.viewport_w} px` : ""}
         </p>
         {c.text_snippet && <p className="small muted">{tr.onText(c.text_snippet.slice(0, 80))}</p>}

@@ -38,7 +38,7 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
     // Skisser og PDF til gjennomgang (finnes først etter databaseoppdateringen 0008)
     db.from("review_files").select("id, name, kind").eq("project_id", p.id).order("created_at", { ascending: false }),
   ]);
-  const reviewFiles = (rfiles.data ?? []) as { id: string; name: string; kind: "image" | "pdf" }[];
+  const reviewFiles = (rfiles.data ?? []) as { id: string; name: string; kind: "image" | "pdf" | "video" }[];
   const logo = await logoUrl(profile.logo_path);
   const list = (items.data ?? []) as ChecklistItem[];
   const shared = (pfiles.data ?? []) as (Omit<PortalFile, "url"> & { path: string })[];
@@ -130,7 +130,7 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
               <ul className="file-list">
                 {reviewFiles.map((f) => (
                   <li key={f.id} className="portal-comment">
-                    <span className="badge">{f.kind === "pdf" ? "PDF" : p.language === "en" ? "Image" : "Bilde"}</span>
+                    <span className="badge">{f.kind === "pdf" ? "PDF" : f.kind === "video" ? "Video" : p.language === "en" ? "Image" : "Bilde"}</span>
                     <span className="grow">{f.name}</span>
                     <a className="btn btn-sm" href={`${env.appUrl()}/r/${token}/${f.id}`} target="_blank" rel="noreferrer">{p.language === "en" ? "Open and comment" : "Åpne og kommenter"}</a>
                   </li>

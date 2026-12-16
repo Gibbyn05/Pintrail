@@ -58,6 +58,7 @@ export async function POST(req: NextRequest) {
         page_url: pageUrl!,
         page_path: pagePath.slice(0, 500),
         ...(fileId ? { file_id: fileId, page_no: Math.max(1, Math.min(2000, Math.round(n(b.page_no) ?? 1))) } : {}),
+        ...(fileId && n(b.time_sec) !== null ? { time_sec: Math.round(Math.min(86400, Math.max(0, n(b.time_sec)!)) * 100) / 100 } : {}),
         selector: s(b.selector, 1000),
         text_snippet: s(b.text_snippet, 300),
         text_before: s(b.text_before, 60),

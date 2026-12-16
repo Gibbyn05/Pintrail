@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   const db = admin();
   // Lapper på filer (bilder og PDF) hører til gjennomgangssiden og vises ikke i panelet på nettsiden.
   // Før databaseoppdateringen 0008 er kjørt finnes ikke kolonnen file_id, og alle lapper hører til nettsiden.
-  let q = db.from("comments").select(`${cols}, file_id, page_no`).eq("project_id", p.id);
+  let q = db.from("comments").select(`${cols}, file_id, page_no, time_sec`).eq("project_id", p.id);
   q = fileId && /^[0-9a-f-]{36}$/i.test(fileId) ? q.eq("file_id", fileId) : q.is("file_id", null);
   const first = await q.order("created_at", { ascending: true }).limit(1000);
   let comments: unknown[] | null = first.data;

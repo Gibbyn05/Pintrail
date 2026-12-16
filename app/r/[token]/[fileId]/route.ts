@@ -82,6 +82,33 @@ body{display:flex;flex-direction:column;background:#FFFDF2;color:#000;font:14px/
 .page{position:relative;max-width:100%;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.18);flex:none}
 .page img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:none}
 .layer{position:absolute;inset:0;pointer-events:none}
+.vplayer{display:inline-flex;flex-direction:column;gap:6px;max-width:100%;min-width:min(100%,360px)}
+.vplayer .page{background:#000;align-self:center}
+.page video{display:block;max-width:100%;max-height:calc(100vh - 250px);width:auto;height:auto;cursor:pointer;background:#000}
+.adding .page video{cursor:crosshair}
+.vbar{background:#FFFDF2;border:1.5px solid #000;border-radius:10px;padding:8px 12px 6px}
+.vrow{display:flex;align-items:center;gap:10px}
+.vgrow{flex:1}
+.vbtn{width:34px;height:34px;display:inline-grid;place-items:center;border-radius:50%;border:1.5px solid #000;background:#000;color:#FFFDF2;cursor:pointer;padding:0}
+.vbtn[data-v="mute"]{background:transparent;color:#000}
+.vtime{font:600 13px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.vtrack{position:relative;height:50px;margin:6px 8px 0;cursor:pointer;touch-action:none;outline-offset:6px}
+.vline{position:absolute;left:0;right:0;top:0;height:8px;border-radius:4px;background:#d9d8cf;border:1px solid #000;overflow:hidden}
+.vfill{height:100%;width:0;background:#1D4ED8}
+.vhead{position:absolute;top:-3px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:#000;pointer-events:none}
+.vmarks{position:absolute;left:0;right:0;top:10px;height:40px}
+.mark{all:unset;box-sizing:border-box;position:absolute;top:0;width:24px;height:36px;margin-left:-12px;cursor:pointer;display:block;text-align:center}
+div.mark{cursor:default;pointer-events:none}
+.mark svg{display:block;width:16px;height:20px;margin:0 auto}
+.mark path{fill:#1D4ED8;stroke:#000;stroke-width:1.2;stroke-linejoin:round}
+.mark span{display:block;margin-top:1px;font:600 11px/1 system-ui,sans-serif;color:#000}
+.mark.done path{fill:#878787}
+.mark.draft path{fill:#EF9F27}
+.mark.active path{fill:#E24B4A}
+.mark.active svg{transform:scale(1.2);transform-origin:50% 100%}
+.mark:focus-visible{outline:3px solid #1D4ED8;outline-offset:1px;border-radius:4px}
+.tc{font-weight:600;color:#1D4ED8!important}
+.editor .at{font-weight:600;color:#000;margin:0 0 8px;flex:none}
 .adding .page{cursor:crosshair}
 .pin{position:absolute;transform:translate(-50%,-100%);width:26px;height:32px;border:0;padding:0;background:none;cursor:pointer;pointer-events:auto}
 .pin svg{width:26px;height:32px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}

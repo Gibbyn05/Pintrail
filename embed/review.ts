@@ -19,6 +19,7 @@ type Note = {
   x_pct: number | null;
   y_pct: number | null;
   page_no: number | null;
+  time_sec: number | null;
   created_at: string;
 };
 type Session = { role: "client" | "owner"; me: string; lang: "nb" | "en"; round: number; roundsIncluded: number; comments: Note[] };
@@ -51,6 +52,14 @@ const STR = {
     inProgress: "Under arbeid",
     resolved: "Rettet",
     page: (n: number) => `Side ${n}`,
+    at: (t: string) => `Ved ${t}`,
+    play: "Spill av",
+    pause: "Pause",
+    mute: "Lyd av",
+    unmute: "Lyd på",
+    videoHint: "Pause videoen der du vil kommentere, og klikk i bildet",
+    videoFail: "Nettleseren kan ikke spille av denne videoen. Prøv Safari eller Chrome, eller be avsender laste opp en MP4 (H.264).",
+    timeline: "Tidslinje",
     loading: "Laster …",
     loadFail: "Kunne ikke laste filen. Last siden på nytt.",
     error: "Noe gikk galt. Prøv igjen.",
@@ -85,6 +94,14 @@ const STR = {
     inProgress: "In progress",
     resolved: "Fixed",
     page: (n: number) => `Page ${n}`,
+    at: (t: string) => `At ${t}`,
+    play: "Play",
+    pause: "Pause",
+    mute: "Mute",
+    unmute: "Unmute",
+    videoHint: "Pause the video where you want to comment, then click the frame",
+    videoFail: "Your browser cannot play this video. Try Safari or Chrome, or ask the sender to upload an MP4 (H.264).",
+    timeline: "Timeline",
     loading: "Loading …",
     loadFail: "Could not load the file. Reload the page.",
     error: "Something went wrong. Try again.",
@@ -101,7 +118,7 @@ const STR = {
   const key = d.key || "";
   const fileId = d.file || "";
   const src = d.src || "";
-  const kind = d.kind === "pdf" ? "pdf" : "image";
+  const kind: "pdf" | "image" | "video" = d.kind === "pdf" ? "pdf" : d.kind === "video" ? "video" : "image";
   const L = STR[d.lang === "en" ? "en" : "nb"];
   const doc = document.getElementById("doc") as HTMLElement;
   const side = document.getElementById("side") as HTMLElement;
@@ -120,8 +137,19 @@ const STR = {
   let adding = false;
   let tab: "open" | "resolved" = "open";
   let openId: string | null = new URLSearchParams(location.search).get("note");
-  let draft: { page: number; x: number; y: number } | null = null;
+  let draft: { page: number; x: number; y: number; t?: number } | null = null;
   const pages: HTMLElement[] = [];
+  let video: HTMLVideoElement | null = null;
+  let bar: HTMLElement | null = null;
+  let pinKey = "";
+
+  const fmt = (t: number) => {
+    const s = Math.max(0, Math.floor(t));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    return h ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
+  };
+  const timeOf = (n: Note) => n.time_sec ?? 0;
+  const duration = () => (video && isFinite(video.duration) && video.duration > 0 ? video.duration : 0);
 
   async function api(path: string, body?: unknown) {
     const res = await fetch(path, body === undefined ? undefined : { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ token, key, ...(body as object) }) });
@@ -134,7 +162,7 @@ const STR = {
   const numberOf = (n: Note) => notes.indexOf(n) + 1;
 
   // ---------- Filen ----------
-  function addPage(n: number, el: HTMLElement) {
+  function addPage(n: number, el: HTMLElement, into: HTMLElement = doc) {
     const wrap = document.createElement("div");
     wrap.className = "page";
     wrap.dataset.page = String(n);
@@ -143,18 +171,26 @@ const STR = {
     layer.className = "layer";
     wrap.appendChild(layer);
     wrap.addEventListener("click", (e) => {
-      if (!adding) return;
+      if (!adding) {
+        if (video) togglePlay();
+        return;
+      }
       const r = wrap.getBoundingClientRect();
       draft = { page: n, x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) };
+      if (video) draft.t = Math.round(video.currentTime * 100) / 100;
       setAdding(false);
       renderAll();
     });
-    doc.appendChild(wrap);
+    into.appendChild(wrap);
     pages[n] = wrap;
   }
 
   async function showFile() {
     doc.innerHTML = `<p class="wait">${L.loading}</p>`;
+    if (kind === "video") {
+      await showVideo();
+      return;
+    }
     if (kind === "image") {
       const img = new Image();
       img.alt = d.name || "";
@@ -190,13 +226,151 @@ const STR = {
     }
   }
 
+  // ---------- Video ----------
+  function togglePlay() {
+    if (!video) return;
+    if (video.paused) { void video.play().catch(() => {}); } else video.pause();
+  }
+
+  function seek(t: number) {
+    if (!video) return;
+    const dur = duration();
+    video.currentTime = Math.max(0, dur ? Math.min(dur, t) : t);
+  }
+
+  async function showVideo() {
+    const v = document.createElement("video");
+    v.playsInline = true;
+    v.preload = "auto";
+    v.setAttribute("playsinline", "");
+    v.setAttribute("aria-label", d.name || "");
+    const box = document.createElement("div");
+    box.className = "vplayer";
+    doc.textContent = "";
+    doc.appendChild(box);
+    await new Promise<void>((ok, fail) => {
+      v.onloadedmetadata = () => ok();
+      v.onerror = () => fail(new Error("video"));
+      v.src = src;
+    });
+    v.onerror = null;
+    video = v;
+    addPage(1, v, box);
+    // Vis første bildet i stedet for en svart rute
+    if (v.currentTime === 0) v.currentTime = 0.001;
+    bar = document.createElement("div");
+    bar.className = "vbar";
+    bar.innerHTML = `<div class="vrow">
+        <button type="button" class="vbtn" data-v="play"></button>
+        <span class="vtime"><span data-v="cur">0:00</span> / <span data-v="dur">0:00</span></span>
+        <span class="vgrow"></span>
+        <button type="button" class="vbtn" data-v="mute"></button>
+      </div>
+      <div class="vtrack" role="slider" tabindex="0" aria-label="${L.timeline}" aria-valuemin="0" aria-valuemax="${Math.floor(duration())}" aria-valuenow="0">
+        <div class="vline"><div class="vfill"></div></div>
+        <div class="vhead"></div>
+        <div class="vmarks"></div>
+      </div>`;
+    box.appendChild(bar);
+    const track = bar.querySelector<HTMLElement>(".vtrack")!;
+    const playBtn = bar.querySelector<HTMLButtonElement>('[data-v="play"]')!;
+    const muteBtn = bar.querySelector<HTMLButtonElement>('[data-v="mute"]')!;
+    const ICON_PLAY = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>`;
+    const ICON_PAUSE = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>`;
+    const ICON_SOUND = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+    const ICON_MUTED = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+    const sync = () => {
+      const dur = duration();
+      const t = v.currentTime;
+      const pct = dur ? Math.min(100, (t / dur) * 100) : 0;
+      bar!.querySelector<HTMLElement>(".vfill")!.style.width = `${pct}%`;
+      bar!.querySelector<HTMLElement>(".vhead")!.style.left = `${pct}%`;
+      bar!.querySelector('[data-v="cur"]')!.textContent = fmt(t);
+      bar!.querySelector('[data-v="dur"]')!.textContent = fmt(dur);
+      track.setAttribute("aria-valuenow", String(Math.floor(t)));
+      track.setAttribute("aria-valuetext", fmt(t));
+      playBtn.innerHTML = v.paused ? ICON_PLAY : ICON_PAUSE;
+      playBtn.setAttribute("aria-label", v.paused ? L.play : L.pause);
+      muteBtn.innerHTML = v.muted ? ICON_MUTED : ICON_SOUND;
+      muteBtn.setAttribute("aria-label", v.muted ? L.unmute : L.mute);
+      renderPins();
+    };
+    v.addEventListener("timeupdate", sync);
+    v.addEventListener("play", sync);
+    v.addEventListener("pause", sync);
+    v.addEventListener("seeked", sync);
+    v.addEventListener("volumechange", sync);
+    v.addEventListener("durationchange", () => { sync(); renderMarks(); });
+    v.addEventListener("play", () => { if (adding) { setAdding(false); renderAll(); } });
+    playBtn.addEventListener("click", togglePlay);
+    muteBtn.addEventListener("click", () => { v.muted = !v.muted; });
+    // Dra eller klikk på tidslinjen for å hoppe
+    let dragging = false;
+    const at = (e: PointerEvent) => {
+      const r = track.getBoundingClientRect();
+      seek(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * duration());
+    };
+    track.addEventListener("pointerdown", (e) => {
+      if ((e.target as HTMLElement).closest(".mark")) return;
+      dragging = true;
+      track.setPointerCapture(e.pointerId);
+      at(e);
+    });
+    track.addEventListener("pointermove", (e) => { if (dragging) at(e); });
+    const stop = () => { dragging = false; };
+    track.addEventListener("pointerup", stop);
+    track.addEventListener("pointercancel", stop);
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") { seek(v.currentTime - 5); e.preventDefault(); }
+      else if (e.key === "ArrowRight") { seek(v.currentTime + 5); e.preventDefault(); }
+    });
+    sync();
+    renderMarks();
+  }
+
+  // Piler på tidslinjen: én per lapp, på sekundet lappen gjelder
+  function renderMarks() {
+    const host = bar?.querySelector<HTMLElement>(".vmarks");
+    if (!host) return;
+    const dur = duration();
+    host.textContent = "";
+    if (!dur) return;
+    const add = (t: number, cls: string, label: string, onClick?: () => void, title?: string) => {
+      const b = document.createElement(onClick ? "button" : "div");
+      b.className = `mark ${cls}`;
+      b.style.left = `${Math.min(100, (t / dur) * 100)}%`;
+      b.innerHTML = `<svg viewBox="0 0 16 20" aria-hidden="true"><path d="M8 1 15 10H11v9H5v-9H1z"/></svg><span>${label}</span>`;
+      if (title) b.setAttribute("aria-label", title);
+      if (onClick) {
+        (b as HTMLButtonElement).type = "button";
+        b.addEventListener("click", (e) => { e.stopPropagation(); onClick(); });
+      }
+      host.appendChild(b);
+    };
+    notes.forEach((n) => {
+      if (n.time_sec == null) return;
+      add(timeOf(n), `${n.status === "resolved" ? "done" : ""}${openId === n.id ? " active" : ""}`, String(numberOf(n)), () => select(n.id), `${L.at(fmt(timeOf(n)))}: ${n.body}`);
+    });
+    if (draft?.t != null) add(draft.t, "draft", "+");
+  }
+
   // ---------- Tegn ----------
   const PIN = `<svg viewBox="0 0 26 32" aria-hidden="true"><path d="M13 1C6.4 1 1 6.1 1 12.6 1 21 13 31 13 31s12-10 12-18.4C25 6.1 19.6 1 13 1z"/></svg>`;
 
+  // Lapper på video vises som nål i bildet så lenge videoen står nær sekundet lappen gjelder
+  const WINDOW = 1.5;
+  const nearNow = (n: Note) => !video || Math.abs(video.currentTime - timeOf(n)) <= WINDOW;
+
   function renderPins() {
+    if (video) {
+      const key = [...notes.filter((n) => (tabOf(n) === tab || n.id === openId) && nearNow(n)).map((n) => `${n.id}:${n.status}`), openId, draft ? `${draft.x}:${draft.y}:${draft.t}` : "", notes.length].join("|");
+      if (key === pinKey) return;
+      pinKey = key;
+    }
     pages.forEach((p) => p && (p.querySelector(".layer")!.textContent = ""));
     notes.forEach((n) => {
       if (tabOf(n) !== tab && n.id !== openId) return;
+      if (!nearNow(n)) return;
       const p = pages[n.page_no ?? 1];
       if (!p) return;
       const pin = document.createElement("button");
@@ -221,13 +395,14 @@ const STR = {
   function renderList() {
     const count = (t: "open" | "resolved") => notes.filter((n) => tabOf(n) === t).length;
     const shown = notes.filter((n) => tabOf(n) === tab);
+    if (kind === "video") shown.sort((a, b) => timeOf(a) - timeOf(b));
     side.innerHTML = `<div class="tabs" role="tablist">
         <button role="tab" data-tab="open" aria-selected="${tab === "open"}">${L.active(count("open"))}</button>
         <button role="tab" data-tab="resolved" aria-selected="${tab === "resolved"}">${L.done(count("resolved"))}</button>
       </div>
       ${shown.length ? `<ul>${shown.map((n) => `<li><button class="item${openId === n.id ? " active" : ""}" data-id="${n.id}">
           <span class="num${n.status === "resolved" ? " done" : ""}">${numberOf(n)}</span>
-          <span class="who"><b>${esc(n.author_name)}</b>${kind === "pdf" && n.page_no ? `<small>${L.page(n.page_no)}</small>` : ""}</span>
+          <span class="who"><b>${esc(n.author_name)}</b>${kind === "pdf" && n.page_no ? `<small>${L.page(n.page_no)}</small>` : ""}${kind === "video" && n.time_sec != null ? `<small class="tc">${fmt(timeOf(n))}</small>` : ""}</span>
           <span class="txt">${esc(n.body)}</span>
           <span class="tags"><span class="tag ${n.priority}">${L.prio[n.priority]}</span>${n.status === "in_progress" ? `<span class="badge">${L.inProgress}</span>` : ""}${n.round > (session?.roundsIncluded ?? 99) ? `<span class="badge">${L.extra}</span>` : ""}</span>
         </button></li>`).join("")}</ul>` : `<p class="empty">${tab === "open" ? L.empty : L.noneDone}</p>`}`;
@@ -245,7 +420,7 @@ const STR = {
     sheet.hidden = false;
     sheet.className = "sheet";
     sheet.innerHTML = `<div class="head"><span class="tag ${n.priority}">${L.prio[n.priority]}</span>
-        <span class="meta">${esc(n.author_name)}${mine ? ` (${L.you})` : ""} · ${L.round(n.round)}${extra ? ` · ${L.extra}` : ""}${kind === "pdf" && n.page_no ? ` · ${L.page(n.page_no)}` : ""}</span>
+        <span class="meta">${esc(n.author_name)}${mine ? ` (${L.you})` : ""} · ${L.round(n.round)}${extra ? ` · ${L.extra}` : ""}${kind === "pdf" && n.page_no ? ` · ${L.page(n.page_no)}` : ""}${kind === "video" && n.time_sec != null ? ` · ${L.at(fmt(timeOf(n)))}` : ""}</span>
         <button class="x" data-act="close" aria-label="${L.close}">×</button></div>
       <p class="body">${esc(n.body)}</p>
       ${n.status !== "open" ? `<p class="state">${n.status === "resolved" ? L.resolved : L.inProgress}</p>` : ""}
@@ -286,6 +461,7 @@ const STR = {
     sheet.hidden = false;
     sheet.className = "sheet editor";
     sheet.innerHTML = `<form>
+      ${draft.t != null ? `<p class="meta at">${L.at(fmt(draft.t))}</p>` : ""}
       ${askName ? `<label class="name"><span>${L.name}</span><input id="pt-name" maxlength="80" autocomplete="name" placeholder="${L.namePh}" value="${esc(myName)}" required></label>` : ""}
       <label class="sr" for="pt-body">${L.placeholder}</label>
       <textarea id="pt-body" rows="3" maxlength="2000" placeholder="${L.placeholder}" required></textarea>
@@ -311,6 +487,7 @@ const STR = {
           op: "create",
           file_id: fileId,
           page_no: draft!.page,
+          ...(draft!.t != null ? { time_sec: draft!.t } : {}),
           x_pct: draft!.x,
           y_pct: draft!.y,
           body: ta.value.trim(),
@@ -335,16 +512,17 @@ const STR = {
     addBtn.setAttribute("aria-pressed", String(adding));
     addBtn.textContent = adding ? L.cancel : L.add;
     hint.hidden = !adding;
-    hint.textContent = L.adding;
+    hint.textContent = video ? L.videoHint : L.adding;
     document.body.classList.toggle("adding", adding);
     renderPins();
+    renderMarks();
     renderList();
     renderSheet();
   }
 
   function setAdding(on: boolean) {
     adding = on;
-    if (on) { draft = null; openId = null; }
+    if (on) { draft = null; openId = null; video?.pause(); }
   }
 
   function select(id: string | null, scroll = false) {
@@ -352,8 +530,9 @@ const STR = {
     openId = id;
     const n = notes.find((x) => x.id === id);
     if (n && tabOf(n) !== tab) tab = tabOf(n);
+    if (n && video && n.time_sec != null) { video.pause(); seek(timeOf(n)); }
     renderAll();
-    if (n && scroll) pages[n.page_no ?? 1]?.querySelector(".pin.active")?.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (n && scroll && !video) pages[n.page_no ?? 1]?.querySelector(".pin.active")?.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 
   let toastTimer = 0;
@@ -367,6 +546,17 @@ const STR = {
   }
 
   addBtn.addEventListener("click", () => { setAdding(!adding); renderAll(); });
+  addEventListener("keydown", (e) => {
+    if (!video || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target as HTMLElement | null;
+    if (t && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName)) return;
+    if (t?.isContentEditable || t?.getAttribute("role") === "slider") return;
+    if (e.key === " " || e.key === "k") { togglePlay(); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { video.pause(); seek(video.currentTime - 1); e.preventDefault(); }
+    else if (e.key === "ArrowRight") { video.pause(); seek(video.currentTime + 1); e.preventDefault(); }
+    else if (e.key === ",") { video.pause(); seek(video.currentTime - 1 / 30); }
+    else if (e.key === ".") { video.pause(); seek(video.currentTime + 1 / 30); }
+  });
   addEventListener("keydown", (e) => { if (e.key === "Escape") { if (adding) setAdding(false); else if (draft) draft = null; else openId = null; renderAll(); } });
 
   // ---------- Start ----------
@@ -378,9 +568,10 @@ const STR = {
       if (open) tab = tabOf(open); else openId = null;
       await showFile();
       renderAll();
-      if (open) pages[open.page_no ?? 1]?.querySelector(".pin.active")?.scrollIntoView({ block: "center" });
-    } catch {
-      doc.innerHTML = `<p class="wait">${L.loadFail}</p>`;
+      if (open && video && open.time_sec != null) seek(timeOf(open));
+      else if (open) pages[open.page_no ?? 1]?.querySelector(".pin.active")?.scrollIntoView({ block: "center" });
+    } catch (err) {
+      doc.innerHTML = `<p class="wait">${kind === "video" && err instanceof Error && err.message === "video" ? L.videoFail : L.loadFail}</p>`;
     }
   })();
 })();
