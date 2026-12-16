@@ -303,8 +303,8 @@ section { padding: 104px 0; }
 .plan li.off::before { border: 0; height: 2px; width: 10px; background: var(--low); transform: none; top: 20px; }
 
 /* ---------- Venteliste ---------- */
-.waitlist { border-top: 1.5px solid var(--black); background: var(--cream-dim); }
-.waitlist__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+.trycta { border-top: 1.5px solid var(--black); background: var(--cream-dim); }
+
 .form { background: var(--cream); border: 1.5px solid var(--black); border-radius: var(--radius); padding: 32px; display: flex; flex-direction: column; gap: 8px; box-shadow: 8px 8px 0 var(--black); }
 .form label:not(.radio), .form legend { font-weight: 600; font-size: 15px; }
 .form input[type="email"], .form select {
@@ -378,7 +378,7 @@ details p { padding: 0 40px 24px 0; color: var(--ink-soft); max-width: 60ch; }
 @media (max-width: 1000px) {
   .hero__copy { display: block; }
   .hero__copy .lede { margin-top: 24px; }
-  .hero__grid, .noaccount__grid, .waitlist__grid, .faq__wrap { grid-template-columns: 1fr; gap: 48px; }
+  .hero__grid, .noaccount__grid, .faq__wrap { grid-template-columns: 1fr; gap: 48px; }
   .trail__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; }
   .trail__steps::before { display: none; }
   .plans { grid-template-columns: 1fr; max-width: 520px; }
@@ -459,3 +459,8 @@ details p { padding: 0 40px 24px 0; color: var(--ink-soft); max-width: 60ch; }
   .fstep { grid-template-columns: 32px 1fr; gap: 14px; padding: 14px 14px 18px; }
   .fstep__txt b { font-size: 19px; }
 }
+
+/* Prøv gratis */
+.trycta__wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.trycta__wrap .btn { margin-top: 16px; }
+.trycta__wrap .form__fine { margin-top: 4px; }

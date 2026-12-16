@@ -25,7 +25,7 @@
   <link rel="icon" href="/brand/icon.png" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="/brand/icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Må kunden installere noe eller lage en konto?","acceptedAnswer":{"@type":"Answer","text":"Nei. Kunden åpner lenken du sender, i hvilken som helst nettleser. Du trenger heller ikke legge inn kode på nettsiden."}},{"@type":"Question","name":"Fungerer det med WordPress, Webflow og Framer?","acceptedAnswer":{"@type":"Answer","text":"Ja. Pintrail viser nettsiden på sitt eget domene, så det fungerer med de fleste offentlige nettsider, også sider du har kodet selv. Sider bak innlogging fungerer ikke ennå."}},{"@type":"Question","name":"Hva skjer med lappene når jeg endrer siden?","acceptedAnswer":{"@type":"Answer","text":"Hver lapp husker elementet, teksten rundt og posisjonen inni elementet. Finnes ikke elementet igjen, legges lappen i en liste med skjermbilde i stedet for å havne på feil sted."}},{"@type":"Question","name":"Hva med kommentarer laget på mobil?","acceptedAnswer":{"@type":"Answer","text":"Lappen husker om den ble laget på mobil, nettbrett eller PC. Finnes ikke stedet i visningen du ser på, står det i listen hvor lappen ble laget."}},{"@type":"Question","name":"Når kommer Pintrail?","acceptedAnswer":{"@type":"Answer","text":"Vi bygger nå og slipper inn de første fra ventelisten først."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Må kunden installere noe eller lage en konto?","acceptedAnswer":{"@type":"Answer","text":"Nei. Kunden åpner lenken du sender, i hvilken som helst nettleser. Du trenger heller ikke legge inn kode på nettsiden."}},{"@type":"Question","name":"Fungerer det med WordPress, Webflow og Framer?","acceptedAnswer":{"@type":"Answer","text":"Ja. Pintrail viser nettsiden på sitt eget domene, så det fungerer med de fleste offentlige nettsider, også sider du har kodet selv. Sider bak innlogging fungerer ikke ennå."}},{"@type":"Question","name":"Hva skjer med lappene når jeg endrer siden?","acceptedAnswer":{"@type":"Answer","text":"Hver lapp husker elementet, teksten rundt og posisjonen inni elementet. Finnes ikke elementet igjen, legges lappen i en liste med skjermbilde i stedet for å havne på feil sted."}},{"@type":"Question","name":"Hva med kommentarer laget på mobil?","acceptedAnswer":{"@type":"Answer","text":"Lappen husker om den ble laget på mobil, nettbrett eller PC. Finnes ikke stedet i visningen du ser på, står det i listen hvor lappen ble laget."}},{"@type":"Question","name":"Når kommer Pintrail?","acceptedAnswer":{"@type":"Answer","text":"Den er åpen. Du kan registrere deg nå og prøve Pintrail gratis, uten kort."}}]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -48,7 +48,7 @@
         <a href="/lang?to=nb&amp;next=/login">Logg inn</a>
       </nav>
       <a class="langlink" href="/faq" hreflang="en" lang="en" title="Read in English">EN</a>
-      <a class="btn btn--ghost-light" href="#venteliste">Bli med på ventelisten</a>
+      <a class="btn btn--ghost-light" href="/lang?to=nb&amp;next=/signup">Prøv gratis</a>
     </div>
   </header>
 
@@ -77,47 +77,20 @@
           </details>
           <details>
             <summary>Når kommer Pintrail?</summary>
-            <p>Vi bygger nå og slipper inn de første fra ventelisten først.</p>
+            <p>Den er åpen. Du kan registrere deg nå og prøve Pintrail gratis, uten kort.</p>
           </details>
         </div>
       </div>
     </section>
 
-    <!-- VENTELISTE -->
-    <section class="waitlist" id="venteliste">
-      <div class="wrap waitlist__grid">
-        <div>
-          <p class="eyebrow">Venteliste</p>
-          <h2 class="section-title">Vi bygger Pintrail sammen med de første brukerne</h2>
-          <p class="section-lede">Skriv deg på listen, så tar vi kontakt før lansering. Vi vil gjerne høre hvordan du jobber med kundene dine i dag.</p>
-        </div>
-        <form class="form" id="waitlistForm" novalidate>
-          <label for="email">E-post</label>
-          <input id="email" name="email" type="email" autocomplete="email" required placeholder="deg@dittbyra.no">
-
-          <fieldset>
-            <legend>Hvordan jobber du?</legend>
-            <label class="radio"><input type="radio" name="role" value="solo" checked> Alene</label>
-            <label class="radio"><input type="radio" name="role" value="byra"> Byrå på 2–5</label>
-            <label class="radio"><input type="radio" name="role" value="annet"> Annet</label>
-          </fieldset>
-
-          <label for="platform">Hva bygger du mest i?</label>
-          <select id="platform" name="platform">
-            <option value="">Velg</option>
-            <option>WordPress</option>
-            <option>Webflow</option>
-            <option>Framer</option>
-            <option>Egen kode</option>
-            <option>Annet</option>
-          </select>
-
-          <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-          <button class="btn btn--primary" type="submit">Bli med på ventelisten</button>
-          <p class="form__msg" id="formMsg" role="status" aria-live="polite"></p>
-          <p class="form__fine">Vi bruker e-posten bare til å kontakte deg om Pintrail.</p>
-        </form>
+    <!-- PRØV GRATIS -->
+    <section class="trycta" id="prov-gratis">
+      <div class="wrap trycta__wrap">
+        <p class="eyebrow">Prøv gratis</p>
+        <h2 class="section-title">Kom i gang gratis, uten kort</h2>
+        <p class="section-lede">Lag en konto på et minutt og send din første kundelenke i dag. Gratisplanen koster ingenting og utløper aldri. Oppgrader når du trenger flere prosjekter.</p>
+        <a class="btn btn--primary" href="/lang?to=nb&amp;next=/signup">Prøv gratis</a>
+        <p class="form__fine">Ingen betalingskort nødvendig. Gratisplan med ett aktivt prosjekt.</p>
       </div>
     </section>
   </main>

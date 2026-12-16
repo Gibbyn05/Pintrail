@@ -55,7 +55,7 @@ for (const lang of ["nb", "en"]) {
 
   const head = index.slice(0, index.indexOf("<main"));
   const tail = index.slice(index.indexOf("</main>"));
-  const waitlist = section(index, "waitlist");
+  const waitlist = section(index, "trycta");
 
   for (const p of PAGES) {
     const other = lang === "nb" ? "en" : "nb";

@@ -47,7 +47,7 @@
         <a href="/lang?to=nb&amp;next=/login">Logg inn</a>
       </nav>
       <a class="langlink" href="/how-it-works" hreflang="en" lang="en" title="Read in English">EN</a>
-      <a class="btn btn--ghost-light" href="#venteliste">Bli med på ventelisten</a>
+      <a class="btn btn--ghost-light" href="/lang?to=nb&amp;next=/signup">Prøv gratis</a>
     </div>
   </header>
 
@@ -114,41 +114,14 @@
       </div>
     </section>
 
-    <!-- VENTELISTE -->
-    <section class="waitlist" id="venteliste">
-      <div class="wrap waitlist__grid">
-        <div>
-          <p class="eyebrow">Venteliste</p>
-          <h2 class="section-title">Vi bygger Pintrail sammen med de første brukerne</h2>
-          <p class="section-lede">Skriv deg på listen, så tar vi kontakt før lansering. Vi vil gjerne høre hvordan du jobber med kundene dine i dag.</p>
-        </div>
-        <form class="form" id="waitlistForm" novalidate>
-          <label for="email">E-post</label>
-          <input id="email" name="email" type="email" autocomplete="email" required placeholder="deg@dittbyra.no">
-
-          <fieldset>
-            <legend>Hvordan jobber du?</legend>
-            <label class="radio"><input type="radio" name="role" value="solo" checked> Alene</label>
-            <label class="radio"><input type="radio" name="role" value="byra"> Byrå på 2–5</label>
-            <label class="radio"><input type="radio" name="role" value="annet"> Annet</label>
-          </fieldset>
-
-          <label for="platform">Hva bygger du mest i?</label>
-          <select id="platform" name="platform">
-            <option value="">Velg</option>
-            <option>WordPress</option>
-            <option>Webflow</option>
-            <option>Framer</option>
-            <option>Egen kode</option>
-            <option>Annet</option>
-          </select>
-
-          <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-          <button class="btn btn--primary" type="submit">Bli med på ventelisten</button>
-          <p class="form__msg" id="formMsg" role="status" aria-live="polite"></p>
-          <p class="form__fine">Vi bruker e-posten bare til å kontakte deg om Pintrail.</p>
-        </form>
+    <!-- PRØV GRATIS -->
+    <section class="trycta" id="prov-gratis">
+      <div class="wrap trycta__wrap">
+        <p class="eyebrow">Prøv gratis</p>
+        <h2 class="section-title">Kom i gang gratis, uten kort</h2>
+        <p class="section-lede">Lag en konto på et minutt og send din første kundelenke i dag. Gratisplanen koster ingenting og utløper aldri. Oppgrader når du trenger flere prosjekter.</p>
+        <a class="btn btn--primary" href="/lang?to=nb&amp;next=/signup">Prøv gratis</a>
+        <p class="form__fine">Ingen betalingskort nødvendig. Gratisplan med ett aktivt prosjekt.</p>
       </div>
     </section>
   </main>
