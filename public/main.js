@@ -323,7 +323,7 @@ const L = (nb, en) => (EN ? en : nb);
   const prices = Array.from(document.querySelectorAll(".plan__price span[data-month]"));
   const bills = Array.from(document.querySelectorAll(".plan__bill[data-month]"));
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const fmt = (v) => (EN ? `NOK ${Math.round(v)}` : `${Math.round(v)} kr`);
+  const fmt = (v) => (EN ? `$${Math.round(v)}` : `${Math.round(v)} kr`);
 
   function animate(el, to) {
     const from = parseFloat(el.textContent.replace(/[^\d.]/g, "")) || 0;

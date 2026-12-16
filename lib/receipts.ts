@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { PurchaseReceipt } from "@/emails/templates";
 import { sendEmail } from "./email";
 import { env } from "./env";
-import { money, planItem, receiptText, SELLER, total, type Purchase } from "./receipt";
+import { money, planItem, receiptText, SELLER, total, type Currency, type Purchase } from "./receipt";
 import { admin } from "./supabase/admin";
 import { stripe, stripeConfigured } from "./stripe";
 import type { Lang } from "./types";
@@ -13,7 +13,7 @@ export async function sendPurchaseReceipt(purchase: Purchase): Promise<boolean> 
   const t = receiptText[purchase.lang];
   return sendEmail({
     to: purchase.email,
-    subject: `${t.order} ${purchase.order} – Pintrail (${money(total(purchase.items), purchase.lang)})`,
+    subject: `${t.order} ${purchase.order} – Pintrail (${money(total(purchase.items), purchase.lang, purchase.currency)})`,
     react: createElement(PurchaseReceipt, { purchase, url: `${env.appUrl()}/dashboard` }),
     replyTo: SELLER.contact,
   });
@@ -35,6 +35,7 @@ export async function purchaseFromCheckout(sessionId: string, ownerId?: string):
   if (!plan) return null;
   const { data: prof } = await admin().from("profiles").select("studio_name, language").eq("id", owner).maybeSingle();
   const lang: Lang = prof?.language === "en" ? "en" : "nb";
+  const currency: Currency = s.currency === "usd" ? "usd" : "nok";
   const email = String(s.customer_details?.email || s.customer_email || "");
   if (!email) return null;
   return {
@@ -42,7 +43,8 @@ export async function purchaseFromCheckout(sessionId: string, ownerId?: string):
     date: new Date((s.created ?? Date.now() / 1000) * 1000).toISOString(),
     email,
     buyer: prof?.studio_name || s.customer_details?.name || undefined,
-    items: [planItem(plan, s.metadata?.period === "year" ? "year" : "month", lang)],
+    items: [planItem(plan, s.metadata?.period === "year" ? "year" : "month", lang, currency)],
     lang,
+    currency,
   };
 }

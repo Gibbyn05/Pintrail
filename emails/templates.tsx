@@ -157,7 +157,7 @@ export function PurchaseReceipt(p: { purchase: Purchase; url: string }) {
   const { purchase } = p;
   const en = purchase.lang === "en";
   const t = receiptText[purchase.lang];
-  const sum = money(total(purchase.items), purchase.lang);
+  const sum = money(total(purchase.items), purchase.lang, purchase.currency);
   return (
     <Layout lang={purchase.lang} sender="Pintrail" preview={en ? `Receipt ${purchase.order}: ${sum}` : `Kvittering ${purchase.order}: ${sum}`} cta={{ label: en ? "Open Pintrail" : "Åpne Pintrail", url: p.url }} footer={`${SELLER.name}, ${t.orgNo} ${SELLER.orgNo}. ${en ? "Questions?" : "Spørsmål?"} ${SELLER.contact}`}>
       <H>{t.thanks}</H>
@@ -171,7 +171,7 @@ export function PurchaseReceipt(p: { purchase: Purchase; url: string }) {
             {purchase.items.map((i) => (
               <tr key={i.name}>
                 <td>{i.quantity} × {i.name}</td>
-                <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{money(i.quantity * i.price, purchase.lang)}</td>
+                <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{money(i.quantity * i.price, purchase.lang, purchase.currency)}</td>
               </tr>
             ))}
             <tr><td colSpan={2}><div style={{ borderTop: `1px dashed ${C.muted}`, margin: "10px 0" }} /></td></tr>

@@ -3,7 +3,7 @@ import { getWorkspace } from "@/lib/workspace";
 import { env } from "@/lib/env";
 import { priceId, stripe, stripeConfigured } from "@/lib/stripe";
 import { admin } from "@/lib/supabase/admin";
-import { SELLER } from "@/lib/receipt";
+import { currencyFor, SELLER } from "@/lib/receipt";
 
 // Starter betaling (Stripe Checkout) for Solo eller Byrå, månedlig eller årlig.
 export async function POST(req: NextRequest) {
@@ -26,8 +26,15 @@ export async function POST(req: NextRequest) {
     const meta = { owner_id: ws.ownerId, plan, period };
     const { data: prof } = await admin().from("profiles").select("stripe_customer_id").eq("id", ws.ownerId).maybeSingle();
     const customer = (prof as { stripe_customer_id?: string | null } | null)?.stripe_customer_id;
+    // Dollar på engelsk, kroner på norsk. En kunde som alt har betalt i en valuta, beholder den.
+    let currency: string = currencyFor(en ? "en" : "nb");
+    if (customer) {
+      const c = await stripe<{ currency?: string | null }>(`/customers/${customer}`, {}, "GET");
+      if (c.currency) currency = c.currency;
+    }
     const session = await stripe<{ url: string }>("/checkout/sessions", {
       mode: "subscription",
+      currency,
       line_items: [{ price, quantity: 1 }],
       client_reference_id: ws.ownerId,
       ...(customer ? { customer } : { customer_email: ws.email }),

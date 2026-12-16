@@ -58,13 +58,13 @@ export function ReceiptPaper({ purchase }: { purchase: Purchase }) {
       {purchase.items.map((item) => (
         <p className="rp-row" key={item.name}>
           <span className="rp-name">{item.quantity} × {item.name}</span>
-          <span className="rp-num">{money(item.quantity * item.price, lang)}</span>
+          <span className="rp-num">{money(item.quantity * item.price, lang, purchase.currency)}</span>
         </p>
       ))}
       <p aria-hidden="true" className="rp-dash">{"- ".repeat(40)}</p>
       <p className="rp-row rp-total">
         <span>{t.total}</span>
-        <span className="rp-num">{money(total(purchase.items), lang)}</span>
+        <span className="rp-num">{money(total(purchase.items), lang, purchase.currency)}</span>
       </p>
       <p className="rp-muted">{t.noVat}</p>
       {(purchase.buyer || purchase.email) && <p className="rp-muted rp-paid">{t.paidBy} {purchase.buyer || purchase.email}</p>}

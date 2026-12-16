@@ -53,14 +53,16 @@ export async function POST(req: NextRequest) {
       }
       const { data: prof } = await admin().from("profiles").select("id, studio_name, language").eq("stripe_customer_id", String(obj.customer)).maybeSingle();
       if (plan && prof && obj.customer_email) {
+        const currency = obj.currency === "usd" ? "usd" as const : "nok" as const;
         const lang: Lang = prof.language === "en" ? "en" : "nb";
         await sendPurchaseReceipt({
           order: `PT-${String(obj.number ?? obj.id).replace(/[^A-Za-z0-9]/g, "").slice(-8).toUpperCase()}`,
           date: new Date().toISOString(),
           email: String(obj.customer_email),
           buyer: prof.studio_name || undefined,
-          items: [planItem(plan, period, lang)],
+          items: [planItem(plan, period, lang, currency)],
           lang,
+          currency,
         });
       }
     }

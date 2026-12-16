@@ -11,6 +11,7 @@ type Sub = {
   current_period_end?: number;
   cancel_at_period_end?: boolean;
   canceled_at?: number | null;
+  currency?: string;
   cancellation_details?: { feedback?: string | null; comment?: string | null; reason?: string | null } | null;
   items?: { data: { current_period_end?: number; price?: { lookup_key?: string | null; metadata?: Record<string, string> } }[] };
 };
@@ -79,6 +80,7 @@ export type OwnSubscription = {
   period: "month" | "year";
   cancelAtPeriodEnd: boolean;
   periodEnd: string | null;
+  currency: "nok" | "usd";
 };
 
 export async function ownSubscription(subscriptionId?: string | null): Promise<OwnSubscription | null> {
@@ -93,6 +95,7 @@ export async function ownSubscription(subscriptionId?: string | null): Promise<O
       period: lookup.endsWith("_year") ? "year" : "month",
       cancelAtPeriodEnd: !!sub.cancel_at_period_end,
       periodEnd: iso(item?.current_period_end ?? sub.current_period_end),
+      currency: sub.currency === "usd" ? "usd" : "nok",
     };
   } catch (e) {
     console.error("ownSubscription", e);

@@ -21,7 +21,7 @@ export type PlanCardData = {
 
 type Labels = {
   monthly: string; yearly: string; perMonth: string; yearlyBilled: string; free: string;
-  badge: string; billingPeriod: string; currency: "kr" | "NOK";
+  badge: string; billingPeriod: string; currency: "kr" | "NOK" | "USD";
   upgrade: string; switchTo: string; changePeriod: string; current: string;
   locale: string; mailHref: string;
 };
@@ -80,7 +80,7 @@ export default function PlanCards({
                     value={value}
                     locales={labels.locale}
                     format={{ maximumFractionDigits: 0 }}
-                    prefix={labels.currency === "NOK" ? "NOK " : undefined}
+                    prefix={labels.currency === "NOK" ? "NOK " : labels.currency === "USD" ? "$" : undefined}
                     suffix={labels.currency === "kr" ? " kr" : undefined}
                   />
                   <span className="muted small">{labels.perMonth}</span>

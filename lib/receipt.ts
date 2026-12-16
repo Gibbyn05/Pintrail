@@ -2,6 +2,7 @@ import type { Lang } from "./types";
 
 // Et kjøp i Pintrail, slik det vises på kvitteringen og i e-posten.
 // Nerlandsrem Systems er ikke MVA-registrert, så kvitteringen har ingen MVA-linje.
+export type Currency = "nok" | "usd";
 export type ReceiptItem = { name: string; quantity: number; price: number };
 
 export type Purchase = {
@@ -11,25 +12,32 @@ export type Purchase = {
   buyer?: string; // firmanavnet
   items: ReceiptItem[];
   lang: Lang;
+  currency?: Currency; // valutaen kjøpet ble betalt i (standard NOK)
 };
 
 export const SELLER = { name: "Nerlandsrem Systems", orgNo: "938 135 371", brand: "Pintrail", contact: "privacy@pintrail.io" };
 
-export const PLAN_PRICES = {
-  solo: { month: 199, year: 159 * 12 },
-  byra: { month: 499, year: 399 * 12 },
+// Priser per valuta. Må være lik beløpene i Stripe (lookup keys pintrail_solo_month osv.).
+export const PRICES = {
+  nok: { solo: { month: 199, year: 159 * 12 }, byra: { month: 499, year: 399 * 12 } },
+  usd: { solo: { month: 19, year: 15 * 12 }, byra: { month: 49, year: 39 * 12 } },
 } as const;
+export const PLAN_PRICES = PRICES.nok;
 
-export function planItem(plan: keyof typeof PLAN_PRICES, period: "month" | "year", lang: Lang): ReceiptItem {
+// Engelsk side betaler i dollar, norsk i kroner.
+export const currencyFor = (lang: Lang): Currency => (lang === "en" ? "usd" : "nok");
+
+export function planItem(plan: keyof typeof PLAN_PRICES, period: "month" | "year", lang: Lang, currency: Currency = "nok"): ReceiptItem {
   const name = plan === "solo" ? "Solo" : lang === "en" ? "Agency" : "Byrå";
   const what = period === "month" ? (lang === "en" ? "1 month" : "1 måned") : lang === "en" ? "12 months" : "12 måneder";
-  return { name: `Pintrail ${name}, ${what}`, quantity: 1, price: PLAN_PRICES[plan][period] };
+  return { name: `Pintrail ${name}, ${what}`, quantity: 1, price: PRICES[currency][plan][period] };
 }
 
 export const total = (items: ReceiptItem[]) => items.reduce((s, i) => s + i.quantity * i.price, 0);
 
-export function money(n: number, lang: Lang) {
+export function money(n: number, lang: Lang, currency: Currency = "nok") {
   const v = new Intl.NumberFormat(lang === "en" ? "en-GB" : "nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  if (currency === "usd") return lang === "en" ? `$${v}` : `${v} USD`;
   return lang === "en" ? `NOK ${v}` : `${v} kr`;
 }
 

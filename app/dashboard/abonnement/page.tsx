@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getWorkspace, activeProjectCount } from "@/lib/workspace";
 import { getUi } from "@/lib/uiLang";
 import { planName, type Plan } from "@/lib/plans";
-import { PLAN_PRICES, SELLER } from "@/lib/receipt";
+import { currencyFor, PRICES, SELLER } from "@/lib/receipt";
 import { stripeConfigured } from "@/lib/stripe";
 import RefreshOnFocus from "@/components/RefreshOnFocus";
 import { ownSubscription } from "@/lib/billing";
@@ -36,7 +36,6 @@ const FEATURES: Record<Plan, { nb: string; en: string }[]> = {
     { nb: "Alt i Solo", en: "Everything in Solo" },
   ],
 };
-const PRICE: Record<Plan, number> = { free: 0, solo: 199, byra: 499 };
 
 export default async function PlanPage({ searchParams }: { searchParams: Promise<{ grense?: string; betaling?: string; oppsagt?: string; byttet?: string }> }) {
   const sp = await searchParams;
@@ -48,6 +47,9 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
   const pay = stripeConfigured();
   const hasSub = !!ws.profile.stripe_customer_id;
   const sub = ws.isOwner && pay ? await ownSubscription(ws.profile.stripe_subscription_id) : null;
+  // Eksisterende abonnement beholder valutaen det ble kjøpt i; ellers følger den språket.
+  const currency = sub?.currency ?? currencyFor(lang);
+  const prices = PRICES[currency];
   const endDate = sub?.periodEnd ? new Date(sub.periodEnd).toLocaleDateString(en ? "en-GB" : "nb-NO") : null;
   const mail = `mailto:${SELLER.contact}?subject=${encodeURIComponent(en ? "Upgrade Pintrail" : "Oppgradere Pintrail")}`;
 
@@ -126,7 +128,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
         changeAction={changePlan}
         plans={order.map((p) => {
           const current = ws.ready && p === ws.plan;
-          const paid = p === "free" ? null : PLAN_PRICES[p];
+          const paid = p === "free" ? null : prices[p];
           const canChange = ws.isOwner && p !== "free" && !!sub && !sub.cancelAtPeriodEnd;
           const canBuy = !current && ws.isOwner && !hasSub && p !== "free" && (!ws.ready || order.indexOf(p) > order.indexOf(ws.plan));
           const cta = canChange ? "change" : canBuy ? (pay ? "checkout" : "mail") : "none";
@@ -138,15 +140,15 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
             : undefined;
           return {
             id: p, name: planName(p, lang), features: FEATURES[p].map((f) => (en ? f.en : f.nb)),
-            month: PRICE[p], yearMonthly: paid ? paid.year / 12 : 0, yearTotal: paid ? paid.year : 0,
+            month: paid ? paid.month : 0, yearMonthly: paid ? paid.year / 12 : 0, yearTotal: paid ? paid.year : 0,
             current, cta, note, currentPeriod: current ? sub?.period : undefined,
           } satisfies PlanCardData;
         })}
         labels={{
           monthly: en ? "Monthly" : "Månedlig", yearly: en ? "Yearly" : "Årlig",
-          perMonth: en ? "/mo" : "/mnd", currency: en ? "NOK" : "kr", locale: en ? "en-GB" : "nb-NO",
+          perMonth: en ? "/mo" : "/mnd", currency: currency === "usd" ? "USD" : en ? "NOK" : "kr", locale: en ? "en-GB" : "nb-NO",
           free: en ? "Free forever" : "Gratis for alltid",
-          yearlyBilled: en ? "NOK {n} billed yearly" : "{n} kr faktureres årlig",
+          yearlyBilled: currency === "usd" ? (en ? "${n} billed yearly" : "{n} USD faktureres årlig") : en ? "NOK {n} billed yearly" : "{n} kr faktureres årlig",
           badge: en ? "Your plan" : "Ditt abonnement", billingPeriod: en ? "Billing period" : "Betalingsperiode",
           current: en ? "Your current plan" : "Ditt nåværende abonnement",
           upgrade: en ? "Upgrade to {n}" : "Oppgrader til {n}",
