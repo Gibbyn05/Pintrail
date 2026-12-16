@@ -7,7 +7,7 @@ import { getUi } from "@/lib/uiLang";
 // Versjonen av vilkårene (samme dato som «Sist oppdatert» på vilkårssiden) som lagres sammen med godkjenningen.
 const TERMS_VERSION = "2026-12-16";
 
-export type AuthState = { error?: string; info?: string };
+export type AuthState = { error?: string; info?: string; verifyEmail?: string; next?: string };
 
 function safeNext(v: FormDataEntryValue | null) {
   const s = typeof v === "string" ? v : "";
@@ -46,8 +46,31 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
     options: { data: { studio_name: studio, terms_version: TERMS_VERSION }, emailRedirectTo: `${env.appUrl()}/auth/confirm${invited || next.startsWith("/dashboard/kjop") ? `?next=${encodeURIComponent(next)}` : ""}` },
   });
   if (error) return { error: error.message.includes("registered") ? tr.errExists : tr.errSignup };
-  if (!data.session) return { info: tr.confirmSent(email) };
+  if (!data.session) return { verifyEmail: email, next };
   redirect(next);
+}
+
+// Steg 2 ved registrering: brukeren skriver inn engangskoden fra e-posten.
+export async function verifyCode(_: AuthState, form: FormData): Promise<AuthState> {
+  const email = String(form.get("email") || "").trim();
+  const token = String(form.get("code") || "").replace(/\s+/g, "");
+  const next = safeNext(form.get("next"));
+  const { tr } = await getUi();
+  if (!/^\d{6,10}$/.test(token)) return { verifyEmail: email, next, error: tr.errCode };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ email, token, type: "signup" });
+  if (error) return { verifyEmail: email, next, error: tr.errCode };
+  redirect(next);
+}
+
+export async function resendCode(_: AuthState, form: FormData): Promise<AuthState> {
+  const email = String(form.get("email") || "").trim();
+  const next = safeNext(form.get("next"));
+  const { tr } = await getUi();
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({ type: "signup", email });
+  if (error) return { verifyEmail: email, next, error: tr.errResend };
+  return { verifyEmail: email, next, info: tr.codeResent };
 }
 
 export async function logout(form?: FormData) {
