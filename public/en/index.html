@@ -144,46 +144,36 @@
         <h2 class="section-title">From “send me the copy” to “approved” on the same link</h2>
         <p class="section-lede">You send the client one link per project. The client never logs in, and everything ends up in one place for you.</p>
 
-        <ol class="trail__steps">
-          <li class="step">
-            <span class="step__pin" aria-hidden="true"><span>1</span></span>
-            <h3>Collection</h3>
-            <p>The client uploads copy and images from a checklist for each page. Reminders go out automatically if nothing happens.</p>
-            <div class="mini mini--checklist" aria-hidden="true">
-              <div class="mini__row"><span class="tick tick--on"></span>Home: title and intro</div>
-              <div class="mini__row"><span class="tick tick--on"></span>About: 150–300 words</div>
-              <div class="mini__row"><span class="tick"></span>About: 1 portrait photo</div>
-              <div class="bar"><span style="width:66%"></span></div>
-            </div>
-          </li>
-          <li class="step">
-            <span class="step__pin" aria-hidden="true"><span>2</span></span>
-            <h3>Draft</h3>
-            <p>Add the website address. The client sees it on Pintrail with the comment panel on top, and visitors to the real site see nothing.</p>
-            <code class="mini mini--code" aria-label="Example of the address the client gets">pintrail.io/v/r4m7qz/about</code>
-          </li>
-          <li class="step">
-            <span class="step__pin" aria-hidden="true"><span>3</span></span>
-            <h3>Feedback</h3>
-            <p>The client clicks right on the page and writes a note. Screenshot, page and screen size are saved automatically.</p>
-            <div class="mini mini--note" aria-hidden="true">
-              <span class="tag tag--high">High</span>
-              <span>Swap in the photo of our van</span>
-              <small>/services · 1440 px · Desktop</small>
-            </div>
-          </li>
-          <li class="step">
-            <span class="step__pin" aria-hidden="true"><span>4</span></span>
-            <h3>Approval</h3>
-            <p>The client presses “Approved” per page or for the whole website. Name and time are saved, and you get a PDF receipt.</p>
-            <div class="mini mini--receipt" aria-hidden="true">
-              <b>Receipt</b>
-              <span>Home page, version 3</span>
-              <span>Approved by Ola Hansen</span>
-              <span>13 Dec 2026, 14:32</span>
-            </div>
-          </li>
-        </ol>
+        <div class="fsteps" data-fsteps>
+          <ol class="fsteps__list">
+            <li><button type="button" class="fstep is-on" data-i="0" aria-current="true">
+              <span class="fstep__pin" aria-hidden="true"><span>1</span></span>
+              <span class="fstep__txt"><b>Collection</b><span>The client uploads copy and images from a checklist for each page. Reminders go out automatically if nothing happens.</span></span>
+              <span class="fstep__bar" aria-hidden="true"><i></i></span>
+            </button></li>
+            <li><button type="button" class="fstep" data-i="1" aria-current="false">
+              <span class="fstep__pin" aria-hidden="true"><span>2</span></span>
+              <span class="fstep__txt"><b>Draft</b><span>Add the website address. The client sees it on Pintrail with the comment panel on top, and visitors to the real site see nothing.</span></span>
+              <span class="fstep__bar" aria-hidden="true"><i></i></span>
+            </button></li>
+            <li><button type="button" class="fstep" data-i="2" aria-current="false">
+              <span class="fstep__pin" aria-hidden="true"><span>3</span></span>
+              <span class="fstep__txt"><b>Feedback</b><span>The client clicks right on the page and writes a note. Screenshot, page and screen size are saved automatically.</span></span>
+              <span class="fstep__bar" aria-hidden="true"><i></i></span>
+            </button></li>
+            <li><button type="button" class="fstep" data-i="3" aria-current="false">
+              <span class="fstep__pin" aria-hidden="true"><span>4</span></span>
+              <span class="fstep__txt"><b>Approval</b><span>The client presses “Approved” per page or for the whole website. Name and time are saved, and you get a PDF receipt.</span></span>
+              <span class="fstep__bar" aria-hidden="true"><i></i></span>
+            </button></li>
+          </ol>
+          <div class="fsteps__stage">
+            <img class="fshot is-on" src="/steps/1-innsamling.webp" alt="Checklist in the client portal with text the client has filled in" width="1600" height="1000">
+            <img class="fshot" src="/steps/2-utkast.webp" alt="The client's website in Pintrail with the comment panel and two pins" width="1600" height="1000" loading="lazy">
+            <img class="fshot" src="/steps/3-tilbakemelding.webp" alt="The client writes a note right on the website" width="1600" height="1000" loading="lazy">
+            <img class="fshot" src="/steps/4-godkjenning.webp" alt="The client approves the website with name and time" width="1600" height="1000" loading="lazy">
+          </div>
+        </div>
       </div>
     </section>
 

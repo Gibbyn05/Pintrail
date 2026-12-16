@@ -427,3 +427,35 @@ details p { padding: 0 40px 24px 0; color: var(--ink-soft); max-width: 60ch; }
   .cookie-notice__title { font-size: 15px; }
   .cookie-notice__body { font-size: 13px; }
 }
+
+/* ---------- Animerte steg (Slik virker det) ---------- */
+.fsteps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: center; margin-top: 56px; }
+.fsteps__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fstep { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 40px 1fr; gap: 20px; align-items: start; padding: 16px 18px 20px; border-radius: var(--radius); cursor: pointer; position: relative; opacity: .45; transition: opacity .4s, background .4s; }
+.fstep:hover, .fstep:focus-visible { opacity: .8; }
+.fstep:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.fstep.is-on { opacity: 1; background: var(--cream); box-shadow: 0 0 0 1.5px var(--black), 4px 4px 0 var(--black); }
+.fstep__pin { width: 32px; height: 32px; margin: 4px 0 0 4px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--cream); color: var(--black); border: 1.5px solid var(--black); display: grid; place-items: center; font: 500 13px/1 var(--f-mono); transition: background .3s, color .3s; }
+.fstep__pin > span { transform: rotate(45deg); }
+.fstep.is-on .fstep__pin, .fstep.is-done .fstep__pin { background: var(--black); color: var(--cream); }
+.fstep.is-done .fstep__pin > span { font-size: 0; }
+.fstep.is-done .fstep__pin > span::before { content: "✓"; font-size: 14px; }
+.fstep__txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fstep__txt b { font: 600 22px/1.2 var(--f-display); letter-spacing: -.01em; }
+.fstep__txt span { color: var(--ink-soft); font-size: 16px; line-height: 1.5; display: none; }
+.fstep.is-on .fstep__txt span { display: block; }
+.fstep__bar { position: absolute; left: 18px; right: 18px; bottom: 8px; height: 3px; border-radius: 99px; background: var(--line); overflow: hidden; display: none; }
+.fstep.is-on .fstep__bar { display: block; }
+.fstep__bar i { display: block; height: 100%; width: 0; background: var(--blue); }
+.fsteps__stage { position: relative; aspect-ratio: 16 / 10; border: 1.5px solid var(--black); border-radius: var(--radius); background: var(--cream); box-shadow: 6px 6px 0 var(--black); overflow: hidden; perspective: 1200px; }
+.fshot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; opacity: 0; transform: translateY(40px) rotateX(-12deg); transition: opacity .5s ease-in-out, transform .5s ease-in-out; pointer-events: none; }
+.fshot.is-on { opacity: 1; transform: none; }
+.fshot.is-out { transform: translateY(-40px) rotateX(12deg); }
+@media (max-width: 1000px) {
+  .fsteps { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .fsteps__stage { order: -1; box-shadow: 4px 4px 0 var(--black); }
+}
+@media (max-width: 760px) {
+  .fstep { grid-template-columns: 32px 1fr; gap: 14px; padding: 14px 14px 18px; }
+  .fstep__txt b { font-size: 19px; }
+}

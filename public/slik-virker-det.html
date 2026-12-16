@@ -80,46 +80,36 @@
         <h2 class="section-title">Fra «send meg tekstene» til «godkjent» på samme lenke</h2>
         <p class="section-lede">Du sender kunden én lenke per prosjekt. Kunden logger aldri inn, og alt havner på ett sted hos deg.</p>
 
-        <ol class="trail__steps">
-          <li class="step">
-            <span class="step__pin" aria-hidden="true"><span>1</span></span>
-            <h3>Innsamling</h3>
-            <p>Kunden laster opp tekst og bilder etter en sjekkliste per side. Påminnelser går automatisk hvis ingenting skjer.</p>
-            <div class="mini mini--checklist" aria-hidden="true">
-              <div class="mini__row"><span class="tick tick--on"></span>Forside: tittel og ingress</div>
-              <div class="mini__row"><span class="tick tick--on"></span>Om oss: 150–300 ord</div>
-              <div class="mini__row"><span class="tick"></span>Om oss: 1 portrettbilde</div>
-              <div class="bar"><span style="width:66%"></span></div>
-            </div>
-          </li>
-          <li class="step">
-            <span class="step__pin" aria-hidden="true"><span>2</span></span>
-            <h3>Utkast</h3>
-            <p>Legg inn adressen til nettsiden. Kunden ser den på Pintrail med kommentarpanelet over, og besøkende på den ekte siden ser ingenting.</p>
-            <code class="mini mini--code" aria-label="Eksempel på adressen kunden får">pintrail.io/v/r4m7qz/om-oss</code>
-          </li>
-          <li class="step">
-            <span class="step__pin" aria-hidden="true"><span>3</span></span>
-            <h3>Tilbakemelding</h3>
-            <p>Kunden klikker rett på siden og skriver en lapp. Skjermbilde, side og skjermstørrelse lagres automatisk.</p>
-            <div class="mini mini--note" aria-hidden="true">
-              <span class="tag tag--high">Høy</span>
-              <span>Bytt til bildet av bilen vår</span>
-              <small>/tjenester · 1440 px · PC</small>
-            </div>
-          </li>
-          <li class="step">
-            <span class="step__pin" aria-hidden="true"><span>4</span></span>
-            <h3>Godkjenning</h3>
-            <p>Kunden trykker «Godkjent» per side eller for hele nettsiden. Navn og tidspunkt lagres, og du får en kvittering i PDF.</p>
-            <div class="mini mini--receipt" aria-hidden="true">
-              <b>Kvittering</b>
-              <span>Forside, versjon 3</span>
-              <span>Godkjent av Ola Hansen</span>
-              <span>13.12.2026 kl. 14:32</span>
-            </div>
-          </li>
-        </ol>
+        <div class="fsteps" data-fsteps>
+          <ol class="fsteps__list">
+            <li><button type="button" class="fstep is-on" data-i="0" aria-current="true">
+              <span class="fstep__pin" aria-hidden="true"><span>1</span></span>
+              <span class="fstep__txt"><b>Innsamling</b><span>Kunden laster opp tekst og bilder etter en sjekkliste per side. Påminnelser går automatisk hvis ingenting skjer.</span></span>
+              <span class="fstep__bar" aria-hidden="true"><i></i></span>
+            </button></li>
+            <li><button type="button" class="fstep" data-i="1" aria-current="false">
+              <span class="fstep__pin" aria-hidden="true"><span>2</span></span>
+              <span class="fstep__txt"><b>Utkast</b><span>Legg inn adressen til nettsiden. Kunden ser den på Pintrail med kommentarpanelet over, og besøkende på den ekte siden ser ingenting.</span></span>
+              <span class="fstep__bar" aria-hidden="true"><i></i></span>
+            </button></li>
+            <li><button type="button" class="fstep" data-i="2" aria-current="false">
+              <span class="fstep__pin" aria-hidden="true"><span>3</span></span>
+              <span class="fstep__txt"><b>Tilbakemelding</b><span>Kunden klikker rett på siden og skriver en lapp. Skjermbilde, side og skjermstørrelse lagres automatisk.</span></span>
+              <span class="fstep__bar" aria-hidden="true"><i></i></span>
+            </button></li>
+            <li><button type="button" class="fstep" data-i="3" aria-current="false">
+              <span class="fstep__pin" aria-hidden="true"><span>4</span></span>
+              <span class="fstep__txt"><b>Godkjenning</b><span>Kunden trykker «Godkjent» per side eller for hele nettsiden. Navn og tidspunkt lagres, og du får en kvittering i PDF.</span></span>
+              <span class="fstep__bar" aria-hidden="true"><i></i></span>
+            </button></li>
+          </ol>
+          <div class="fsteps__stage">
+            <img class="fshot is-on" src="/steps/1-innsamling.webp" alt="Sjekkliste i kundeportalen med tekst som kunden har fylt ut" width="1600" height="1000">
+            <img class="fshot" src="/steps/2-utkast.webp" alt="Kundens nettside i Pintrail med kommentarpanelet og to nåler" width="1600" height="1000" loading="lazy">
+            <img class="fshot" src="/steps/3-tilbakemelding.webp" alt="Kunden skriver en lapp rett på nettsiden" width="1600" height="1000" loading="lazy">
+            <img class="fshot" src="/steps/4-godkjenning.webp" alt="Kunden godkjenner nettsiden med navn og tidspunkt" width="1600" height="1000" loading="lazy">
+          </div>
+        </div>
       </div>
     </section>
 

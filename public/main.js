@@ -384,3 +384,48 @@ const L = (nb, en) => (EN ? en : nb);
   yearLabel.addEventListener("click", () => set(true));
   monthLabel.classList.add("is-on");
 })();
+
+/* Animerte steg: bytter steg automatisk, men står stille når musen er over, fanen er skjult eller bevegelse er slått av */
+(() => {
+  const root = document.querySelector("[data-fsteps]");
+  if (!root) return;
+  const steps = [...root.querySelectorAll(".fstep")];
+  const shots = [...root.querySelectorAll(".fshot")];
+  const MS = 5000;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let cur = 0, t0 = 0, raf = 0, paused = false, visible = false;
+
+  function show(n) {
+    const prev = cur;
+    cur = (n + steps.length) % steps.length;
+    steps.forEach((s, i) => {
+      s.classList.toggle("is-on", i === cur);
+      s.classList.toggle("is-done", i < cur);
+      s.setAttribute("aria-current", String(i === cur));
+      s.querySelector(".fstep__bar i").style.width = "0";
+    });
+    shots.forEach((im, i) => {
+      im.classList.toggle("is-on", i === cur);
+      im.classList.toggle("is-out", i === prev && prev !== cur);
+      if (i !== cur && i !== prev) im.classList.remove("is-out");
+    });
+    t0 = performance.now();
+  }
+  function loop(now) {
+    if (!paused && visible && !document.hidden) {
+      const p = Math.min(1, (now - t0) / MS);
+      steps[cur].querySelector(".fstep__bar i").style.width = p * 100 + "%";
+      if (p >= 1) show(cur + 1);
+    } else {
+      t0 = now - (parseFloat(steps[cur].querySelector(".fstep__bar i").style.width || "0") / 100) * MS;
+    }
+    raf = requestAnimationFrame(loop);
+  }
+  steps.forEach((s, i) => s.addEventListener("click", () => show(i)));
+  root.addEventListener("mouseenter", () => (paused = true));
+  root.addEventListener("mouseleave", () => (paused = false));
+  root.addEventListener("focusin", () => (paused = true));
+  root.addEventListener("focusout", () => (paused = false));
+  new IntersectionObserver((e) => (visible = e[0].isIntersecting), { threshold: 0.35 }).observe(root);
+  if (!still) raf = requestAnimationFrame(loop);
+})();
