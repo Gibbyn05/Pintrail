@@ -4,7 +4,7 @@ import { env } from "@/lib/env";
 import { admin } from "@/lib/supabase/admin";
 
 // Ventelisten på landingssiden: sender hver påmelding til WAITLIST_TO,
-// eller til innboksen personvern@pintrail.io (Resend) om den ikke er satt.
+// eller til innboksen privacy@pintrail.io (Resend) om den ikke er satt.
 const clean = (v: unknown, max = 100) => String(v ?? "").replace(/[\r\n<>]/g, " ").trim().slice(0, max);
 
 export async function POST(req: NextRequest) {
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     .from("waitlist_signups")
     .insert({ email, role: clean(body.role, 20) || null, platform: clean(body.platform, 40) || null, lang: body.lang === "en" ? "en" : "nb" });
   if (dbError && dbError.code !== "23505") console.error("[venteliste] klarte ikke å lagre i databasen", dbError.message);
-  const to = env.waitlistTo() || "personvern@pintrail.io";
+  const to = env.waitlistTo() || "privacy@pintrail.io";
   if (!env.resendKey()) {
     console.error("[venteliste] RESEND_API_KEY mangler");
     return NextResponse.json({ error: "Ventelisten er ikke satt opp ennå." }, { status: 503 });

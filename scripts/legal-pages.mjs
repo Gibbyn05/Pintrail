@@ -8,12 +8,12 @@ export const TERMS_VERSION = "2026-12-16";
 
 const P = {
   nb: {
-    company: "Nerlandsrem Systems", org: "938 135 371", mail: "personvern@pintrail.io",
-    todoAddr: "<mark>[ADRESSE – fylles inn]</mark>", todoForm: "<mark>[ORGANISASJONSFORM – fylles inn]</mark>",
+    company: "Nerlandsrem Systems", org: "938 135 371", mail: "privacy@pintrail.io", support: "support@pintrail.io",
+    todoAddr: "Julsundet 237C, <mark>[postnummer og sted – fylles inn]</mark>", todoForm: "<mark>[ORGANISASJONSFORM – fylles inn]</mark>",
   },
   en: {
-    company: "Nerlandsrem Systems", org: "938 135 371", mail: "personvern@pintrail.io",
-    todoAddr: "<mark>[ADDRESS – to be filled in]</mark>", todoForm: "<mark>[LEGAL FORM – to be filled in]</mark>",
+    company: "Nerlandsrem Systems", org: "938 135 371", mail: "privacy@pintrail.io", support: "support@pintrail.io",
+    todoAddr: "Julsundet 237C, <mark>[postcode and place – to be filled in]</mark>", todoForm: "<mark>[LEGAL FORM – to be filled in]</mark>",
   },
 };
 
@@ -53,12 +53,12 @@ const termsNb = () => {
 <h3>Kommentarvisningen</h3>
 <p>Du garanterer at du har rett til å vise nettsidene du legger inn i kommentarvisningen. Det gjelder normalt sider du har bygget for kunden, med kundens samtykke. Visningen er bare ment for gjennomgang av utkast, ikke som en offentlig kopi av noens nettsted. Vi kan begrense hvor mange forespørsler som sendes, blokkere adresser og stenge visninger som ser ut til å bryte reglene her.</p>
 <h3>Melde misbruk</h3>
-<p>Har du mistanke om misbruk, for eksempel at en visning brukes til nettfisking, send en e-post til <a href="mailto:${c.mail}">${c.mail}</a> med adressen. Vi fjerner innhold som åpenbart er i strid med vilkårene og kan gi relevante opplysninger til politiet eller andre myndigheter når loven krever det.</p>`],
+<p>Har du mistanke om misbruk, for eksempel at en visning brukes til nettfisking, send en e-post til <a href="mailto:${c.support}">${c.support}</a> med adressen. Vi fjerner innhold som åpenbart er i strid med vilkårene og kan gi relevante opplysninger til politiet eller andre myndigheter når loven krever det.</p>`],
     ["innhold", "Innhold og rettigheter", `
 <p>Du eier innholdet du og kundene dine legger inn i Pintrail (tekster, bilder, filer, kommentarer, godkjenninger). Du gir oss en begrenset rett til å lagre, behandle og vise det, og kopiere det teknisk, så langt det trengs for å levere tjenesten til deg. Vi bruker det ikke til andre formål, og ikke til å trene modeller.</p>
 <p>Vi eier Pintrail, koden, designet og navnet. Du får en ikke-eksklusiv rett til å bruke tjenesten så lenge avtalen varer. Tilbakemeldinger du gir oss om tjenesten kan vi bruke fritt.</p>`],
     ["drift", "Tilgjengelighet og støtte", `
-<p>Vi sikter mot at Pintrail er tilgjengelig og stabil, men vi gir ingen garanti for uavbrutt drift og har ingen avtalt tilgjengelighetsprosent. Vi kan ta tjenesten ned for vedlikehold, og vi er avhengige av leverandører (se personvernerklæringen). Støtte gis på e-post til <a href="mailto:${c.mail}">${c.mail}</a>, så raskt vi kan på virkedager.</p>
+<p>Vi sikter mot at Pintrail er tilgjengelig og stabil, men vi gir ingen garanti for uavbrutt drift og har ingen avtalt tilgjengelighetsprosent. Vi kan ta tjenesten ned for vedlikehold, og vi er avhengige av leverandører (se personvernerklæringen). Støtte gis på e-post til <a href="mailto:${c.support}">${c.support}</a>, så raskt vi kan på virkedager.</p>
 <p>Du har selv ansvaret for å ta vare på det du trenger. Last ned kvitteringer og viktige filer jevnlig.</p>`],
     ["ansvar", "Ansvar", `
 <p>Tjenesten leveres «som den er». Vi er ansvarlige for direkte tap du lider som følge av vår kontraktsbrudd, men <strong>vårt samlede ansvar er begrenset til det du har betalt oss i de siste 12 månedene før kravet oppsto</strong>. Vi er ikke ansvarlige for indirekte tap, som tapt fortjeneste, tapt omsetning, tapte data eller tapt goodwill, eller for tap som skyldes at du ikke har tatt vare på egne data.</p>
@@ -71,7 +71,7 @@ const termsNb = () => {
     ["lov", "Lov og tvister", `
 <p>Avtalen følger norsk rett. Tvister løses først ved dialog, og hvis det ikke fører fram, av norske domstoler.</p>
 <h3>Kontakt</h3>
-<p>${c.company}, org.nr. ${c.org}, ${c.todoAddr}. E-post: <a href="mailto:${c.mail}">${c.mail}</a>.</p>`],
+<p>${c.company}, org.nr. ${c.org}, ${c.todoAddr}. E-post: <a href="mailto:${c.support}">${c.support}</a>.</p>`],
   ];
   return {
     title: "Vilkår for bruk – Pintrail", desc: "Vilkårene for å bruke Pintrail: planer, betaling, oppsigelse, regler for bruk og ansvar.",
@@ -114,12 +114,12 @@ const termsEn = () => {
 <h3>The comment view</h3>
 <p>You warrant that you have the right to display the websites you enter in the comment view. That normally means sites you have built for the client, with the client’s consent. The view is intended only for reviewing drafts, not as a public copy of anyone’s website. We may rate-limit requests, block addresses and shut down views that appear to break these rules.</p>
 <h3>Reporting abuse</h3>
-<p>If you suspect abuse, for example a view being used for phishing, email <a href="mailto:${c.mail}">${c.mail}</a> with the address. We remove content that clearly breaches the terms and may share relevant information with the police or other authorities when the law requires it.</p>`],
+<p>If you suspect abuse, for example a view being used for phishing, email <a href="mailto:${c.support}">${c.support}</a> with the address. We remove content that clearly breaches the terms and may share relevant information with the police or other authorities when the law requires it.</p>`],
     ["content", "Content and rights", `
 <p>You own the content that you and your clients put into Pintrail (text, images, files, comments, approvals). You give us a limited right to store, process and display it, and to copy it technically, as far as needed to provide the service to you. We don’t use it for other purposes, and not to train models.</p>
 <p>We own Pintrail, the code, the design and the name. You get a non-exclusive right to use the service for as long as the agreement lasts. We may use feedback you give us about the service freely.</p>`],
     ["availability", "Availability and support", `
-<p>We aim for Pintrail to be available and stable, but we don’t guarantee uninterrupted operation and have no agreed uptime percentage. We may take the service down for maintenance, and we depend on suppliers (see the privacy policy). Support is given by email to <a href="mailto:${c.mail}">${c.mail}</a>, as quickly as we can on business days.</p>
+<p>We aim for Pintrail to be available and stable, but we don’t guarantee uninterrupted operation and have no agreed uptime percentage. We may take the service down for maintenance, and we depend on suppliers (see the privacy policy). Support is given by email to <a href="mailto:${c.support}">${c.support}</a>, as quickly as we can on business days.</p>
 <p>You are responsible for keeping what you need. Download receipts and important files regularly.</p>`],
     ["liability", "Liability", `
 <p>The service is provided “as is”. We are liable for direct losses you suffer as a result of our breach of contract, but <strong>our total liability is limited to what you have paid us in the 12 months before the claim arose</strong>. We are not liable for indirect losses, such as lost profit, lost revenue, lost data or lost goodwill, or for losses caused by your not keeping your own data.</p>
@@ -132,7 +132,7 @@ const termsEn = () => {
     ["law", "Governing law and disputes", `
 <p>The agreement is governed by Norwegian law. Disputes are first resolved through dialogue and, if that fails, by the Norwegian courts.</p>
 <h3>Contact</h3>
-<p>${c.company}, org. no. ${c.org}, ${c.todoAddr}. Email: <a href="mailto:${c.mail}">${c.mail}</a>.</p>`],
+<p>${c.company}, org. no. ${c.org}, ${c.todoAddr}. Email: <a href="mailto:${c.support}">${c.support}</a>.</p>`],
   ];
   return {
     title: "Terms of Service – Pintrail", desc: "The terms for using Pintrail: plans, payment, cancellation, rules of use and liability.",

@@ -13,7 +13,7 @@ export type Purchase = {
   lang: Lang;
 };
 
-export const SELLER = { name: "Nerlandsrem Systems", orgNo: "938 135 371", brand: "Pintrail", contact: "personvern@pintrail.io" };
+export const SELLER = { name: "Nerlandsrem Systems", orgNo: "938 135 371", brand: "Pintrail", contact: "privacy@pintrail.io" };
 
 export const PLAN_PRICES = {
   solo: { month: 199, year: 159 * 12 },
