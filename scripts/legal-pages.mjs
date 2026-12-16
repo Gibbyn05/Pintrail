@@ -9,11 +9,11 @@ export const TERMS_VERSION = "2026-12-16";
 const P = {
   nb: {
     company: "Nerlandsrem Systems", org: "938 135 371", mail: "privacy@pintrail.io", support: "support@pintrail.io",
-    todoAddr: "Julsundet 237C, <mark>[postnummer og sted – fylles inn]</mark>", todoForm: "<mark>[ORGANISASJONSFORM – fylles inn]</mark>",
+    todoAddr: "Julsundet 237C, 6409 Molde", todoForm: "enkeltpersonforetak",
   },
   en: {
     company: "Nerlandsrem Systems", org: "938 135 371", mail: "privacy@pintrail.io", support: "support@pintrail.io",
-    todoAddr: "Julsundet 237C, <mark>[postcode and place – to be filled in]</mark>", todoForm: "<mark>[LEGAL FORM – to be filled in]</mark>",
+    todoAddr: "Julsundet 237C, 6409 Molde", todoForm: "a sole proprietorship (enkeltpersonforetak)",
   },
 };
 
