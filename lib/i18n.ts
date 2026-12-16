@@ -116,8 +116,10 @@ export function formatDateTime(iso: string, lang: Lang) {
 }
 
 // Sekunder som m:ss (eller t:mm:ss), for tidspunkt i video.
-export function timecode(t: number) {
-  const s = Math.max(0, Math.floor(Number(t)));
+export function timecode(t: number, ms = false) {
+  const total = Math.max(0, Number(t));
+  const s = Math.floor(total);
+  const frac = ms ? `.${String(Math.round((total - s) * 1000)).padStart(3, "0")}` : "";
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
-  return h ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
+  return (h ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`) + frac;
 }

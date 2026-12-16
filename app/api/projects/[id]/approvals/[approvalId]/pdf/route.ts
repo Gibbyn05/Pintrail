@@ -144,7 +144,7 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/projects/[i
       for (const c of list) {
         room(40);
         const top = y;
-        page.drawText(safe(timecode(c.time_sec ?? 0)), { x: L, y: top, size: 11, font: bold, color: black });
+        page.drawText(safe(timecode(c.time_sec ?? 0, true)), { x: L, y: top, size: 11, font: bold, color: black });
         text(c.body, { x: VX, size: 11 });
         text(`${c.author_name} · runde ${c.round} · ${label[c.status]}`, { x: VX, size: 8.5, color: grey, gap: 6 });
       }

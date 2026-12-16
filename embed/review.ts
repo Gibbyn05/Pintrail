@@ -60,6 +60,18 @@ const STR = {
     videoHint: "Pause videoen der du vil kommentere, og klikk i bildet",
     videoFail: "Nettleseren kan ikke spille av denne videoen. Prøv Safari eller Chrome, eller be avsender laste opp en MP4 (H.264).",
     timeline: "Tidslinje",
+    volume: "Volum",
+    zoomIn: "Zoom inn",
+    zoomOut: "Zoom ut",
+    zoomReset: "Hele videoen",
+    frameBack: "Forrige bilde",
+    frameFwd: "Neste bilde",
+    back1: "1 sekund tilbake",
+    fwd1: "1 sekund frem",
+    back01: "0,1 sekund tilbake",
+    fwd01: "0,1 sekund frem",
+    goTo: "Gå til tid (m:ss.mmm)",
+    shows: (a: string, b: string) => `Viser ${a} – ${b}`,
     loading: "Laster …",
     loadFail: "Kunne ikke laste filen. Last siden på nytt.",
     error: "Noe gikk galt. Prøv igjen.",
@@ -102,6 +114,18 @@ const STR = {
     videoHint: "Pause the video where you want to comment, then click the frame",
     videoFail: "Your browser cannot play this video. Try Safari or Chrome, or ask the sender to upload an MP4 (H.264).",
     timeline: "Timeline",
+    volume: "Volume",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    zoomReset: "Whole video",
+    frameBack: "Previous frame",
+    frameFwd: "Next frame",
+    back1: "Back 1 second",
+    fwd1: "Forward 1 second",
+    back01: "Back 0.1 second",
+    fwd01: "Forward 0.1 second",
+    goTo: "Go to time (m:ss.mmm)",
+    shows: (a: string, b: string) => `Showing ${a} – ${b}`,
     loading: "Loading …",
     loadFail: "Could not load the file. Reload the page.",
     error: "Something went wrong. Try again.",
@@ -142,11 +166,17 @@ const STR = {
   let video: HTMLVideoElement | null = null;
   let bar: HTMLElement | null = null;
   let pinKey = "";
+  let listHost: HTMLElement = side;
 
   const fmt = (t: number) => {
     const s = Math.max(0, Math.floor(t));
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
     return h ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
+  };
+  // m:ss.mmm
+  const fmtMs = (t: number) => {
+    const ms = Math.max(0, Math.round(t * 1000));
+    return `${fmt(Math.floor(ms / 1000))}.${String(ms % 1000).padStart(3, "0")}`;
   };
   const timeOf = (n: Note) => n.time_sec ?? 0;
   const duration = () => (video && isFinite(video.duration) && video.duration > 0 ? video.duration : 0);
@@ -177,7 +207,7 @@ const STR = {
       }
       const r = wrap.getBoundingClientRect();
       draft = { page: n, x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) };
-      if (video) draft.t = Math.round(video.currentTime * 100) / 100;
+      if (video) draft.t = Math.round(video.currentTime * 1000) / 1000;
       setAdding(false);
       renderAll();
     });
@@ -227,6 +257,10 @@ const STR = {
   }
 
   // ---------- Video ----------
+  let frameDur = 1 / 30; // oppdateres av avspillingen når nettleseren kan fortelle bildefrekvensen
+  let viewStart = 0;
+  let viewEnd = 0; // 0 = hele videoen
+
   function togglePlay() {
     if (!video) return;
     if (video.paused) { void video.play().catch(() => {}); } else video.pause();
@@ -236,6 +270,51 @@ const STR = {
     if (!video) return;
     const dur = duration();
     video.currentTime = Math.max(0, dur ? Math.min(dur, t) : t);
+  }
+
+  // Hopp i trinn (bilde, 0,1 s, 1 s). Pauser først, så man lander på nøyaktig bilde.
+  function step(delta: number) {
+    if (!video) return;
+    video.pause();
+    seek(Math.round((video.currentTime + delta) * 1000) / 1000);
+  }
+
+  const view = () => {
+    const dur = duration();
+    if (!dur) return { a: 0, b: 1 };
+    if (!viewEnd || viewEnd - viewStart >= dur) return { a: 0, b: dur };
+    return { a: viewStart, b: viewEnd };
+  };
+  const pctOf = (t: number) => {
+    const { a, b } = view();
+    return ((t - a) / (b - a)) * 100;
+  };
+
+  // Zoom rundt et tidspunkt: faktor > 1 zoomer inn
+  function zoom(factor: number, around: number) {
+    const dur = duration();
+    if (!dur) return;
+    const { a, b } = view();
+    const span = Math.min(dur, Math.max(0.2, (b - a) / factor));
+    const rel = b > a ? (around - a) / (b - a) : 0.5;
+    let na = around - rel * span;
+    na = Math.max(0, Math.min(dur - span, na));
+    viewStart = na;
+    viewEnd = na + span;
+    if (span >= dur) { viewStart = 0; viewEnd = 0; }
+    renderTrack();
+  }
+
+  // Holder avspillingsmarkøren synlig når man er zoomet inn
+  function follow() {
+    if (!video || !viewEnd) return false;
+    const t = video.currentTime;
+    const span = viewEnd - viewStart;
+    if (t >= viewStart && t <= viewEnd) return false;
+    const dur = duration();
+    viewStart = Math.max(0, Math.min(dur - span, t - span * 0.2));
+    viewEnd = viewStart + span;
+    return true;
   }
 
   async function showVideo() {
@@ -255,19 +334,51 @@ const STR = {
     });
     v.onerror = null;
     video = v;
+    // Kommentarer vises i sidepanelet ved siden av videoen (under videoen på mobil), ikke som en flytende lapp
+    side.textContent = "";
+    side.classList.add("vid");
+    listHost = document.createElement("div");
+    side.appendChild(sheet);
+    side.appendChild(listHost);
     addPage(1, v, box);
     // Vis første bildet i stedet for en svart rute
     if (v.currentTime === 0) v.currentTime = 0.001;
+    // Finn bildefrekvensen ved å se på tiden mellom bilder under avspilling
+    const rvfc = (v as unknown as { requestVideoFrameCallback?: (cb: (now: number, m: { mediaTime: number }) => void) => void }).requestVideoFrameCallback;
+    if (rvfc) {
+      let last = -1;
+      const tick = (_n: number, m: { mediaTime: number }) => {
+        const dt = m.mediaTime - last;
+        if (last >= 0 && dt > 0.004 && dt < 0.1 && !v.paused) frameDur = Math.min(frameDur === 1 / 30 ? 1 : frameDur, Math.round(dt * 10000) / 10000);
+        last = m.mediaTime;
+        rvfc.call(v, tick);
+      };
+      rvfc.call(v, tick);
+    }
     bar = document.createElement("div");
     bar.className = "vbar";
     bar.innerHTML = `<div class="vrow">
         <button type="button" class="vbtn" data-v="play"></button>
-        <span class="vtime"><span data-v="cur">0:00</span> / <span data-v="dur">0:00</span></span>
+        <button type="button" class="vbtn s" data-v="s-1" aria-label="${L.back1}" title="${L.back1}">−1s</button>
+        <button type="button" class="vbtn s" data-v="s-.1" aria-label="${L.back01}" title="${L.back01}">−.1</button>
+        <button type="button" class="vbtn s" data-v="f-1" aria-label="${L.frameBack}" title="${L.frameBack} (←)">◀|</button>
+        <button type="button" class="vbtn s" data-v="f1" aria-label="${L.frameFwd}" title="${L.frameFwd} (→)">|▶</button>
+        <button type="button" class="vbtn s" data-v="s.1" aria-label="${L.fwd01}" title="${L.fwd01}">+.1</button>
+        <button type="button" class="vbtn s" data-v="s1" aria-label="${L.fwd1}" title="${L.fwd1}">+1s</button>
+        <span class="vtime"><input class="vcur" data-v="cur" inputmode="decimal" autocomplete="off" aria-label="${L.goTo}" title="${L.goTo}" value="0:00.000"> / <span data-v="dur">0:00.000</span></span>
         <span class="vgrow"></span>
         <button type="button" class="vbtn" data-v="mute"></button>
+        <input type="range" class="vvol" data-v="vol" min="0" max="1" step="0.01" value="1" aria-label="${L.volume}" title="${L.volume}">
+      </div>
+      <div class="vzoom">
+        <button type="button" class="vbtn s" data-v="zout" aria-label="${L.zoomOut}" title="${L.zoomOut}">−</button>
+        <button type="button" class="vbtn s" data-v="zin" aria-label="${L.zoomIn}" title="${L.zoomIn}">+</button>
+        <button type="button" class="vbtn s" data-v="zall">${L.zoomReset}</button>
+        <span class="vspan" data-v="span" aria-live="polite"></span>
       </div>
       <div class="vtrack" role="slider" tabindex="0" aria-label="${L.timeline}" aria-valuemin="0" aria-valuemax="${Math.floor(duration())}" aria-valuenow="0">
         <div class="vline"><div class="vfill"></div></div>
+        <div class="vticks"></div>
         <div class="vhead"></div>
         <div class="vmarks"></div>
       </div>`;
@@ -275,24 +386,28 @@ const STR = {
     const track = bar.querySelector<HTMLElement>(".vtrack")!;
     const playBtn = bar.querySelector<HTMLButtonElement>('[data-v="play"]')!;
     const muteBtn = bar.querySelector<HTMLButtonElement>('[data-v="mute"]')!;
+    const curIn = bar.querySelector<HTMLInputElement>('[data-v="cur"]')!;
+    const volIn = bar.querySelector<HTMLInputElement>('[data-v="vol"]')!;
     const ICON_PLAY = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>`;
     const ICON_PAUSE = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>`;
     const ICON_SOUND = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
     const ICON_MUTED = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
     const sync = () => {
-      const dur = duration();
       const t = v.currentTime;
-      const pct = dur ? Math.min(100, (t / dur) * 100) : 0;
+      const moved = follow();
+      const pct = Math.max(0, Math.min(100, pctOf(t)));
       bar!.querySelector<HTMLElement>(".vfill")!.style.width = `${pct}%`;
       bar!.querySelector<HTMLElement>(".vhead")!.style.left = `${pct}%`;
-      bar!.querySelector('[data-v="cur"]')!.textContent = fmt(t);
-      bar!.querySelector('[data-v="dur"]')!.textContent = fmt(dur);
+      if (document.activeElement !== curIn) curIn.value = fmtMs(t);
+      bar!.querySelector('[data-v="dur"]')!.textContent = fmtMs(duration());
       track.setAttribute("aria-valuenow", String(Math.floor(t)));
-      track.setAttribute("aria-valuetext", fmt(t));
+      track.setAttribute("aria-valuetext", fmtMs(t));
       playBtn.innerHTML = v.paused ? ICON_PLAY : ICON_PAUSE;
       playBtn.setAttribute("aria-label", v.paused ? L.play : L.pause);
-      muteBtn.innerHTML = v.muted ? ICON_MUTED : ICON_SOUND;
-      muteBtn.setAttribute("aria-label", v.muted ? L.unmute : L.mute);
+      muteBtn.innerHTML = v.muted || v.volume === 0 ? ICON_MUTED : ICON_SOUND;
+      volIn.value = String(v.muted ? 0 : v.volume);
+      muteBtn.setAttribute("aria-label", v.muted || v.volume === 0 ? L.unmute : L.mute);
+      if (moved) renderTrack();
       renderPins();
     };
     v.addEventListener("timeupdate", sync);
@@ -300,15 +415,40 @@ const STR = {
     v.addEventListener("pause", sync);
     v.addEventListener("seeked", sync);
     v.addEventListener("volumechange", sync);
-    v.addEventListener("durationchange", () => { sync(); renderMarks(); });
+    v.addEventListener("durationchange", () => { sync(); renderTrack(); });
     v.addEventListener("play", () => { if (adding) { setAdding(false); renderAll(); } });
+    // Under avspilling oppdateres markøren hver bildeflate, ikke bare 4 ganger i sekundet
+    let raf = 0;
+    const loop = () => { sync(); raf = v.paused ? 0 : requestAnimationFrame(loop); };
+    v.addEventListener("play", () => { if (!raf) raf = requestAnimationFrame(loop); });
     playBtn.addEventListener("click", togglePlay);
-    muteBtn.addEventListener("click", () => { v.muted = !v.muted; });
-    // Dra eller klikk på tidslinjen for å hoppe
+    muteBtn.addEventListener("click", () => { if (v.volume === 0) { v.volume = 1; v.muted = false; } else v.muted = !v.muted; });
+    volIn.addEventListener("input", () => { const x = Number(volIn.value); v.volume = x; v.muted = x === 0; });
+    bar.querySelectorAll<HTMLButtonElement>("[data-v]").forEach((b) => {
+      const k = b.dataset.v!;
+      if (/^s-?[.\d]+$/.test(k)) b.addEventListener("click", () => step(parseFloat(k.slice(1))));
+      else if (/^f-?\d+$/.test(k)) b.addEventListener("click", () => step(parseInt(k.slice(1), 10) * frameDur));
+      else if (k === "zin") b.addEventListener("click", () => zoom(2, v.currentTime));
+      else if (k === "zout") b.addEventListener("click", () => zoom(0.5, v.currentTime));
+      else if (k === "zall") b.addEventListener("click", () => { viewStart = 0; viewEnd = 0; renderTrack(); });
+    });
+    // Skriv inn en tid direkte: 1:23.456, 83.456 eller 83
+    const parseTime = (txt: string) => {
+      const m = txt.trim().replace(",", ".").match(/^(?:(\d+):)?(?:(\d+):)?(\d+(?:\.\d+)?)$/);
+      if (!m) return null;
+      const parts = txt.trim().split(":").length;
+      const a = Number(m[1] ?? 0), b = Number(m[2] ?? 0), c = Number(m[3]);
+      return parts === 3 ? a * 3600 + b * 60 + c : parts === 2 ? a * 60 + (m[2] ? b : c) : c;
+    };
+    curIn.addEventListener("focus", () => { v.pause(); curIn.select(); });
+    curIn.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { const t = parseTime(curIn.value); if (t != null) seek(t); curIn.blur(); } else if (e.key === "Escape") curIn.blur(); });
+    curIn.addEventListener("blur", () => { curIn.value = fmtMs(v.currentTime); });
+    // Dra eller klikk på tidslinjen for å hoppe. Er man zoomet inn, blir dra-bevegelsen tilsvarende finere.
     let dragging = false;
     const at = (e: PointerEvent) => {
       const r = track.getBoundingClientRect();
-      seek(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * duration());
+      const { a, b } = view();
+      seek(a + Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * (b - a));
     };
     track.addEventListener("pointerdown", (e) => {
       if ((e.target as HTMLElement).closest(".mark")) return;
@@ -320,39 +460,62 @@ const STR = {
     const stop = () => { dragging = false; };
     track.addEventListener("pointerup", stop);
     track.addEventListener("pointercancel", stop);
+    // Rull over tidslinjen for å zoome rundt musepekeren
+    track.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const r = track.getBoundingClientRect();
+      const { a, b } = view();
+      zoom(e.deltaY < 0 ? 1.5 : 1 / 1.5, a + ((e.clientX - r.left) / r.width) * (b - a));
+    }, { passive: false });
     track.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") { seek(v.currentTime - 5); e.preventDefault(); }
-      else if (e.key === "ArrowRight") { seek(v.currentTime + 5); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { step(e.shiftKey ? -1 : -frameDur); e.preventDefault(); }
+      else if (e.key === "ArrowRight") { step(e.shiftKey ? 1 : frameDur); e.preventDefault(); }
     });
     sync();
-    renderMarks();
+    renderTrack();
   }
 
-  // Piler på tidslinjen: én per lapp, på sekundet lappen gjelder
-  function renderMarks() {
+  // Linjal og piler på tidslinjen: én pil per lapp, på sekundet lappen gjelder
+  const NICE = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600];
+  function renderTrack() {
     const host = bar?.querySelector<HTMLElement>(".vmarks");
-    if (!host) return;
+    const ticks = bar?.querySelector<HTMLElement>(".vticks");
+    if (!host || !ticks) return;
     const dur = duration();
     host.textContent = "";
+    ticks.textContent = "";
     if (!dur) return;
+    const { a, b } = view();
+    const span = bar!.querySelector<HTMLElement>('[data-v="span"]')!;
+    span.textContent = viewEnd ? L.shows(fmtMs(a), fmtMs(b)) : "";
+    const stepT = NICE.find((x) => (b - a) / x <= 8) ?? 3600;
+    for (let t = Math.ceil(a / stepT) * stepT; t <= b + 1e-9; t += stepT) {
+      const el = document.createElement("div");
+      el.className = "tick";
+      el.style.left = `${pctOf(t)}%`;
+      el.innerHTML = `<i></i><span>${stepT < 1 ? fmtMs(t) : fmt(t)}</span>`;
+      ticks.appendChild(el);
+    }
     const add = (t: number, cls: string, label: string, onClick?: () => void, title?: string) => {
-      const b = document.createElement(onClick ? "button" : "div");
-      b.className = `mark ${cls}`;
-      b.style.left = `${Math.min(100, (t / dur) * 100)}%`;
-      b.innerHTML = `<svg viewBox="0 0 16 20" aria-hidden="true"><path d="M8 1 15 10H11v9H5v-9H1z"/></svg><span>${label}</span>`;
-      if (title) b.setAttribute("aria-label", title);
+      if (t < a - 1e-6 || t > b + 1e-6) return;
+      const el = document.createElement(onClick ? "button" : "div");
+      el.className = `mark ${cls}`;
+      el.style.left = `${pctOf(t)}%`;
+      el.innerHTML = `<svg viewBox="0 0 16 20" aria-hidden="true"><path d="M8 1 15 10H11v9H5v-9H1z"/></svg><span>${label}</span>`;
+      if (title) el.setAttribute("aria-label", title);
       if (onClick) {
-        (b as HTMLButtonElement).type = "button";
-        b.addEventListener("click", (e) => { e.stopPropagation(); onClick(); });
+        (el as HTMLButtonElement).type = "button";
+        el.addEventListener("click", (e) => { e.stopPropagation(); onClick(); });
       }
-      host.appendChild(b);
+      host.appendChild(el);
     };
     notes.forEach((n) => {
       if (n.time_sec == null) return;
-      add(timeOf(n), `${n.status === "resolved" ? "done" : ""}${openId === n.id ? " active" : ""}`, String(numberOf(n)), () => select(n.id), `${L.at(fmt(timeOf(n)))}: ${n.body}`);
+      add(timeOf(n), `${n.status === "resolved" ? "done" : ""}${openId === n.id ? " active" : ""}`, String(numberOf(n)), () => select(n.id), `${L.at(fmtMs(timeOf(n)))}: ${n.body}`);
     });
     if (draft?.t != null) add(draft.t, "draft", "+");
   }
+  const renderMarks = renderTrack;
 
   // ---------- Tegn ----------
   const PIN = `<svg viewBox="0 0 26 32" aria-hidden="true"><path d="M13 1C6.4 1 1 6.1 1 12.6 1 21 13 31 13 31s12-10 12-18.4C25 6.1 19.6 1 13 1z"/></svg>`;
@@ -396,18 +559,18 @@ const STR = {
     const count = (t: "open" | "resolved") => notes.filter((n) => tabOf(n) === t).length;
     const shown = notes.filter((n) => tabOf(n) === tab);
     if (kind === "video") shown.sort((a, b) => timeOf(a) - timeOf(b));
-    side.innerHTML = `<div class="tabs" role="tablist">
+    listHost.innerHTML = `<div class="tabs" role="tablist">
         <button role="tab" data-tab="open" aria-selected="${tab === "open"}">${L.active(count("open"))}</button>
         <button role="tab" data-tab="resolved" aria-selected="${tab === "resolved"}">${L.done(count("resolved"))}</button>
       </div>
       ${shown.length ? `<ul>${shown.map((n) => `<li><button class="item${openId === n.id ? " active" : ""}" data-id="${n.id}">
           <span class="num${n.status === "resolved" ? " done" : ""}">${numberOf(n)}</span>
-          <span class="who"><b>${esc(n.author_name)}</b>${kind === "pdf" && n.page_no ? `<small>${L.page(n.page_no)}</small>` : ""}${kind === "video" && n.time_sec != null ? `<small class="tc">${fmt(timeOf(n))}</small>` : ""}</span>
+          <span class="who"><b>${esc(n.author_name)}</b>${kind === "pdf" && n.page_no ? `<small>${L.page(n.page_no)}</small>` : ""}${kind === "video" && n.time_sec != null ? `<small class="tc">${fmtMs(timeOf(n))}</small>` : ""}</span>
           <span class="txt">${esc(n.body)}</span>
           <span class="tags"><span class="tag ${n.priority}">${L.prio[n.priority]}</span>${n.status === "in_progress" ? `<span class="badge">${L.inProgress}</span>` : ""}${n.round > (session?.roundsIncluded ?? 99) ? `<span class="badge">${L.extra}</span>` : ""}</span>
         </button></li>`).join("")}</ul>` : `<p class="empty">${tab === "open" ? L.empty : L.noneDone}</p>`}`;
-    side.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab as typeof tab; renderAll(); }));
-    side.querySelectorAll<HTMLButtonElement>("button.item").forEach((b) => b.addEventListener("click", () => select(b.dataset.id!, true)));
+    listHost.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab as typeof tab; renderAll(); }));
+    listHost.querySelectorAll<HTMLButtonElement>("button.item").forEach((b) => b.addEventListener("click", () => select(b.dataset.id!, true)));
   }
 
   function renderSheet() {
@@ -420,7 +583,7 @@ const STR = {
     sheet.hidden = false;
     sheet.className = "sheet";
     sheet.innerHTML = `<div class="head"><span class="tag ${n.priority}">${L.prio[n.priority]}</span>
-        <span class="meta">${esc(n.author_name)}${mine ? ` (${L.you})` : ""} · ${L.round(n.round)}${extra ? ` · ${L.extra}` : ""}${kind === "pdf" && n.page_no ? ` · ${L.page(n.page_no)}` : ""}${kind === "video" && n.time_sec != null ? ` · ${L.at(fmt(timeOf(n)))}` : ""}</span>
+        <span class="meta">${esc(n.author_name)}${mine ? ` (${L.you})` : ""} · ${L.round(n.round)}${extra ? ` · ${L.extra}` : ""}${kind === "pdf" && n.page_no ? ` · ${L.page(n.page_no)}` : ""}${kind === "video" && n.time_sec != null ? ` · ${L.at(fmtMs(timeOf(n)))}` : ""}</span>
         <button class="x" data-act="close" aria-label="${L.close}">×</button></div>
       <p class="body">${esc(n.body)}</p>
       ${n.status !== "open" ? `<p class="state">${n.status === "resolved" ? L.resolved : L.inProgress}</p>` : ""}
@@ -461,7 +624,7 @@ const STR = {
     sheet.hidden = false;
     sheet.className = "sheet editor";
     sheet.innerHTML = `<form>
-      ${draft.t != null ? `<p class="meta at">${L.at(fmt(draft.t))}</p>` : ""}
+      ${draft.t != null ? `<p class="meta at">${L.at(fmtMs(draft.t))}</p>` : ""}
       ${askName ? `<label class="name"><span>${L.name}</span><input id="pt-name" maxlength="80" autocomplete="name" placeholder="${L.namePh}" value="${esc(myName)}" required></label>` : ""}
       <label class="sr" for="pt-body">${L.placeholder}</label>
       <textarea id="pt-body" rows="3" maxlength="2000" placeholder="${L.placeholder}" required></textarea>
@@ -552,10 +715,12 @@ const STR = {
     if (t && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName)) return;
     if (t?.isContentEditable || t?.getAttribute("role") === "slider") return;
     if (e.key === " " || e.key === "k") { togglePlay(); e.preventDefault(); }
-    else if (e.key === "ArrowLeft") { video.pause(); seek(video.currentTime - 1); e.preventDefault(); }
-    else if (e.key === "ArrowRight") { video.pause(); seek(video.currentTime + 1); e.preventDefault(); }
-    else if (e.key === ",") { video.pause(); seek(video.currentTime - 1 / 30); }
-    else if (e.key === ".") { video.pause(); seek(video.currentTime + 1 / 30); }
+    else if (e.key === "ArrowLeft") { step(e.shiftKey ? -1 : -frameDur); e.preventDefault(); }
+    else if (e.key === "ArrowRight") { step(e.shiftKey ? 1 : frameDur); e.preventDefault(); }
+    else if (e.key === ",") step(-0.1);
+    else if (e.key === ".") step(0.1);
+    else if (e.key === "+" || e.key === "=") zoom(2, video.currentTime);
+    else if (e.key === "-") zoom(0.5, video.currentTime);
   });
   addEventListener("keydown", (e) => { if (e.key === "Escape") { if (adding) setAdding(false); else if (draft) draft = null; else openId = null; renderAll(); } });
 

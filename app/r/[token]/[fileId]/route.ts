@@ -92,11 +92,24 @@ body{display:flex;flex-direction:column;background:#FFFDF2;color:#000;font:14px/
 .vbtn{width:34px;height:34px;display:inline-grid;place-items:center;border-radius:50%;border:1.5px solid #000;background:#000;color:#FFFDF2;cursor:pointer;padding:0}
 .vbtn[data-v="mute"]{background:transparent;color:#000}
 .vtime{font:600 13px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.vtrack{position:relative;height:50px;margin:6px 8px 0;cursor:pointer;touch-action:none;outline-offset:6px}
+.vtrack{position:relative;height:72px;margin:6px 8px 0;cursor:pointer;touch-action:none;outline-offset:6px}
 .vline{position:absolute;left:0;right:0;top:0;height:8px;border-radius:4px;background:#d9d8cf;border:1px solid #000;overflow:hidden}
 .vfill{height:100%;width:0;background:#1D4ED8}
 .vhead{position:absolute;top:-3px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:#000;pointer-events:none}
-.vmarks{position:absolute;left:0;right:0;top:10px;height:40px}
+.vmarks{position:absolute;left:0;right:0;top:30px;height:40px}
+.vticks{position:absolute;left:0;right:0;top:10px;height:18px;pointer-events:none}
+.tick{position:absolute;top:0;width:0}
+.tick i{position:absolute;left:0;top:0;height:5px;border-left:1px solid #555}
+.tick span{position:absolute;left:0;top:6px;transform:translateX(-50%);font:10px/1 system-ui,sans-serif;color:#3a3a36;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vzoom{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.vspan{font-size:12px;color:#3a3a36;font-variant-numeric:tabular-nums}
+.vbtn.s{width:auto;min-width:34px;height:28px;padding:0 8px;border-radius:999px;background:transparent;color:#000;font:600 12px/1 system-ui,sans-serif;white-space:nowrap}
+.vbtn.s:hover{background:#FFE9A8}
+.vrow{flex-wrap:wrap}
+.side.vid .sheet{position:static;transform:none;left:auto;bottom:auto;width:auto;max-height:none;box-shadow:none;border:0;border-bottom:1.5px solid #000;border-radius:0;padding:12px 16px}
+.vvol{width:90px;accent-color:#000;cursor:pointer}
+.vcur{font:600 13px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;width:8.2ch;border:1px solid transparent;border-radius:6px;padding:4px 2px;background:transparent;color:#000}
+.vcur:hover,.vcur:focus{border-color:#000;background:#fff}
 .mark{all:unset;box-sizing:border-box;position:absolute;top:0;width:24px;height:36px;margin-left:-12px;cursor:pointer;display:block;text-align:center}
 div.mark{cursor:default;pointer-events:none}
 .mark svg{display:block;width:16px;height:20px;margin:0 auto}
