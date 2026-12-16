@@ -22,6 +22,14 @@ const PAGES = [
 
 const fileOf = (path) => `public${path}.html`;
 
+// Strukturerte data (FAQPage) bygget av spørsmålene i seksjonen, så de alltid stemmer med siden.
+function faqLd(html) {
+  const txt = (x) => x.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+  const items = [...section(html, "faq").matchAll(/<summary>([\s\S]*?)<\/summary>\s*<p>([\s\S]*?)<\/p>/g)].map((m) => ({
+    "@type": "Question", name: txt(m[1]), acceptedAnswer: { "@type": "Answer", text: txt(m[2]) } }));
+  return `  <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: items })}</script>\n`;
+}
+
 function section(html, cls) {
   const m = html.match(new RegExp(`\\s*<!-- [^>]*-->\\s*<section class="${cls}"[\\s\\S]*?</section>`));
   if (!m) throw new Error(`Fant ikke seksjonen ${cls}`);
@@ -59,6 +67,7 @@ for (const lang of ["nb", "en"]) {
       .replace(/<link rel="alternate" hreflang="en" href="[^"]*">/, `<link rel="alternate" hreflang="en" href="${SITE}${p.en}">`)
       .replace(/<link rel="canonical"[^>]*>\n?/, "")
       .replace(/(<link rel="alternate" hreflang="en"[^>]*>)/, `$1\n  <link rel="canonical" href="${SITE}${p[lang]}">`)
+      .replace(/ *<script type="application\/ld\+json">[\s\S]*?<\/script>\n/, p.sections.includes("faq") ? faqLd(index) : "")
       .replace('href="favicon.svg"', 'href="/favicon.svg"')
       .replace('href="styles.css"', 'href="/styles.css"')
       .replace(/<a class="logo" href="[^"]*" aria-label="[^"]*">/, `<a class="logo" href="${lang === "en" ? "/en" : "/"}" aria-label="${lang === "en" ? "Pintrail, home" : "Pintrail, til forsiden"}">`)

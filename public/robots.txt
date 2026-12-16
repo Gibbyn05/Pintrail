@@ -7,5 +7,10 @@ Disallow: /v/
 Disallow: /r/
 Disallow: /api/
 Disallow: /invitasjon/
+Disallow: /login
+Disallow: /signup
+Disallow: /betalt
+Disallow: /auth/
+Disallow: /lang
 
 Sitemap: https://pintrail.io/sitemap.xml
