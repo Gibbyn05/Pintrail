@@ -22,8 +22,8 @@ Slik sitter lappene fast: hver lapp lagrer CSS-velger, tekstavtrykk (med 30 tegn
 
 ## Oppsett
 
-1. **Supabase:** lag et prosjekt på supabase.com. Kjør `supabase/migrations/0001_init.sql` i SQL Editor (eller `npx supabase db push`). Den lager tabeller, tilgangsregler (RLS) og tre private lagringsbøtter.
-   Kjør deretter de nyere filene i `supabase/migrations/` i rekkefølge (0002 og utover). `0008_review_features.sql` gir passordbeskyttede testsider, skisser og PDF til gjennomgang, tre statuser (åpen, under arbeid, rettet) og tildeling av lapper. Passord til testsider krypteres med `PINTRAIL_SECRET` (valgfri, ellers brukes `SUPABASE_SERVICE_ROLE_KEY`). Bytter du hemmeligheten, må passordene legges inn på nytt.
+1. **Supabase:** lag et prosjekt på supabase.com. Kjør `supabase/migrations/20261201000001_init.sql` i SQL Editor (eller `npx supabase db push`). Den lager tabeller, tilgangsregler (RLS) og tre private lagringsbøtter.
+   Kjør deretter de nyere filene i `supabase/migrations/` i rekkefølge (0002 og utover). `20261201000008_review_features.sql` gir passordbeskyttede testsider, skisser og PDF til gjennomgang, tre statuser (åpen, under arbeid, rettet) og tildeling av lapper. Passord til testsider krypteres med `PINTRAIL_SECRET` (valgfri, ellers brukes `SUPABASE_SERVICE_ROLE_KEY`). Bytter du hemmeligheten, må passordene legges inn på nytt.
 2. **Auth i Supabase:** under Authentication → URL Configuration, sett Site URL til adressen appen kjører på og legg til `https://DITT-DOMENE/auth/confirm` som redirect-URL.
 3. **Resend:** verifiser domenet du sender fra, og lag en API-nøkkel.
 4. **Miljøvariabler:** kopier `.env.example` til `.env.local` (lokalt) eller legg dem inn i Vercel.
@@ -31,7 +31,7 @@ Slik sitter lappene fast: hver lapp lagrer CSS-velger, tekstavtrykk (med 30 tegn
 
 ## Betaling (Stripe)
 
-Abonnementene Solo og Byrå betales med Stripe Checkout, og Stripes kundeportal brukes til å bytte plan, endre kort og si opp. Kjør `supabase/migrations/0009_stripe.sql` først.
+Abonnementene Solo og Byrå betales med Stripe Checkout, og Stripes kundeportal brukes til å bytte plan, endre kort og si opp. Kjør `supabase/migrations/20261201000009_stripe.sql` først.
 
 1. **Priser:** `STRIPE_SECRET_KEY=sk_test_… node scripts/stripe-setup.mjs` lager produktene og prisene (199 og 499 kr/mnd, 20 % rabatt årlig). Appen finner dem på «lookup key» (`pintrail_solo_month` osv.), så ingen pris-ID-er skal kopieres. Kjør skriptet på nytt med `sk_live_…` når du går live.
 2. **Miljøvariabler (Vercel):** `STRIPE_SECRET_KEY` og `STRIPE_WEBHOOK_SECRET`.

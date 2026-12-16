@@ -75,7 +75,7 @@ export default async function AdminPage() {
 
       <h2>Ventelisten ({waitRows.length})</h2>
       {wait.error ? (
-        <p className="muted">Kunne ikke lese ventelisten: {wait.error.message}. Er migrasjonen 0012_waitlist.sql kjørt?</p>
+        <p className="muted">Kunne ikke lese ventelisten: {wait.error.message}. Er migrasjonen 20261216120859_waitlist.sql kjørt?</p>
       ) : (
         <div style={{ overflowX: "auto", marginBottom: 36 }}>
           <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 14 }}>

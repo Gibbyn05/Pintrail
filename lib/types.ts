@@ -8,13 +8,13 @@ export type Profile = {
   studio_name: string;
   logo_path: string | null;
   language: Lang;
-  // Fra 0002_plans_teams.sql (mangler før databaseoppdateringen er kjørt)
+  // Fra 20261201000002_plans_teams.sql (mangler før databaseoppdateringen er kjørt)
   plan?: "free" | "solo" | "byra";
   plan_renews_at?: string | null;
   custom_domain?: string | null;
   custom_domain_verified?: boolean;
   inbox_seen_at?: string | null;
-  // Fra 0009_stripe.sql
+  // Fra 20261201000009_stripe.sql
   stripe_customer_id?: string | null;
   stripe_subscription_id?: string | null;
 };
@@ -37,12 +37,12 @@ export type Project = {
   last_reminder_at: string | null;
   reminder_days: number;
   created_at: string;
-  // Fra 0004_progress_inbox.sql (mangler før databaseoppdateringen er kjørt)
+  // Fra 20261201000004_progress_inbox.sql (mangler før databaseoppdateringen er kjørt)
   phase?: number;
   phase_due?: string | null;
   launch_date?: string | null;
   messages_read_at?: string | null;
-  // Fra 0011_project_folders.sql
+  // Fra 20261215232244_project_folders.sql
   folder_id?: string | null;
 };
 
@@ -111,7 +111,7 @@ export type Comment = {
   screenshot_path: string | null;
   created_at: string;
   resolved_at: string | null;
-  // Fra 0008_review_features.sql
+  // Fra 20261201000008_review_features.sql
   assigned_to?: string | null;
   file_id?: string | null;
   page_no?: number | null;

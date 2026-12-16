@@ -15,7 +15,7 @@ export type Workspace = {
   profile: Profile; // eierens profil
   plan: Plan;
   limits: Limits;
-  ready: boolean; // false til databaseoppdateringen (0002_plans_teams.sql) er kjørt
+  ready: boolean; // false til databaseoppdateringen (20261201000002_plans_teams.sql) er kjørt
 };
 
 export const getWorkspace = cache(async (): Promise<Workspace> => {
