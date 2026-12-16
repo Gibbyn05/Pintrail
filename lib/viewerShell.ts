@@ -46,10 +46,10 @@ e.respondWith(body.then(b=>fetch(to,{method:r.method,headers:r.headers,body:b,cr
   });
 }
 
-export function shell(name: string, src: string, scope: string) {
+export function shell(name: string, src: string, scope: string, icon = "") {
   const title = attr(`${name} · Pintrail`);
   return new Response(
-    `<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title>
+    `<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title>${icon}
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#FFFDF2;color:#000;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .wrap{display:grid;grid-template-columns:340px 1fr;height:100%}

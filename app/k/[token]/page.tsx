@@ -19,6 +19,15 @@ import type { Approval, ChecklistItem, Comment, Message } from "@/lib/types";
 
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
 
+// Faneikonet er selgerens logo når den finnes (Solo/Byrå), ellers Pintrail-ikonet fra rotoppsettet.
+export async function generateMetadata(props: PageProps<"/k/[token]">): Promise<Metadata> {
+  const { token } = await props.params;
+  const found = await projectByToken(token);
+  if (!found || found.role !== "client") return {};
+  const logo = await logoUrl((await ownerProfile(found.project.owner_id)).logo_path);
+  return logo ? { icons: { icon: logo, apple: logo } } : {};
+}
+
 export default async function ClientPortal(props: PageProps<"/k/[token]">) {
   const { token } = await props.params;
   const found = await projectByToken(token);

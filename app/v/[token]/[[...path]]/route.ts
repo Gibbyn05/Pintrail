@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
-import { projectByToken } from "@/lib/data";
+import { projectByToken, ownerProfile, logoUrl } from "@/lib/data";
 import { env } from "@/lib/env";
+import { faviconTags } from "@/lib/favicon";
 import { sameSite } from "@/lib/viewer";
 import { stagingAuthHeader } from "@/lib/secrets";
 import { RAW, SW_FILE, early, serviceWorker, shell } from "@/lib/viewerShell";
@@ -49,7 +50,8 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
     const inner = new URL(req.nextUrl.pathname, env.viewerUrl());
     inner.search = req.nextUrl.search;
     inner.searchParams.set("pintrail_frame", "1");
-    return remember(shell(p.name, inner.pathname + inner.search, `/v/${token}/`), token, reqHost, viewer.host);
+    const icon = faviconTags(await logoUrl((await ownerProfile(p.owner_id)).logo_path));
+    return remember(shell(p.name, inner.pathname + inner.search, `/v/${token}/`, icon), token, reqHost, viewer.host);
   }
 
   // Siden som skal vises: samme nettsted, stien fra visnings-URL-en.
@@ -253,7 +255,7 @@ function attr(s: string) {
 
 function page(status: number, title: string, text: string) {
   return new Response(
-    `<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title} · Pintrail</title>
+    `<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title} · Pintrail</title>${faviconTags()}
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FFFDF2;color:#000;font:16px/1.5 system-ui,sans-serif}div{max-width:440px;padding:24px;text-align:center}h1{font-size:24px;margin:0 0 8px}</style></head>
 <body><div><h1>${title}</h1><p>${text}</p></div></body></html>`,
     { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } },

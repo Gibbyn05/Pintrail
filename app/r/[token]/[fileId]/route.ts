@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
 import { admin } from "@/lib/supabase/admin";
 import { badgeText, badgeUrl } from "@/lib/badge";
-import { projectByToken, ownerProfile } from "@/lib/data";
+import { projectByToken, ownerProfile, logoUrl } from "@/lib/data";
 import { env } from "@/lib/env";
+import { faviconTags } from "@/lib/favicon";
 import type { ReviewFile } from "@/lib/types";
 
 // Gjennomgang av en skisse eller PDF: kunden (eller selgeren) klikker på filen og skriver lapper.
@@ -27,9 +28,10 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/r/[token]/[file
   const profile = await ownerProfile(p.owner_id);
   const back = role === "client" ? `${env.appUrl()}/k/${token}` : `${env.appUrl()}/dashboard/projects/${p.id}/skisser`;
   const studio = profile.studio_name || "Pintrail";
+  const icon = faviconTags(await logoUrl(profile.logo_path));
 
   return new Response(
-    `<!doctype html><html lang="${en ? "en" : "nb"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(f.name)} · ${esc(studio)}</title>
+    `<!doctype html><html lang="${en ? "en" : "nb"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(f.name)} · ${esc(studio)}</title>${icon}
 <style>${CSS}</style></head>
 <body>
 <header class="top">
@@ -53,7 +55,7 @@ ${profile.branding ? `<footer class="made"><a href="${esc(badgeUrl(en ? "en" : "
 
 function page(status: number, title: string, text: string) {
   return new Response(
-    `<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title} · Pintrail</title>
+    `<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title} · Pintrail</title>${faviconTags()}
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FFFDF2;color:#000;font:16px/1.5 system-ui,sans-serif}div{max-width:440px;padding:24px;text-align:center}h1{font-size:24px;margin:0 0 8px}</style></head>
 <body><div><h1>${title}</h1><p>${text}</p></div></body></html>`,
     { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } },

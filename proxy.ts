@@ -22,7 +22,7 @@ export async function proxy(request: NextRequest) {
   // Eget domene (Byrå): bare kundeportalen vises der. Siden selv sjekker at domenet hører til prosjektet.
   const h = reqHost(request).replace(/:\d+$/, "");
   if (app && h && h !== app && h !== `www.${app}` && h !== viewer && !h.endsWith(".vercel.app") && !/^(localhost|127\.0\.0\.1)$/.test(h)) {
-    if (/^\/(k\/|api\/portal\/|_next\/|favicon)/.test(path)) return NextResponse.next();
+    if (/^\/(k\/|api\/portal\/|_next\/|brand\/|favicon)/.test(path)) return NextResponse.next();
     return NextResponse.redirect(new URL(path === "/" ? "/" : path + request.nextUrl.search, process.env.NEXT_PUBLIC_APP_URL), 307);
   }
   if (!/^\/(dashboard|betalt|invitasjon|login|signup|auth|admin)(\/|$)/.test(path)) return NextResponse.next();
