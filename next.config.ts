@@ -4,8 +4,8 @@ const nextConfig: NextConfig = {
   // Landingssiden er statisk HTML i public/: engelsk er standard på rot, norsk ligger under /no.
   // Undersidene lages av scripts/landing-pages.mjs.
   async redirects() {
-    const nb = ["slik-virker-det", "funksjoner", "pris", "sporsmal", "personvern"];
-    const en = ["how-it-works", "features", "pricing", "faq", "privacy"];
+    const nb = ["slik-virker-det", "funksjoner", "pris", "sporsmal", "personvern", "vilkar", "databehandleravtale"];
+    const en = ["how-it-works", "features", "pricing", "faq", "privacy", "terms", "dpa"];
     return [
       // Gamle engelske adresser (/en/...) er nå selve rotadressene.
       { source: "/en", destination: "/", permanent: true },
@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
         { source: "/", destination: "/index.html" },
         { source: "/no", destination: "/no/index.html" },
         { source: "/no/", destination: "/no/index.html" },
-        ...["how-it-works", "features", "pricing", "faq", "privacy", "no/slik-virker-det", "no/funksjoner", "no/pris", "no/sporsmal", "no/personvern"].map((p) => ({ source: `/${p}`, destination: `/${p}.html` })),
+        ...["how-it-works", "features", "pricing", "faq", "privacy", "terms", "dpa", "no/vilkar", "no/databehandleravtale", "no/slik-virker-det", "no/funksjoner", "no/pris", "no/sporsmal", "no/personvern"].map((p) => ({ source: `/${p}`, destination: `/${p}.html` })),
       ], afterFiles: [], fallback: [] };
   },
   async headers() {

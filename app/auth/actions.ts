@@ -4,6 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 import { getUi } from "@/lib/uiLang";
 
+// Versjonen av vilkårene (samme dato som «Sist oppdatert» på vilkårssiden) som lagres sammen med godkjenningen.
+export const TERMS_VERSION = "2026-12-16";
+
 export type AuthState = { error?: string; info?: string };
 
 function safeNext(v: FormDataEntryValue | null) {
@@ -35,11 +38,12 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
   if (!studio && !invited) return { error: tr.errStudio };
   if (!email) return { error: tr.errEmail };
   if (password.length < 8) return { error: tr.errPassword };
+  if (form.get("terms") !== "on") return { error: tr.errTerms };
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { studio_name: studio }, emailRedirectTo: `${env.appUrl()}/auth/confirm${invited ? `?next=${encodeURIComponent(next)}` : ""}` },
+    options: { data: { studio_name: studio, terms_version: TERMS_VERSION }, emailRedirectTo: `${env.appUrl()}/auth/confirm${invited ? `?next=${encodeURIComponent(next)}` : ""}` },
   });
   if (error) return { error: error.message.includes("registered") ? tr.errExists : tr.errSignup };
   if (!data.session) return { info: tr.confirmSent(email) };

@@ -36,6 +36,18 @@ export function AuthForm({ action, mode, next, initialError, lang = "nb", email,
         <input className="input" name="password" type="password" required minLength={mode === "signup" ? 8 : undefined} autoComplete={mode === "signup" ? "new-password" : "current-password"} />
         {mode === "signup" && <span className="hint">{tr.passwordHint}</span>}
       </label>
+      {mode === "signup" && (
+        <label className="field" style={{ flexDirection: "row", alignItems: "flex-start", gap: 10 }}>
+          <input type="checkbox" name="terms" required style={{ marginTop: 3 }} />
+          <span style={{ fontWeight: 400, fontSize: 14 }}>
+            {lang === "en" ? (
+              <>I accept the <a href="/terms" target="_blank" rel="noopener">terms of service</a>, the <a href="/dpa" target="_blank" rel="noopener">data processing agreement</a> and the <a href="/privacy" target="_blank" rel="noopener">privacy policy</a>.</>
+            ) : (
+              <>Jeg godtar <a href="/no/vilkar" target="_blank" rel="noopener">vilkårene</a>, <a href="/no/databehandleravtale" target="_blank" rel="noopener">databehandleravtalen</a> og <a href="/no/personvern" target="_blank" rel="noopener">personvernerklæringen</a>.</>
+            )}
+          </span>
+        </label>
+      )}
       {next && <input type="hidden" name="next" value={next} />}
       {state.error && <p className="error" role="alert">{state.error}</p>}
       <button className="btn btn-primary" disabled={pending}>
