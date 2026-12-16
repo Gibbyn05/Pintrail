@@ -28,7 +28,7 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/r/[token]/[file
   const profile = await ownerProfile(p.owner_id);
   const back = role === "client" ? `${env.appUrl()}/k/${token}` : `${env.appUrl()}/dashboard/projects/${p.id}/skisser`;
   const studio = profile.studio_name || "Pintrail";
-  const icon = faviconTags(await logoUrl(profile.logo_path));
+  const icon = faviconTags();
 
   return new Response(
     `<!doctype html><html lang="${en ? "en" : "nb"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(f.name)} · ${esc(studio)}</title>${icon}

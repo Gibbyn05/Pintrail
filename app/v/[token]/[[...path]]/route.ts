@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
-import { projectByToken, ownerProfile, logoUrl } from "@/lib/data";
+import { projectByToken } from "@/lib/data";
 import { env } from "@/lib/env";
 import { faviconTags } from "@/lib/favicon";
 import { sameSite } from "@/lib/viewer";
@@ -50,7 +50,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/v/[token]/[[...p
     const inner = new URL(req.nextUrl.pathname, env.viewerUrl());
     inner.search = req.nextUrl.search;
     inner.searchParams.set("pintrail_frame", "1");
-    const icon = faviconTags(await logoUrl((await ownerProfile(p.owner_id)).logo_path));
+    const icon = faviconTags();
     return remember(shell(p.name, inner.pathname + inner.search, `/v/${token}/`, icon), token, reqHost, viewer.host);
   }
 

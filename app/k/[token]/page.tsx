@@ -17,15 +17,8 @@ import { PortalFiles, type PortalFile } from "@/components/PortalFiles";
 import { DONE_PHASE, formatDay, hasProgress, phaseName, phaseOf, phasePercent } from "@/lib/phases";
 import type { Approval, ChecklistItem, Comment, Message } from "@/lib/types";
 
-// Faneikonet er selgerens logo når den finnes (Solo/Byrå), ellers Pintrail-ikonet fra rotoppsettet.
-export async function generateMetadata(props: PageProps<"/k/[token]">): Promise<Metadata> {
-  const { token } = await props.params;
-  const found = await projectByToken(token);
-  const base: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
-  if (!found || found.role !== "client") return base;
-  const logo = await logoUrl((await ownerProfile(found.project.owner_id)).logo_path);
-  return logo ? { ...base, icons: { icon: logo, apple: logo } } : base;
-}
+// Faneikonet er alltid Pintrail-ikonet fra rotoppsettet.
+export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 export default async function ClientPortal(props: PageProps<"/k/[token]">) {
   const { token } = await props.params;
