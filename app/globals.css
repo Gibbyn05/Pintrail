@@ -466,3 +466,5 @@ a.file-name:hover { text-decoration: underline; }
 @keyframes otp-pop { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
 @keyframes otp-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .otp-ok .otp-box, .otp-shake, .otp-check circle, .otp-check path { animation: none; stroke-dashoffset: 0; } }
+/* På kodesteget vises bare kodekortet: skjul overskrift, ingress og «Har du konto?» */
+.auth:has(> .otp) > :not(.otp) { display: none; }
