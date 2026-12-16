@@ -55,7 +55,7 @@ export default function CookieNotice({ lang = "nb" }: { lang?: Lang }) {
       </button>
       <p className="cookie-notice__title">{tr.title}</p>
       <p className="cookie-notice__body">
-        {tr.body} <a href={lang === "en" ? "/en/privacy#cookies" : "/personvern#cookies"}>{tr.more}</a>
+        {tr.body} <a href={lang === "en" ? "/privacy#cookies" : "/no/personvern#cookies"}>{tr.more}</a>
       </p>
       <button
         type="button"

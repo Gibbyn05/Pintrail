@@ -169,11 +169,11 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
 
       <footer className="portal-foot">
         {profile.branding && (
-          <a href={`${env.appUrl()}${p.language === "en" ? "/en" : "/"}`} className="row small" style={{ gap: 6, textDecoration: "none", marginRight: 16 }}>
+          <a href={`${env.appUrl()}${p.language === "en" ? "/" : "/no"}`} className="row small" style={{ gap: 6, textDecoration: "none", marginRight: 16 }}>
             <span className="mini-pin"><PinIcon /></span>{tr.madeWith}
           </a>
         )}
-        <a href={`${env.appUrl()}${p.language === "en" ? "/en/privacy" : "/personvern"}`} className="small">{p.language === "en" ? "Privacy" : "Personvern"}</a>
+        <a href={`${env.appUrl()}${p.language === "en" ? "/privacy" : "/no/personvern"}`} className="small">{p.language === "en" ? "Privacy" : "Personvern"}</a>
       </footer>
       <CookieNotice lang={p.language} />
     </div>

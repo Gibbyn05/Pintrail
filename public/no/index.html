@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pintrail – kundeportalen for webfrilansere</title>
+  <meta name="description" content="Samle inn innhold, få tilbakemelding på utkast og få nettsiden formelt godkjent – med én lenke per prosjekt. Kunden trenger ingen konto.">
+  <meta property="og:title" content="Pintrail – kundeportalen for webfrilansere">
+  <meta property="og:description" content="Innhold, tilbakemelding og godkjenning på plass uten å jage kunden på e-post.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Pintrail">
+  <meta property="og:locale" content="nb_NO">
+  <meta property="og:image" content="https://pintrail.io/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pintrail-logoen">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pintrail.io/og.png">
+  <link rel="alternate" hreflang="nb" href="https://pintrail.io/no">
+  <link rel="alternate" hreflang="en" href="https://pintrail.io/">
+  <link rel="alternate" hreflang="x-default" href="https://pintrail.io/">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/brand/icon.png" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="/brand/icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="canonical" href="https://pintrail.io/no">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://pintrail.io/#org", "name": "Pintrail", "url": "https://pintrail.io/no", "logo": "https://pintrail.io/brand/logo.png"}, {"@type": "WebSite", "@id": "https://pintrail.io/no#website", "url": "https://pintrail.io/no", "name": "Pintrail", "inLanguage": "nb", "publisher": {"@id": "https://pintrail.io/#org"}}, {"@type": "SoftwareApplication", "name": "Pintrail", "url": "https://pintrail.io/no", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "description": "Kundeportal for webfrilansere: samle inn innhold, få tilbakemelding rett på nettsiden og få formell godkjenning – med én lenke per prosjekt.", "inLanguage": "nb", "publisher": {"@id": "https://pintrail.io/#org"}, "offers": [{"@type": "Offer", "name": "Gratis", "price": "0", "priceCurrency": "NOK"}, {"@type": "Offer", "name": "Solo", "price": "199", "priceCurrency": "NOK"}, {"@type": "Offer", "name": "Byrå", "price": "499", "priceCurrency": "NOK"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#innhold">Hopp til innholdet</a>
+
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="logo" href="/no" aria-label="Pintrail, til toppen">
+        <svg class="logo__pin" viewBox="508 264 517 517" aria-hidden="true"><defs><mask id="ptm" maskUnits="userSpaceOnUse" x="508" y="264" width="517" height="517"><rect x="508" y="264" width="517" height="517" fill="#fff"/><path d="M654.5 446V697A63.75 63.75 0 0 1 527 697V499.5A103.5 103.5 0 0 1 630.5 396H759.5A103.5 103.5 0 0 1 759.5 603H654.5Z" fill="#000" stroke="#000" stroke-width="19"/></mask></defs><path d="M779.5 284H880A125 125 0 0 1 880 534H779.5A125 125 0 0 1 779.5 284Z" fill="none" class="pt-b" stroke="#0032D7" stroke-width="19" mask="url(#ptm)"/><path d="M654.5 446V697A63.75 63.75 0 0 1 527 697V499.5A103.5 103.5 0 0 1 630.5 396H759.5A103.5 103.5 0 0 1 759.5 603H654.5" fill="none" stroke="currentColor" stroke-width="19" stroke-linejoin="round"/></svg>
+        <span>Pintrail</span>
+      </a>
+      <nav class="topnav" aria-label="Hovedmeny">
+        <a href="/no/slik-virker-det">Slik virker det</a>
+        <a href="/no/funksjoner">Funksjoner</a>
+        <a href="/no/pris">Pris</a>
+        <a href="/no/sporsmal">Spørsmål</a>
+        <a href="/lang?to=nb&amp;next=/login">Logg inn</a>
+      </nav>
+      <a class="langlink" href="/" hreflang="en" lang="en" title="Read in English">EN</a>
+      <a class="btn btn--ghost-light" href="#venteliste">Bli med på ventelisten</a>
+    </div>
+  </header>
+
+  <main id="innhold">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow">Kundeportal for webfrilansere</p>
+          <h1>Én lenke.<br>Hele kundeløpet</h1>
+          <p class="lede">Samle inn tekst og bilder, få tilbakemelding rett på utkastet og få nettsiden formelt godkjent – uten å jage kunden på e-post og SMS.</p>
+          <div class="hero__actions">
+            <a class="btn btn--dark" href="#venteliste">Bli med på ventelisten</a>
+            <a class="textlink" href="#lopet">Se hvordan det virker</a>
+          </div>
+        </div>
+
+        <!-- Interaktiv demo: kommentarvisningen med ekte nettside -->
+        <figure class="demo" aria-label="Prøv kommentarvisningen: en ekte nettside med kommentarer fra kunden">
+          <div class="browser">
+            <div class="browser__bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="browser__url">view.pintrail.io</span>
+            </div>
+            <div class="browser__stage" id="stage">
+              <div class="vw">
+                <aside class="vw__side" aria-label="Kommentarlisten">
+                  <p class="vw__studio">Nerlandsrem Systems</p>
+                  <div class="vw__tabs" role="tablist">
+                    <button type="button" role="tab" class="vw__tab" data-tab="open" aria-selected="true"><span id="openCount">3</span> aktive</button>
+                    <button type="button" role="tab" class="vw__tab" data-tab="done" aria-selected="false"><span id="doneCount">0</span> rettet</button>
+                  </div>
+                  <p class="vw__group">Denne siden · /</p>
+                  <ol class="vw__list" id="list"></ol>
+                </aside>
+                <div class="shot" id="site">
+                  <img src="/demo-kling.webp" width="2000" height="1003" fetchpriority="high" decoding="async" alt="Forsiden til en kundes nettside: Smartere systemer. Enklere arbeid.">
+                <span class="hot hot--logo" data-pin-target style="left:9.6%;top:2.2%;width:8%;height:7%" aria-label="Logoen"></span>
+                <span class="hot hot--nav" data-pin-target style="left:68%;top:3.6%;width:5.2%;height:3.8%" aria-label="Menypunktet Løsninger"></span>
+                <span class="hot hot--btn" data-pin-target style="left:82.9%;top:2.4%;width:7.5%;height:6%" aria-label="Knappen Ta en prat"></span>
+                <span class="hot hot--h1" data-pin-target style="left:9.4%;top:20%;width:75%;height:30%" aria-label="Overskriften"></span>
+                <span class="hot hot--lede" data-pin-target style="left:9.4%;top:52%;width:32.5%;height:9.5%" aria-label="Ingressen"></span>
+                <span class="hot hot--cta" data-pin-target style="left:9.6%;top:64.8%;width:23.9%;height:8.6%" aria-label="Knappen Finn ut hva dere kan automatisere"></span>
+                <span class="hot hot--link" data-pin-target style="left:35.2%;top:66.2%;width:11%;height:4.8%" aria-label="Lenken Se hva vi bygger"></span>
+                <span class="hot hot--card" data-pin-target style="left:9.7%;top:86.3%;width:80.6%;height:13.7%" aria-label="Boksen Arbeidsflyt i praksis"></span>
+                </div>
+              </div>
+              <div class="pins" id="pins" aria-live="polite"></div>
+              <div class="stamp" id="stamp" hidden>
+                <span class="stamp__title">Godkjent</span>
+                <span class="stamp__meta" id="stampMeta"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panelet nederst -->
+          <div class="glass" role="toolbar" aria-label="Pintrail-panelet">
+            <div class="glass__brand"><span class="glass__logo">Pintrail</span><span class="glass__count" id="count">3 kommentarer</span></div>
+            <div class="glass__actions">
+              <button class="chip" id="addBtn" type="button" aria-pressed="false">Legg til kommentar</button>
+              <button class="chip chip--outline" id="approveBtn" type="button">Godkjenn siden</button>
+            </div>
+          </div>
+          <figcaption class="demo__hint" id="hint">Prøv selv: trykk «Legg til kommentar» og klikk et sted på siden.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- PROBLEMET -->
+    <section class="problem">
+      <div class="wrap">
+        <h2 class="section-title">Prosjektet står ikke stille på grunn av koden</h2>
+        <div class="problem__grid">
+          <article class="pain">
+            <p class="pain__quote">«Har du fått sendt tekstene til Om oss-siden?»</p>
+            <p>Uke tre, fjerde purring. Nettsiden er ferdig, men den mangler innholdet bare kunden har.</p>
+          </article>
+          <article class="pain">
+            <p class="pain__quote">«Kan den blå bli litt mer blå? Se SMS.»</p>
+            <p>Tilbakemeldingene kommer på e-post, SMS og i telefonen – uten skjermbilde, uten side og uten hva som haster.</p>
+          </article>
+          <article class="pain">
+            <p class="pain__quote">«Bare én liten ting til …»</p>
+            <p>Dere avtalte to endringsrunder. Dette er den femte, og ingen har tall på hvor mange som er gjort.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- LØPET -->
+    <section class="trail" id="lopet">
+      <div class="wrap">
+        <p class="eyebrow">Slik virker det</p>
+        <h2 class="section-title">Fra «send meg tekstene» til «godkjent» på samme lenke</h2>
+        <p class="section-lede">Du sender kunden én lenke per prosjekt. Kunden logger aldri inn, og alt havner på ett sted hos deg.</p>
+
+        <div class="fsteps" data-fsteps>
+          <ol class="fsteps__list">
+            <li><button type="button" class="fstep is-on" data-i="0" aria-current="true">
+              <span class="fstep__pin" aria-hidden="true"><span>1</span></span>
+              <span class="fstep__txt"><b>Innsamling</b><span>Kunden laster opp tekst og bilder etter en sjekkliste per side. Påminnelser går automatisk hvis ingenting skjer.</span></span>
+              <span class="fstep__bar" aria-hidden="true"><i></i></span>
+            </button></li>
+            <li><button type="button" class="fstep" data-i="1" aria-current="false">
+              <span class="fstep__pin" aria-hidden="true"><span>2</span></span>
+              <span class="fstep__txt"><b>Utkast</b><span>Legg inn adressen til nettsiden. Kunden ser den på Pintrail med kommentarpanelet over, og besøkende på den ekte siden ser ingenting.</span></span>
+              <span class="fstep__bar" aria-hidden="true"><i></i></span>
+            </button></li>
+            <li><button type="button" class="fstep" data-i="2" aria-current="false">
+              <span class="fstep__pin" aria-hidden="true"><span>3</span></span>
+              <span class="fstep__txt"><b>Tilbakemelding</b><span>Kunden klikker rett på siden og skriver en lapp. Skjermbilde, side og skjermstørrelse lagres automatisk.</span></span>
+              <span class="fstep__bar" aria-hidden="true"><i></i></span>
+            </button></li>
+            <li><button type="button" class="fstep" data-i="3" aria-current="false">
+              <span class="fstep__pin" aria-hidden="true"><span>4</span></span>
+              <span class="fstep__txt"><b>Godkjenning</b><span>Kunden trykker «Godkjent» per side eller for hele nettsiden. Navn og tidspunkt lagres, og du får en kvittering i PDF.</span></span>
+              <span class="fstep__bar" aria-hidden="true"><i></i></span>
+            </button></li>
+          </ol>
+          <div class="fsteps__stage">
+            <img class="fshot is-on" src="/steps/1-innsamling.webp" alt="Sjekkliste i kundeportalen med tekst som kunden har fylt ut" width="1600" height="1000">
+            <img class="fshot" src="/steps/2-utkast.webp" alt="Kundens nettside i Pintrail med kommentarpanelet og to nåler" width="1600" height="1000" loading="lazy">
+            <img class="fshot" src="/steps/3-tilbakemelding.webp" alt="Kunden skriver en lapp rett på nettsiden" width="1600" height="1000" loading="lazy">
+            <img class="fshot" src="/steps/4-godkjenning.webp" alt="Kunden godkjenner nettsiden med navn og tidspunkt" width="1600" height="1000" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUNKSJONER -->
+    <section class="features" id="funksjoner">
+      <div class="wrap">
+        <p class="eyebrow">Det du får</p>
+        <h2 class="section-title">Laget for frilansere med fast pris og avtalte runder</h2>
+
+        <div class="feature-grid">
+          <article class="feature feature--wide">
+            <div>
+              <h3>Endringsrunder med tall på</h3>
+              <p>Sett antall runder per prosjekt. Når kunden går forbi avtalen, merkes runden som tilleggsarbeid – så du kan fakturere den i stedet for å gjøre den gratis.</p>
+            </div>
+            <div class="rounds" aria-label="Eksempel: runde 3 av 2 avtalte er tilleggsarbeid">
+              <div class="round round--done"><span>Runde 1</span><small>Inkludert</small></div>
+              <div class="round round--done"><span>Runde 2</span><small>Inkludert</small></div>
+              <div class="round round--extra"><span>Runde 3</span><small>Tilleggsarbeid</small></div>
+            </div>
+          </article>
+
+          <article class="feature">
+            <h3>Prioritet på lappene</h3>
+            <p>Kunden velger hvor viktig endringen er, så du ser hva som må fikses først. Ingen «VIKTIG!!» i teksten.</p>
+            <div class="tags" aria-label="De tre prioritetsnivåene">
+              <span class="tag tag--low">Lav</span>
+              <span class="tag tag--mid">Middels</span>
+              <span class="tag tag--high">Høy</span>
+            </div>
+          </article>
+
+          <article class="feature">
+            <h3>Din logo, ikke vår</h3>
+            <p>Kundeportalen, e-postene, kommentarpanelet og PDF-kvitteringen viser din logo og dine farger – på norsk eller engelsk.</p>
+          </article>
+
+          <article class="feature">
+            <h3>Lapper som blir sittende</h3>
+            <p>Hver lapp knyttes til et element på siden, ikke til en pikselposisjon. Finner vi ikke elementet igjen etter en endring, havner lappen i en liste – aldri på feil sted.</p>
+          </article>
+
+          <article class="feature">
+            <h3>Én e-post, ikke femten</h3>
+            <p>Varslene samles. Legger kunden inn 15 kommentarer, får du én e-post når kunden er ferdig: «Ola har lagt til 15 kommentarer.»</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SVART SEKSJON: ingen konto -->
+    <section class="noaccount">
+      <div class="wrap noaccount__grid">
+        <div>
+          <h2>Kunden din trenger aldri en konto</h2>
+          <p>Ingen registrering, ingen utvidelse, ingen app. Kunden åpner lenken du sender og er i gang. Du trenger heller ikke legge inn noe på nettsiden.</p>
+        </div>
+        <dl class="links">
+          <div><dt>Din oversikt</dt><dd><code>pintrail.io/dashboard</code><span>Alt: lapper, runder, godkjenninger</span></dd></div>
+          <div><dt>Kundens lenke</dt><dd><code>pintrail.io/k/r4m7qz</code><span>Last opp, kommenter, godkjenn</span></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- PRIS -->
+    <section class="pricing" id="pris">
+      <div class="wrap">
+        <p class="eyebrow">Pris</p>
+        <h2 class="section-title">Grensen går på aktive prosjekter, aldri på kommentarer</h2>
+        <p class="section-lede">Ingen prosjekter stopper midt i arbeidet fordi kunden skrev én kommentar for mye.</p>
+
+        <div class="billing">
+          <span class="billing__label" id="billMonthLabel">Månedlig</span>
+          <button class="switch" type="button" role="switch" aria-checked="false" id="billSwitch" aria-labelledby="billYearLabel"><span class="switch__knob"></span></button>
+          <span class="billing__label" id="billYearLabel">Årlig <span class="billing__save">spar 20 %</span></span>
+        </div>
+
+        <div class="plans">
+          <article class="plan">
+            <h3>Gratis</h3>
+            <p class="plan__price"><span>0 kr</span></p>
+            <p class="plan__bill">Gratis for alltid</p>
+            <p class="plan__fit">For å prøve på et ekte prosjekt.</p>
+            <ul>
+              <li>1 aktivt prosjekt</li>
+              <li>Ubegrenset med kunder og kommentarer</li>
+              <li>Kommentarpanel med lapper og e-postvarsler</li>
+              <li class="off">Innsamling, godkjenning og endringsrunder</li>
+            </ul>
+          </article>
+          <article class="plan plan--featured">
+            <p class="plan__badge"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z" fill="currentColor"/></svg>Mest for pengene</p>
+            <h3>Solo</h3>
+            <p class="plan__price"><span data-month="199" data-year="159">199 kr</span>/mnd</p>
+            <p class="plan__bill" data-month="Faktureres månedlig" data-year="Faktureres årlig: 1 908 kr">Faktureres månedlig</p>
+            <p class="plan__fit">For deg som jobber alene.</p>
+            <ul>
+              <li>10 aktive prosjekter</li>
+              <li>Sjekkliste for innhold med påminnelser</li>
+              <li>Formell godkjenning med PDF-kvittering</li>
+              <li>Endringsrunder</li>
+              <li>Egen logo og farger</li>
+            </ul>
+          </article>
+          <article class="plan">
+            <h3>Byrå</h3>
+            <p class="plan__price"><span data-month="499" data-year="399">499 kr</span>/mnd</p>
+            <p class="plan__bill" data-month="Faktureres månedlig" data-year="Faktureres årlig: 4 788 kr">Faktureres månedlig</p>
+            <p class="plan__fit">For små byråer på opptil fem.</p>
+            <ul>
+              <li>Ubegrenset med aktive prosjekter</li>
+              <li>Alt i Solo, med egne maler for innhold</li>
+              <li>5 teammedlemmer</li>
+              <li>Eget domene, for eksempel <code>kunde.dittbyra.no</code></li>
+              <li>Uten «Laget med Pintrail»</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VENTELISTE -->
+    <section class="waitlist" id="venteliste">
+      <div class="wrap waitlist__grid">
+        <div>
+          <p class="eyebrow">Venteliste</p>
+          <h2 class="section-title">Vi bygger Pintrail sammen med de første brukerne</h2>
+          <p class="section-lede">Skriv deg på listen, så tar vi kontakt før lansering. Vi vil gjerne høre hvordan du jobber med kundene dine i dag.</p>
+        </div>
+        <form class="form" id="waitlistForm" novalidate>
+          <label for="email">E-post</label>
+          <input id="email" name="email" type="email" autocomplete="email" required placeholder="deg@dittbyra.no">
+
+          <fieldset>
+            <legend>Hvordan jobber du?</legend>
+            <label class="radio"><input type="radio" name="role" value="solo" checked> Alene</label>
+            <label class="radio"><input type="radio" name="role" value="byra"> Byrå på 2–5</label>
+            <label class="radio"><input type="radio" name="role" value="annet"> Annet</label>
+          </fieldset>
+
+          <label for="platform">Hva bygger du mest i?</label>
+          <select id="platform" name="platform">
+            <option value="">Velg</option>
+            <option>WordPress</option>
+            <option>Webflow</option>
+            <option>Framer</option>
+            <option>Egen kode</option>
+            <option>Annet</option>
+          </select>
+
+          <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+          <button class="btn btn--primary" type="submit">Bli med på ventelisten</button>
+          <p class="form__msg" id="formMsg" role="status" aria-live="polite"></p>
+          <p class="form__fine">Vi bruker e-posten bare til å kontakte deg om Pintrail.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- SPØRSMÅL -->
+    <section class="faq" id="sporsmal">
+      <div class="wrap faq__wrap">
+        <h2 class="section-title">Spørsmål</h2>
+        <div class="faq__list">
+          <details>
+            <summary>Må kunden installere noe eller lage en konto?</summary>
+            <p>Nei. Kunden åpner lenken du sender, i hvilken som helst nettleser. Du trenger heller ikke legge inn kode på nettsiden.</p>
+          </details>
+          <details>
+            <summary>Fungerer det med WordPress, Webflow og Framer?</summary>
+            <p>Ja. Pintrail viser nettsiden på sitt eget domene, så det fungerer med de fleste offentlige nettsider, også sider du har kodet selv. Sider bak innlogging fungerer ikke ennå.</p>
+          </details>
+          <details>
+            <summary>Hva skjer med lappene når jeg endrer siden?</summary>
+            <p>Hver lapp husker elementet, teksten rundt og posisjonen inni elementet. Finnes ikke elementet igjen, legges lappen i en liste med skjermbilde i stedet for å havne på feil sted.</p>
+          </details>
+          <details>
+            <summary>Hva med kommentarer laget på mobil?</summary>
+            <p>Lappen husker om den ble laget på mobil, nettbrett eller PC. Finnes ikke stedet i visningen du ser på, står det i listen hvor lappen ble laget.</p>
+          </details>
+          <details>
+            <summary>Når kommer Pintrail?</summary>
+            <p>Vi bygger nå og slipper inn de første fra ventelisten først.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <a class="logo" href="/no" aria-label="Pintrail, til toppen">
+        <svg class="logo__pin" viewBox="508 264 517 517" aria-hidden="true"><defs><mask id="ptm" maskUnits="userSpaceOnUse" x="508" y="264" width="517" height="517"><rect x="508" y="264" width="517" height="517" fill="#fff"/><path d="M654.5 446V697A63.75 63.75 0 0 1 527 697V499.5A103.5 103.5 0 0 1 630.5 396H759.5A103.5 103.5 0 0 1 759.5 603H654.5Z" fill="#000" stroke="#000" stroke-width="19"/></mask></defs><path d="M779.5 284H880A125 125 0 0 1 880 534H779.5A125 125 0 0 1 779.5 284Z" fill="none" class="pt-b" stroke="#0032D7" stroke-width="19" mask="url(#ptm)"/><path d="M654.5 446V697A63.75 63.75 0 0 1 527 697V499.5A103.5 103.5 0 0 1 630.5 396H759.5A103.5 103.5 0 0 1 759.5 603H654.5" fill="none" stroke="currentColor" stroke-width="19" stroke-linejoin="round"/></svg>
+        <span>Pintrail</span>
+      </a>
+      <p>Kundeportalen for webfrilansere. Laget i Norge.</p>
+      <p class="footer__small">© 2026 Nerlandsrem Systems · Org.nr. 938 135 371 · <a href="/no/personvern">Personvern og informasjonskapsler</a></p>
+    </div>
+  </footer>
+
+  <!-- Lappeditor (gjenbrukes) -->
+  <template id="editorTpl">
+    <form class="editor" aria-label="Ny kommentar">
+      <label class="sr" for="noteText">Kommentar</label>
+      <textarea id="noteText" rows="2" maxlength="120" placeholder="F.eks. endre fargen på teksten her" required></textarea>
+      <fieldset class="prio">
+        <legend>Hvor viktig?</legend>
+        <label><input type="radio" name="prio" value="low"> Lav</label>
+        <label><input type="radio" name="prio" value="mid" checked> Middels</label>
+        <label><input type="radio" name="prio" value="high"> Høy</label>
+      </fieldset>
+      <div class="editor__row">
+        <button type="button" class="chip chip--outline" data-cancel>Avbryt</button>
+        <button type="submit" class="chip">Lagre lapp</button>
+      </div>
+    </form>
+  </template>
+
+  <div class="cookie-notice" id="cookieNotice" role="region" aria-label="Bare nødvendige informasjonskapsler" hidden>
+    <button class="cookie-notice__close" type="button" id="cookieClose" aria-label="Lukk"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <p class="cookie-notice__title">Bare nødvendige informasjonskapsler</p>
+    <p class="cookie-notice__body">Vi bruker dem for å holde deg innlogget og vise kommentarene på riktig side. Ingen sporing, ingen annonser. <a href="/no/personvern#cookies">Les mer</a></p>
+    <button class="btn btn--dark btn--sm" type="button" id="cookieOk">OK</button>
+  </div>
+  <script src="/main.js" defer></script>
+</body>
+</html>

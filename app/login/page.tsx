@@ -20,7 +20,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
   return (
     <main className="center">
       <div className="auth stack">
-        <div className="spread"><Logo href={lang === "en" ? "/en" : "/"} /><Suspense><LangSwitch lang={lang} /></Suspense></div>
+        <div className="spread"><Logo href={lang === "en" ? "/" : "/no"} /><Suspense><LangSwitch lang={lang} /></Suspense></div>
         <h1>{tr.login}</h1>
         <AuthForm action={login} mode="login" next={next} initialError={linkError} lang={lang} />
         <p className="small muted">{tr.noAccount} <a href="/signup">{tr.makeFreeAccount}</a></p>

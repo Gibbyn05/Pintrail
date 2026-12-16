@@ -20,7 +20,7 @@ export default async function SignupPage(props: { searchParams: Promise<{ next?:
   return (
     <main className="center">
       <div className="auth stack">
-        <div className="spread"><Logo href={lang === "en" ? "/en" : "/"} /><Suspense><LangSwitch lang={lang} /></Suspense></div>
+        <div className="spread"><Logo href={lang === "en" ? "/" : "/no"} /><Suspense><LangSwitch lang={lang} /></Suspense></div>
         <h1>{tr.signup}</h1>
         <p className="muted">{tr.signupLede}</p>
         <AuthForm action={signup} mode="signup" lang={lang} next={next} email={email} invited={!!next} />

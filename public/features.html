@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FAQ – Pintrail</title>
-  <meta name="description" content="Answers about Pintrail: accounts, WordPress, Webflow, Framer, mobile and launch.">
-  <meta property="og:title" content="FAQ – Pintrail">
-  <meta property="og:description" content="Answers about Pintrail: accounts, WordPress, Webflow, Framer, mobile and launch.">
+  <title>Features – Pintrail</title>
+  <meta name="description" content="Content, comments right on the website, revision rounds and formal approval – made for freelance web designers.">
+  <meta property="og:title" content="Features – Pintrail">
+  <meta property="og:description" content="Content, comments right on the website, revision rounds and formal approval – made for freelance web designers.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Pintrail">
   <meta property="og:locale" content="en_US">
@@ -16,15 +16,15 @@
   <meta property="og:image:alt" content="The Pintrail logo">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://pintrail.io/og.png">
-  <link rel="alternate" hreflang="nb" href="https://pintrail.io/sporsmal">
-  <link rel="alternate" hreflang="en" href="https://pintrail.io/en/faq">
-  <link rel="canonical" href="https://pintrail.io/en/faq">
-  <meta name="theme-color" content="#000000">
+  <link rel="alternate" hreflang="nb" href="https://pintrail.io/no/funksjoner">
+  <link rel="alternate" hreflang="en" href="https://pintrail.io/features">
+  <link rel="alternate" hreflang="x-default" href="https://pintrail.io/features">
+  <link rel="canonical" href="https://pintrail.io/features">
+    <meta name="theme-color" content="#000000">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/brand/icon.png" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="/brand/icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does the client need to install anything or create an account?","acceptedAnswer":{"@type":"Answer","text":"No. The client opens the link you send in any browser. You don't need to add code to the website either."}},{"@type":"Question","name":"Does it work with WordPress, Webflow and Framer?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pintrail shows the website on its own domain, so it works with most public websites, including sites you coded yourself. Pages behind a login don't work yet."}},{"@type":"Question","name":"What happens to the notes when I change the page?","acceptedAnswer":{"@type":"Answer","text":"Each note remembers the element, the text around it and its position inside the element. If the element is gone, the note goes into a list with a screenshot instead of ending up in the wrong place."}},{"@type":"Question","name":"What about comments made on mobile?","acceptedAnswer":{"@type":"Answer","text":"The note remembers whether it was made on a phone, tablet or desktop. If the spot doesn't exist in the view you're looking at, the list shows where the note was made."}},{"@type":"Question","name":"When is Pintrail coming?","acceptedAnswer":{"@type":"Answer","text":"We're building it now and will let the first people from the waitlist in first."}}]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -35,50 +35,82 @@
 
   <header class="topbar">
     <div class="wrap topbar__inner">
-      <a class="logo" href="/en" aria-label="Pintrail, home">
+      <a class="logo" href="/" aria-label="Pintrail, home">
         <svg class="logo__pin" viewBox="508 264 517 517" aria-hidden="true"><defs><mask id="ptm" maskUnits="userSpaceOnUse" x="508" y="264" width="517" height="517"><rect x="508" y="264" width="517" height="517" fill="#fff"/><path d="M654.5 446V697A63.75 63.75 0 0 1 527 697V499.5A103.5 103.5 0 0 1 630.5 396H759.5A103.5 103.5 0 0 1 759.5 603H654.5Z" fill="#000" stroke="#000" stroke-width="19"/></mask></defs><path d="M779.5 284H880A125 125 0 0 1 880 534H779.5A125 125 0 0 1 779.5 284Z" fill="none" class="pt-b" stroke="#0032D7" stroke-width="19" mask="url(#ptm)"/><path d="M654.5 446V697A63.75 63.75 0 0 1 527 697V499.5A103.5 103.5 0 0 1 630.5 396H759.5A103.5 103.5 0 0 1 759.5 603H654.5" fill="none" stroke="currentColor" stroke-width="19" stroke-linejoin="round"/></svg>
         <span>Pintrail</span>
       </a>
       <nav class="topnav" aria-label="Main menu">
-        <a href="/en/how-it-works">How it works</a>
-        <a href="/en/features">Features</a>
-        <a href="/en/pricing">Pricing</a>
-        <a href="/en/faq" aria-current="page">FAQ</a>
+        <a href="/how-it-works">How it works</a>
+        <a href="/features" aria-current="page">Features</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/faq">FAQ</a>
         <a href="/lang?to=en&amp;next=/login">Log in</a>
       </nav>
-      <a class="langlink" href="/sporsmal" hreflang="nb" lang="nb" title="Les på norsk">NO</a>
+      <a class="langlink" href="/no/funksjoner" hreflang="nb" lang="nb" title="Les på norsk">NO</a>
       <a class="btn btn--ghost-light" href="#venteliste">Join the waitlist</a>
     </div>
   </header>
 
   <main id="innhold" class="subpage">
 
-    <!-- SPØRSMÅL -->
-    <section class="faq" id="sporsmal">
-      <div class="wrap faq__wrap">
-        <h1 class="section-title">Questions</h1>
-        <div class="faq__list">
-          <details>
-            <summary>Does the client need to install anything or create an account?</summary>
-            <p>No. The client opens the link you send in any browser. You don't need to add code to the website either.</p>
-          </details>
-          <details>
-            <summary>Does it work with WordPress, Webflow and Framer?</summary>
-            <p>Yes. Pintrail shows the website on its own domain, so it works with most public websites, including sites you coded yourself. Pages behind a login don't work yet.</p>
-          </details>
-          <details>
-            <summary>What happens to the notes when I change the page?</summary>
-            <p>Each note remembers the element, the text around it and its position inside the element. If the element is gone, the note goes into a list with a screenshot instead of ending up in the wrong place.</p>
-          </details>
-          <details>
-            <summary>What about comments made on mobile?</summary>
-            <p>The note remembers whether it was made on a phone, tablet or desktop. If the spot doesn't exist in the view you're looking at, the list shows where the note was made.</p>
-          </details>
-          <details>
-            <summary>When is Pintrail coming?</summary>
-            <p>We're building it now and will let the first people from the waitlist in first.</p>
-          </details>
+    <!-- FUNKSJONER -->
+    <section class="features" id="funksjoner">
+      <div class="wrap">
+        <p class="eyebrow">What you get</p>
+        <h1 class="section-title">Built for freelancers with fixed prices and agreed rounds</h1>
+
+        <div class="feature-grid">
+          <article class="feature feature--wide">
+            <div>
+              <h3>Revision rounds you can count</h3>
+              <p>Set the number of rounds per project. When the client goes past the agreement, the round is marked as extra work – so you can bill it instead of doing it for free.</p>
+            </div>
+            <div class="rounds" aria-label="Example: round 3 of 2 agreed is extra work">
+              <div class="round round--done"><span>Round 1</span><small>Included</small></div>
+              <div class="round round--done"><span>Round 2</span><small>Included</small></div>
+              <div class="round round--extra"><span>Round 3</span><small>Extra work</small></div>
+            </div>
+          </article>
+
+          <article class="feature">
+            <h3>Priority on every note</h3>
+            <p>The client picks how important the change is, so you see what to fix first. No “URGENT!!” in the text.</p>
+            <div class="tags" aria-label="The three priority levels">
+              <span class="tag tag--low">Low</span>
+              <span class="tag tag--mid">Medium</span>
+              <span class="tag tag--high">High</span>
+            </div>
+          </article>
+
+          <article class="feature">
+            <h3>Your logo, not ours</h3>
+            <p>The client portal, the emails, the comment panel and the PDF receipt show your logo and your colours – in English or Norwegian.</p>
+          </article>
+
+          <article class="feature">
+            <h3>Notes that stay put</h3>
+            <p>Each note is attached to an element on the page, not to a pixel position. If we can't find the element after a change, the note goes into a list – never in the wrong place.</p>
+          </article>
+
+          <article class="feature">
+            <h3>One email, not fifteen</h3>
+            <p>Notifications are bundled. If the client adds 15 comments, you get one email when they're done: “Ola added 15 comments.”</p>
+          </article>
         </div>
+      </div>
+    </section>
+
+    <!-- SVART SEKSJON: ingen konto -->
+    <section class="noaccount">
+      <div class="wrap noaccount__grid">
+        <div>
+          <h2>Your client never needs an account</h2>
+          <p>No sign-up, no extension, no app. The client opens the link you send and gets going. You don't need to add anything to the website either.</p>
+        </div>
+        <dl class="links">
+          <div><dt>Your overview</dt><dd><code>pintrail.io/dashboard</code><span>Everything: notes, rounds, approvals</span></dd></div>
+          <div><dt>Client link</dt><dd><code>pintrail.io/k/r4m7qz</code><span>Upload, comment, approve</span></dd></div>
+        </dl>
       </div>
     </section>
 
@@ -123,12 +155,12 @@
 
   <footer class="footer">
     <div class="wrap footer__inner">
-      <a class="logo" href="/en" aria-label="Pintrail, home">
+      <a class="logo" href="/" aria-label="Pintrail, back to top">
         <svg class="logo__pin" viewBox="508 264 517 517" aria-hidden="true"><defs><mask id="ptm" maskUnits="userSpaceOnUse" x="508" y="264" width="517" height="517"><rect x="508" y="264" width="517" height="517" fill="#fff"/><path d="M654.5 446V697A63.75 63.75 0 0 1 527 697V499.5A103.5 103.5 0 0 1 630.5 396H759.5A103.5 103.5 0 0 1 759.5 603H654.5Z" fill="#000" stroke="#000" stroke-width="19"/></mask></defs><path d="M779.5 284H880A125 125 0 0 1 880 534H779.5A125 125 0 0 1 779.5 284Z" fill="none" class="pt-b" stroke="#0032D7" stroke-width="19" mask="url(#ptm)"/><path d="M654.5 446V697A63.75 63.75 0 0 1 527 697V499.5A103.5 103.5 0 0 1 630.5 396H759.5A103.5 103.5 0 0 1 759.5 603H654.5" fill="none" stroke="currentColor" stroke-width="19" stroke-linejoin="round"/></svg>
         <span>Pintrail</span>
       </a>
       <p>The client portal for freelance web designers. Made in Norway.</p>
-      <p class="footer__small">© 2026 Nerlandsrem Systems · Org. no. 938 135 371 · <a href="/en/privacy">Privacy and cookies</a></p>
+      <p class="footer__small">© 2026 Nerlandsrem Systems · Org. no. 938 135 371 · <a href="/privacy">Privacy and cookies</a></p>
     </div>
   </footer>
 
@@ -153,7 +185,7 @@
   <div class="cookie-notice" id="cookieNotice" role="region" aria-label="Only essential cookies" hidden>
     <button class="cookie-notice__close" type="button" id="cookieClose" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <p class="cookie-notice__title">Only essential cookies</p>
-    <p class="cookie-notice__body">We use them to keep you signed in and show comments on the right page. No tracking, no ads. <a href="/en/privacy#cookies">Read more</a></p>
+    <p class="cookie-notice__body">We use them to keep you signed in and show comments on the right page. No tracking, no ads. <a href="/privacy#cookies">Read more</a></p>
     <button class="btn btn--dark btn--sm" type="button" id="cookieOk">OK</button>
   </div>
   <script src="/main.js" defer></script>

@@ -29,7 +29,7 @@ export default async function InvitePage(props: { params: Promise<{ token: strin
   return (
     <main className="center">
       <div className="auth stack">
-        <div className="spread"><Logo href={en ? "/en" : "/"} /><Suspense><LangSwitch lang={lang} /></Suspense></div>
+        <div className="spread"><Logo href={en ? "/" : "/no"} /><Suspense><LangSwitch lang={lang} /></Suspense></div>
         {!open ? (
           <>
             <h1>{en ? "The invitation can't be used" : "Invitasjonen kan ikke brukes"}</h1>

@@ -1,16 +1,33 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Landingssiden er statisk HTML i public/
+  // Landingssiden er statisk HTML i public/: engelsk er standard på rot, norsk ligger under /no.
+  // Undersidene lages av scripts/landing-pages.mjs.
+  async redirects() {
+    const nb = ["slik-virker-det", "funksjoner", "pris", "sporsmal", "personvern"];
+    const en = ["how-it-works", "features", "pricing", "faq", "privacy"];
+    return [
+      // Gamle engelske adresser (/en/...) er nå selve rotadressene.
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/en/", destination: "/", permanent: true },
+      { source: "/en/index.html", destination: "/", permanent: true },
+      ...en.flatMap((p) => [
+        { source: `/en/${p}`, destination: `/${p}`, permanent: true },
+        { source: `/en/${p}.html`, destination: `/${p}`, permanent: true },
+      ]),
+      // Gamle norske adresser på roten flyttet til /no/...
+      ...nb.flatMap((p) => [
+        { source: `/${p}`, destination: `/no/${p}`, permanent: true },
+        { source: `/${p}.html`, destination: `/no/${p}`, permanent: true },
+      ]),
+    ];
+  },
   async rewrites() {
     return { beforeFiles: [
         { source: "/", destination: "/index.html" },
-        { source: "/personvern", destination: "/personvern.html" },
-        { source: "/en", destination: "/en/index.html" },
-        { source: "/en/", destination: "/en/index.html" },
-        { source: "/en/privacy", destination: "/en/privacy.html" },
-        // Egne sider for menypunktene (lages av scripts/landing-pages.mjs)
-        ...["slik-virker-det", "funksjoner", "pris", "sporsmal", "en/how-it-works", "en/features", "en/pricing", "en/faq"].map((p) => ({ source: `/${p}`, destination: `/${p}.html` })),
+        { source: "/no", destination: "/no/index.html" },
+        { source: "/no/", destination: "/no/index.html" },
+        ...["how-it-works", "features", "pricing", "faq", "privacy", "no/slik-virker-det", "no/funksjoner", "no/pris", "no/sporsmal", "no/personvern"].map((p) => ({ source: `/${p}`, destination: `/${p}.html` })),
       ], afterFiles: [], fallback: [] };
   },
   async headers() {
