@@ -33,7 +33,17 @@ const inline = (s) => esc(s)
 // Enkel markdown → HTML. Alt rendres med h2/h3 (sidens h1 settes av malen).
 function md(src) {
   const out = [];
-  const blocks = src.replace(/\r/g, "").split(/\n(?=```)|(?<=```)\n/).flatMap((chunk) => (chunk.startsWith("```") ? [chunk] : chunk.split(/\n{2,}/)));
+  // Kodeblokker (```) hentes ut først, slik at tomme linjer inni dem ikke deler blokken.
+  const blocks = [];
+  let buf = [], code = null;
+  const flush = () => { if (buf.join("\n").trim()) blocks.push(...buf.join("\n").split(/\n{2,}/)); buf = []; };
+  for (const line of src.replace(/\r/g, "").split("\n")) {
+    if (code === null && line.startsWith("```")) { flush(); code = []; }
+    else if (code !== null && line.startsWith("```")) { blocks.push("```\n" + code.join("\n") + "\n```"); code = null; }
+    else if (code !== null) code.push(line);
+    else buf.push(line);
+  }
+  flush();
   for (const raw of blocks) {
     const b = raw.trim();
     if (!b) continue;
