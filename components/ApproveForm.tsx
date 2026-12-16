@@ -3,7 +3,9 @@ import { useState } from "react";
 import type { Approval, Lang } from "@/lib/types";
 import { t, formatDateTime } from "@/lib/i18n";
 
-export function ApproveForm({ token, lang, clientName, initial }: { token: string; lang: Lang; clientName: string; initial: Approval[] }) {
+export function ApproveForm({ token, lang, clientName, initial, fileNames }: { token: string; lang: Lang; clientName: string; initial: Approval[]; fileNames?: string[] }) {
+  const filesMode = !!fileNames;
+  const en = lang === "en";
   const tr = t(lang);
   const [approvals, setApprovals] = useState(initial);
   const [scope, setScope] = useState<"all" | "page">("all");
@@ -41,17 +43,26 @@ export function ApproveForm({ token, lang, clientName, initial }: { token: strin
     <div className="stack">
       {whole && (
         <div className="approved-banner" role="status">
-          <strong>{tr.approved}</strong>
+          <strong>{filesMode ? (en ? "Approved" : "Godkjent") : tr.approved}</strong>
           <span>{tr.approvedBy(whole.approver_name, formatDateTime(whole.approved_at, lang))}</span>
         </div>
       )}
       <form onSubmit={submit} className="stack" style={{ maxWidth: 520 }}>
         <fieldset className="seg">
           <legend className="sr">{tr.stepApproval}</legend>
-          <label><input type="radio" name="scope" checked={scope === "all"} onChange={() => setScope("all")} /> {tr.approveAll}</label>
-          <label><input type="radio" name="scope" checked={scope === "page"} onChange={() => setScope("page")} /> {tr.approvePage}</label>
+          <label><input type="radio" name="scope" checked={scope === "all"} onChange={() => setScope("all")} /> {filesMode ? (en ? "Approve everything" : "Godkjenn alt") : tr.approveAll}</label>
+          {(!filesMode || fileNames!.length > 1) && <label><input type="radio" name="scope" checked={scope === "page"} onChange={() => setScope("page")} /> {filesMode ? (en ? "Approve one file" : "Godkjenn én fil") : tr.approvePage}</label>}
         </fieldset>
-        {scope === "page" && (
+        {scope === "page" && filesMode && (
+          <label className="field">
+            <span>{en ? "Which file?" : "Hvilken fil?"}</span>
+            <select className="select" value={page} onChange={(e) => setPage(e.target.value)} required>
+              <option value="">{en ? "Choose a file" : "Velg en fil"}</option>
+              {fileNames!.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+        )}
+        {scope === "page" && !filesMode && (
           <label className="field">
             <span>{tr.pagePath}</span>
             <input className="input" value={page} onChange={(e) => setPage(e.target.value)} placeholder="/om-oss" />
@@ -63,12 +74,12 @@ export function ApproveForm({ token, lang, clientName, initial }: { token: strin
         </label>
         <label className="row small">
           <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} required />
-          {tr.approveConfirm}
+          {filesMode ? (en ? "I confirm the design is approved" : "Jeg bekrefter at designet er godkjent") : tr.approveConfirm}
         </label>
         {err && <p className="error" role="alert">{err}</p>}
         <div>
           <button className="btn btn-primary" disabled={pending || !confirm}>
-            {scope === "all" ? tr.approveAll : tr.approvePage}
+            {filesMode ? (scope === "all" ? (en ? "Approve everything" : "Godkjenn alt") : (en ? "Approve file" : "Godkjenn fil")) : scope === "all" ? tr.approveAll : tr.approvePage}
           </button>
         </div>
       </form>
@@ -78,7 +89,7 @@ export function ApproveForm({ token, lang, clientName, initial }: { token: strin
           <ul className="file-list">
             {approvals.map((a) => (
               <li key={a.id} className="small">
-                <strong>{a.page_path ?? tr.wholeSite}</strong> – {tr.approvedBy(a.approver_name, formatDateTime(a.approved_at, lang))} · {tr.round(a.round)}
+                <strong>{a.page_path ?? (filesMode ? (en ? "Everything" : "Alt") : tr.wholeSite)}</strong> – {tr.approvedBy(a.approver_name, formatDateTime(a.approved_at, lang))} · {tr.round(a.round)}
               </li>
             ))}
           </ul>

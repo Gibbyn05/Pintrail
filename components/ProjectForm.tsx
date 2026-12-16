@@ -1,7 +1,7 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { FormState } from "@/app/dashboard/actions";
-import type { Project, ProjectFolder } from "@/lib/types";
+import type { Project, ProjectFolder, ProjectKind } from "@/lib/types";
 import { QuestionsEditor } from "@/components/QuestionsEditor";
 import type { Lang } from "@/lib/types";
 import { ui } from "@/lib/ui";
@@ -27,9 +27,31 @@ export function ProjectForm({
   const en = lang === "en";
   const [state, formAction, pending] = useActionState(action, {});
   const editing = !!project;
+  const [kind, setKind] = useState<ProjectKind>(project?.kind ?? "website");
+  const files = kind === "files";
   return (
     <form action={formAction} className="stack" style={{ maxWidth: 640 }}>
       {project && <input type="hidden" name="id" value={project.id} />}
+      <input type="hidden" name="kind" value={kind} />
+      {!editing && (
+        <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
+          <legend><span>{en ? "What are you delivering?" : "Hva skal du levere?"}</span></legend>
+          <div className="grid-2" style={{ marginTop: 6 }}>
+            {([
+              ["website", en ? "Website" : "Nettside", en ? "The client comments right on the site." : "Kunden kommenterer rett på nettsiden."],
+              ["files", en ? "Design and files" : "Design og filer", en ? "Logo, branding, print. Upload files, send a link." : "Logo, branding, trykk. Last opp filer og send en lenke."],
+            ] as const).map(([k, title, text]) => (
+              <label key={k} className="card stack-sm" style={{ gap: 4, cursor: "pointer", outline: kind === k ? "2px solid #1D4ED8" : "none" }}>
+                <span className="row" style={{ gap: 8 }}>
+                  <input type="radio" name="kind_choice" checked={kind === k} onChange={() => setKind(k)} />
+                  <strong>{title}</strong>
+                </span>
+                <span className="small muted">{text}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <div className="grid-2">
         <label className="field">
           <span>{tr.projectName}</span>
@@ -45,11 +67,16 @@ export function ProjectForm({
         <input className="input" name="client_email" type="text" inputMode="email" defaultValue={project?.client_email ?? ""} placeholder="ola@hansenror.no, kari@hansenror.no" maxLength={2000} />
         <span className="hint">{tr.clientEmailHint}</span>
       </label>
-      <label className="field">
-        <span>{tr.siteUrl}</span>
-        <input className="input" name="staging_url" defaultValue={project?.staging_url ?? ""} placeholder="https://hansenror.no" />
-        <span className="hint">{tr.siteUrlHint}</span>
-      </label>
+      {!files && (
+        <label className="field">
+          <span>{tr.siteUrl}</span>
+          <input className="input" name="staging_url" defaultValue={project?.staging_url ?? ""} placeholder="https://hansenror.no" />
+          <span className="hint">{tr.siteUrlHint}</span>
+        </label>
+      )}
+      {files && !editing && (
+        <p className="hint" style={{ margin: 0 }}>{en ? "You upload the files right after creating the project. Then you get a link to send to the client, where they can view, comment and approve." : "Du laster opp filene rett etter at prosjektet er opprettet. Da får du en lenke du kan sende til kunden, der de kan se, kommentere og godkjenne."}</p>
+      )}
       {folders.length > 0 && (
         <label className="field" style={{ maxWidth: 300 }}>
           <span>{en ? "Folder" : "Mappe"}</span>
@@ -59,7 +86,7 @@ export function ProjectForm({
           </select>
         </label>
       )}
-      <details className="field" open={!!stagingUser}>
+      {!files && <details className="field" open={!!stagingUser}>
         <summary style={{ cursor: "pointer", fontWeight: 600 }}>{en ? "The test site is password protected" : "Testsiden er passordbeskyttet"}</summary>
         <div className="stack-sm" style={{ marginTop: 10 }}>
           <p className="hint">
@@ -85,7 +112,7 @@ export function ProjectForm({
           )}
           <p className="hint">{en ? "Sites that use their own login page or a plugin (for example a WordPress password page) aren't covered yet." : "Sider med egen innloggingsside eller programtillegg (for eksempel passordside i WordPress) er ikke dekket ennå."}</p>
         </div>
-      </details>
+      </details>}
       <div className="grid-2">
         <label className="field">
           <span>{tr.rounds}</span>

@@ -178,6 +178,13 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
         <SendInviteForm projectId={id} emails={p.client_email ?? ""} lang={lang} />
       </section>
 
+      {p.kind === "files" ? (
+        <section className="card stack">
+          <h2>{L("Designfiler", "Design files")}</h2>
+          <p className="muted small">{L("Last opp filene kunden skal se på, og send lenken over. Kunden kommenterer direkte på filene og godkjenner.", "Upload the files the client should review and send the link above. The client comments right on the files and approves.")}</p>
+          <div><Link className="btn btn-sm" href={`/dashboard/projects/${id}/skisser`}>{L("Last opp og se filer", "Upload and view files")}</Link></div>
+        </section>
+      ) : (
       <section className="card stack">
         <h2>{tr.viewerHeading}</h2>
         <p className="muted small">
@@ -200,6 +207,7 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
           {ownerPanel && <a className="small" href={ownerPanel} target="_blank" rel="noreferrer">{tr.openTestPage}</a>}
         </details>
       </section>
+      )}
     </div>
 
     <aside className="stack proj-side" style={{ gap: 28 }}>
@@ -227,7 +235,7 @@ export default async function ProjectOverview(props: PageProps<"/dashboard/proje
         <dl className="facts">
           <div><dt>{L("Kunde", "Client")}</dt><dd>{p.client_name || "–"}</dd></div>
           <div><dt>{L("E-post", "Email")}</dt><dd>{p.client_email ? p.client_email.split(",").map((e) => <span key={e} className="facts-mail">{e.trim()}</span>) : "–"}</dd></div>
-          <div><dt>{L("Nettside", "Website")}</dt><dd>{p.staging_url ? <a href={p.staging_url} target="_blank" rel="noreferrer">{host || p.staging_url}</a> : "–"}</dd></div>
+          {p.kind !== "files" && <div><dt>{L("Nettside", "Website")}</dt><dd>{p.staging_url ? <a href={p.staging_url} target="_blank" rel="noreferrer">{host || p.staging_url}</a> : "–"}</dd></div>}
           <div><dt>{L("Sist aktiv", "Last active")}</dt><dd>{p.last_client_activity_at ? formatDateTime(p.last_client_activity_at, lang) : L("Ikke ennå", "Not yet")}</dd></div>
           <div><dt>{L("Påminnelser", "Reminders")}</dt><dd>{L(`Hver ${p.reminder_days}. dag`, `Every ${p.reminder_days} days`)}</dd></div>
           <div><dt>{L("Kundens språk", "Client language")}</dt><dd>{p.language === "en" ? "English" : "Norsk"}</dd></div>

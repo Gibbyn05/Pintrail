@@ -100,7 +100,7 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/projects/[i
   y -= sh + 26;
 
   section("Godkjenningen");
-  row("Gjelder", a.page_path ? `Siden ${a.page_path}` : "Hele nettsiden");
+  row("Gjelder", p.kind === "files" ? (a.page_path ? `Filen ${a.page_path}` : "Alle filene i leveransen") : a.page_path ? `Siden ${a.page_path}` : "Hele nettsiden");
   row("Godkjent av", a.approver_name);
   row("Tidspunkt", `${formatDateTime(a.approved_at, "nb")} (norsk tid)`);
   row("Endringsrunde", `${a.round} av ${p.rounds_included} avtalte`, a.round > p.rounds_included ? "Utover avtalte runder: tilleggsarbeid." : undefined);

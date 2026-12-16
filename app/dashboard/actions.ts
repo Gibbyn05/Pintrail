@@ -47,7 +47,8 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
   const name = str(f, "name", 120);
   const client = str(f, "client_name", 120);
   const email = cleanEmails(str(f, "client_email", 2000));
-  const staging = cleanUrl(str(f, "staging_url", 500));
+  const kind = str(f, "kind", 10) === "files" ? "files" : "website";
+  const staging = kind === "files" ? null : cleanUrl(str(f, "staging_url", 500));
   const { lang: uiLang, tr } = await getUi();
   if ((await activeProjectCount(ws.ownerId)) >= ws.limits.projects) return { error: limitMsg(uiLang, ws.limits.projects) };
   if (!name) return { error: tr.errProjectName };
@@ -64,6 +65,7 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
       client_name: client,
       client_email: email,
       staging_url: staging,
+      kind,
       rounds_included: intIn(str(f, "rounds_included"), 0, 20, 2),
       language: lang(str(f, "language")),
       ...(folderId ? { folder_id: folderId } : {}),
@@ -74,7 +76,7 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
   if (error?.message?.includes("invalid_folder")) return { error: uiLang === "en" ? "That folder doesn't exist." : "Mappen finnes ikke." };
   if (error || !data) return { error: tr.errCreateProject };
 
-  const authErr = await applyStagingAuth(data.id, f);
+  const authErr = kind === "files" ? null : await applyStagingAuth(data.id, f);
   if (authErr) redirect(`/dashboard/projects/${data.id}/innstillinger`);
 
   const items = questions(f.get("items"));
@@ -83,7 +85,7 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
       items.map((it, i) => ({ project_id: data.id, page: it.page || generalPage(lang(str(f, "language"))), title: it.title, hint: it.hint || null, kind: it.kind, sort: i })),
     );
   }
-  redirect(`/dashboard/projects/${data.id}`);
+  redirect(kind === "files" ? `/dashboard/projects/${data.id}/skisser` : `/dashboard/projects/${data.id}`);
 }
 
 export async function updateProject(_: FormState, f: FormData): Promise<FormState> {
@@ -93,7 +95,8 @@ export async function updateProject(_: FormState, f: FormData): Promise<FormStat
   const name = str(f, "name", 120);
   const client = str(f, "client_name", 120);
   const email = cleanEmails(str(f, "client_email", 2000));
-  const staging = cleanUrl(str(f, "staging_url", 500));
+  const hasUrl = f.has("staging_url");
+  const staging = hasUrl ? cleanUrl(str(f, "staging_url", 500)) : undefined;
   const { tr } = await getUi();
   if (!name || !client) return { error: tr.errNameClient };
   if (email === false) return { error: tr.errEmails(MAX_EMAILS) };
@@ -106,7 +109,7 @@ export async function updateProject(_: FormState, f: FormData): Promise<FormStat
       name,
       client_name: client,
       client_email: email,
-      staging_url: staging,
+      ...(staging === undefined ? {} : { staging_url: staging }),
       rounds_included: intIn(str(f, "rounds_included"), 0, 20, 2),
       reminder_days: intIn(str(f, "reminder_days"), 1, 30, 3),
       language: lang(str(f, "language")),

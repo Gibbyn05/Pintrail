@@ -1,4 +1,5 @@
 export type Lang = "nb" | "en";
+export type ProjectKind = "website" | "files";
 export type Priority = "low" | "mid" | "high";
 export type Device = "mobile" | "tablet" | "desktop";
 export type CommentStatus = "open" | "in_progress" | "resolved";
@@ -26,6 +27,8 @@ export type Project = {
   client_name: string;
   client_email: string | null;
   staging_url: string | null;
+  // Fra 20261216190000_project_kind.sql: nettside eller filer (logo, branding, trykk)
+  kind?: ProjectKind;
   language: Lang;
   client_token: string;
   owner_token: string;

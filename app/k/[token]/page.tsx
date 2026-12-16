@@ -47,7 +47,9 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
   const myComments = (comments.data ?? []) as Pick<Comment, "id" | "body" | "priority" | "status" | "page_path" | "round" | "created_at">[];
   const studio = profile.studio_name || "Webdesigneren din";
 
-  const draftUrl = viewerUrl(env.viewerUrl(), p.client_token, p.staging_url);
+  const isFiles = p.kind === "files";
+  const en0 = p.language === "en";
+  const draftUrl = isFiles ? null : viewerUrl(env.viewerUrl(), p.client_token, p.staging_url);
 
   return (
     <div className="portal" lang={p.language === "en" ? "en" : "nb"}>
@@ -112,18 +114,18 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
         )}
 
         <section className="stack" aria-labelledby="s2">
-          <div className="step-head"><span className="step-pin" aria-hidden="true"><span>{list.length ? 2 : 1}</span></span><h2 id="s2">{tr.stepDraft}</h2></div>
+          <div className="step-head"><span className="step-pin" aria-hidden="true"><span>{list.length ? 2 : 1}</span></span><h2 id="s2">{isFiles ? (en0 ? "Files to review" : "Filer til gjennomgang") : tr.stepDraft}</h2></div>
           {draftUrl ? (
             <>
               <p className="muted">{tr.draftLede}</p>
               <div><a className="btn" href={draftUrl} target="_blank" rel="noreferrer">{tr.openDraft}</a></div>
             </>
           ) : reviewFiles.length === 0 ? (
-            <p className="muted">{tr.noDraft}</p>
+            <p className="muted">{isFiles ? (en0 ? "The files aren't ready yet. You'll hear from us when they are." : "Filene er ikke klare ennå. Du får beskjed når de er klare.") : tr.noDraft}</p>
           ) : null}
           {reviewFiles.length > 0 && (
             <div className="stack-sm">
-              <h3>{p.language === "en" ? "Designs and PDFs to review" : "Skisser og PDF til gjennomgang"}</h3>
+              {!isFiles && <h3>{en0 ? "Designs and PDFs to review" : "Skisser og PDF til gjennomgang"}</h3>}
               <p className="muted small">{p.language === "en" ? "Open a file, click the spot you want to change and write a note." : "Åpne en fil, klikk på stedet du vil endre og skriv en lapp."}</p>
               <ul className="file-list">
                 {reviewFiles.map((f) => (
@@ -157,8 +159,8 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
 
         <section className="stack" aria-labelledby="s3">
           <div className="step-head"><span className="step-pin" aria-hidden="true"><span>{list.length ? 3 : 2}</span></span><h2 id="s3">{tr.stepApproval}</h2></div>
-          <p className="muted">{tr.approvalLede}</p>
-          <ApproveForm token={token} lang={p.language} clientName={p.client_name} initial={(approvals.data ?? []) as Approval[]} />
+          <p className="muted">{isFiles ? (en0 ? "When you're happy, approve the design. Your name and the time are recorded." : "Når du er fornøyd, godkjenner du designet. Navnet ditt og tidspunktet lagres.") : tr.approvalLede}</p>
+          <ApproveForm token={token} lang={p.language} clientName={p.client_name} initial={(approvals.data ?? []) as Approval[]} fileNames={isFiles ? reviewFiles.map((f) => f.name) : undefined} />
         </section>
         {!pfiles.error && (
           <section className="stack" aria-labelledby="sf" id="filer">

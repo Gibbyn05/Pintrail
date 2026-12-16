@@ -18,6 +18,7 @@ export default async function ProjectLayout(props: LayoutProps<"/dashboard/proje
           <h1>{p.name}</h1>
           <p className="muted">
             {p.client_name}
+            {p.kind === "files" && <> · <span className="badge">{lang === "en" ? "Design and files" : "Design og filer"}</span></>}
             {p.status === "archived" && <> · <span className="badge">{tr.archived}</span></>}
           </p>
         </div>
@@ -26,9 +27,10 @@ export default async function ProjectLayout(props: LayoutProps<"/dashboard/proje
         label={tr.projectTabs}
         items={[
           { href: base, label: tr.tabs.overview },
+          ...(p.kind === "files" ? [{ href: `${base}/skisser`, label: lang === "en" ? "Design files" : "Designfiler" }] : []),
           { href: `${base}/innhold`, label: tr.tabs.content },
           { href: `${base}/kommentarer`, label: tr.tabs.comments },
-          { href: `${base}/skisser`, label: lang === "en" ? "Designs" : "Skisser" },
+          ...(p.kind === "files" ? [] : [{ href: `${base}/skisser`, label: lang === "en" ? "Designs" : "Skisser" }]),
           { href: `${base}/meldinger`, label: (lang === "en" ? "Messages" : "Meldinger") + (count ? ` (${count})` : "") },
           { href: `${base}/filer`, label: lang === "en" ? "Files" : "Filer" },
           { href: `${base}/godkjenning`, label: tr.tabs.approval },

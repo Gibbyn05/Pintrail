@@ -5,9 +5,11 @@ import { getUi } from "@/lib/uiLang";
 import { formatDateTime } from "@/lib/i18n";
 import { fileSize } from "@/lib/files";
 import { ActionButton } from "@/components/ActionButton";
+import { SendInviteForm } from "@/components/SendInviteForm";
 import { CopyField } from "@/components/CopyField";
 import { ReviewUpload } from "@/components/ReviewUpload";
 import { deleteReviewFile } from "@/app/dashboard/review-actions";
+import { clientBase, ownerProfile } from "@/lib/data";
 import type { Comment, ReviewFile } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,17 +35,29 @@ export default async function DesignsPage(props: PageProps<"/dashboard/projects/
     counts.set(k, x);
   }
   const app = env.appUrl();
+  const isFiles = p.kind === "files";
+  const portalLink = `${clientBase(await ownerProfile(p.owner_id))}/k/${p.client_token}`;
 
   return (
     <div className="stack" style={{ gap: 24, maxWidth: 900 }}>
       <div className="stack-sm" style={{ gap: 4 }}>
-        <h2>{en ? "Designs and PDFs" : "Skisser og PDF"}</h2>
+        <h2>{isFiles ? (en ? "Design files" : "Designfiler") : en ? "Designs and PDFs" : "Skisser og PDF"}</h2>
         <p className="muted small">
-          {en
+          {isFiles ? (en
+            ? "Upload logos, branding, print files or PDFs (images and PDF, up to 25 MB each). Then send the client the link below: they see the files, click the spot and write a comment, and approve when happy. Upload a new version as a new file and start a new round on the overview."
+            : "Last opp logo, branding, trykkfiler eller PDF-er (bilder og PDF, opptil 25 MB per fil). Send så kunden lenken under: de ser filene, klikker på stedet og skriver en kommentar, og godkjenner når de er fornøyde. Last opp ny versjon som ny fil og start ny runde på oversikten.") : en
             ? "Upload sketches, logo proposals or PDFs before the site exists. The client clicks the spot and writes a note, just like on the site. The notes show up in the comment list with the rest."
             : "Last opp skisser, logoforslag eller PDF-er før nettsiden finnes. Kunden klikker på stedet og skriver en lapp, akkurat som på nettsiden. Lappene havner i kommentarlisten sammen med resten."}
         </p>
       </div>
+      {isFiles && (
+        <section className="card stack-sm">
+          <h3>{en ? "Link for the client" : "Lenke til kunden"}</h3>
+          <p className="muted small">{en ? "One link with all the files, comments and approval. No account needed." : "Én lenke med alle filene, kommentarer og godkjenning. Ingen konto nødvendig."}</p>
+          <CopyField value={portalLink} label={en ? "Link for the client" : "Lenke til kunden"} lang={lang} />
+          <SendInviteForm projectId={id} emails={p.client_email ?? ""} lang={lang} />
+        </section>
+      )}
       {error ? (
         <p className="card-flat small">{en ? "Designs need a database update (0008). Run the SQL in Supabase first." : "Skisser krever en databaseoppdatering (0008). Kjør SQL-en i Supabase først."}</p>
       ) : (
