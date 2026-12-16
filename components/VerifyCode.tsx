@@ -21,6 +21,15 @@ export function VerifyCode({ email, next, lang }: { email: string; next?: string
     const t = setTimeout(() => setCountdown((s) => s - 1), 1000);
     return () => clearTimeout(t);
   }, [countdown]);
+  const ok = !!state.verified;
+  useEffect(() => {
+    if (!ok) return;
+    const t = setTimeout(() => window.location.assign(state.next || "/dashboard"), 1100);
+    return () => clearTimeout(t);
+  }, [ok, state.next]);
+  // Feil kode: rist boksene og tøm feltet.
+  const [shake, setShake] = useState(0);
+  useEffect(() => { if (state.error) { setShake((n) => n + 1); setCode(""); } }, [state]);
   useEffect(() => { if (resent.info) setCountdown(60); }, [resent]);
 
   function onChange(v: string) {
@@ -40,19 +49,24 @@ export function VerifyCode({ email, next, lang }: { email: string; next?: string
         <form ref={formRef} action={formAction} className="stack">
           <input type="hidden" name="email" value={email} />
           {next && <input type="hidden" name="next" value={next} />}
-          <label className="otp-boxes">
+          <label key={shake} className={"otp-boxes" + (ok ? " otp-ok" : state.error ? " otp-shake" : "")}>
             <span className="sr-only">{tr.codeLabel}</span>
             <input
               name="code" value={code} onChange={(e) => onChange(e.target.value)}
               inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" maxLength={LEN} autoFocus required
-              className="otp-input" aria-label={tr.codeLabel}
+              className="otp-input" readOnly={ok} aria-label={tr.codeLabel}
             />
             {Array.from({ length: LEN }, (_, i) => (
               <span key={i} className={"otp-box" + (i === code.length ? " otp-active" : "")} aria-hidden="true">{code[i] ?? ""}</span>
             ))}
           </label>
+          {ok && (
+            <div className="otp-check" role="status">
+              <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M14 27l8 8 16-17" /></svg>
+            </div>
+          )}
           {state.error && <p className="error" role="alert" style={{ textAlign: "center" }}>{state.error}</p>}
-          <button className="btn btn-primary" disabled={pending || code.length < LEN}>{pending ? tr.verifying : tr.verify}</button>
+          <button className="btn btn-primary" disabled={pending || ok || code.length < LEN}>{pending ? tr.verifying : tr.verify}</button>
         </form>
         <form action={resendAction} className="small muted" style={{ textAlign: "center" }}>
           <input type="hidden" name="email" value={email} />

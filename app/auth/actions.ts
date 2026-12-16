@@ -7,7 +7,7 @@ import { getUi } from "@/lib/uiLang";
 // Versjonen av vilkårene (samme dato som «Sist oppdatert» på vilkårssiden) som lagres sammen med godkjenningen.
 const TERMS_VERSION = "2026-12-16";
 
-export type AuthState = { error?: string; info?: string; verifyEmail?: string; next?: string };
+export type AuthState = { error?: string; info?: string; verifyEmail?: string; next?: string; verified?: boolean };
 
 function safeNext(v: FormDataEntryValue | null) {
   const s = typeof v === "string" ? v : "";
@@ -60,7 +60,7 @@ export async function verifyCode(_: AuthState, form: FormData): Promise<AuthStat
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ email, token, type: "signup" });
   if (error) return { verifyEmail: email, next, error: tr.errCode };
-  redirect(next);
+  return { verifyEmail: email, next, verified: true };
 }
 
 export async function resendCode(_: AuthState, form: FormData): Promise<AuthState> {
