@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { badgeUrl } from "@/lib/badge";
 import { emailList } from "@/lib/emails";
 import { admin } from "@/lib/supabase/admin";
 import { ownerProfile, clientBase } from "@/lib/data";
@@ -81,7 +82,7 @@ export async function GET(req: NextRequest) {
         if (await sendEmail({
           to,
           subject: en ? `New message from ${studio} – ${p.name}` : `Ny melding fra ${studio} – ${p.name}`,
-          react: ClientMessages({ lang: p.language, studio, project: p.name, count: b.count, url: `${clientBase(profile)}/k/${p.client_token}#meldinger`, messages: (rows ?? []).reverse().map((m) => ({ body: String(m.body).slice(0, 1200) })) }),
+          react: ClientMessages({ badge: profile.branding ? badgeUrl(p.language, "email", p.owner_id) : undefined, lang: p.language, studio, project: p.name, count: b.count, url: `${clientBase(profile)}/k/${p.client_token}#meldinger`, messages: (rows ?? []).reverse().map((m) => ({ body: String(m.body).slice(0, 1200) })) }),
         })) sent++;
       }
     } else if (b.kind === "questions") {
@@ -92,7 +93,7 @@ export async function GET(req: NextRequest) {
         if (await sendEmail({
           to,
           subject: tr.mailResolvedSubject(studio),
-          react: ClientResolved({ lang: p.language, studio, project: p.name, count: b.count, url: `${clientBase(profile)}/k/${p.client_token}` }),
+          react: ClientResolved({ badge: profile.branding ? badgeUrl(p.language, "email", p.owner_id) : undefined, lang: p.language, studio, project: p.name, count: b.count, url: `${clientBase(profile)}/k/${p.client_token}` }),
         })) sent++;
       }
     }
@@ -120,7 +121,7 @@ export async function GET(req: NextRequest) {
       if (await sendEmail({
         to,
         subject: tr.mailReminderSubject(p.name),
-        react: ClientReminder({ lang: p.language, studio, project: p.name, missing: count, total: total ?? count, url: `${clientBase(profile)}/k/${p.client_token}` }),
+        react: ClientReminder({ badge: profile.branding ? badgeUrl(p.language, "email", p.owner_id) : undefined, lang: p.language, studio, project: p.name, missing: count, total: total ?? count, url: `${clientBase(profile)}/k/${p.client_token}` }),
       })) reminded++;
     }
   }

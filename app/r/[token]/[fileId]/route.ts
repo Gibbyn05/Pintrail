@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { admin } from "@/lib/supabase/admin";
+import { badgeText, badgeUrl } from "@/lib/badge";
 import { projectByToken, ownerProfile } from "@/lib/data";
 import { env } from "@/lib/env";
 import type { ReviewFile } from "@/lib/types";
@@ -43,6 +44,7 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/r/[token]/[file
   <aside id="side" class="side" aria-label="${en ? "Comments" : "Kommentarer"}"></aside>
 </div>
 <div id="sheet" class="sheet" hidden></div>
+${profile.branding ? `<footer class="made"><a href="${esc(badgeUrl(en ? "en" : "nb", "review", p.owner_id))}" target="_blank" rel="noopener">${esc(badgeText(en ? "en" : "nb"))}</a></footer>` : ""}
 <script src="/review.js" data-token="${esc(token)}" data-key="${esc(p.embed_key)}" data-file="${esc(f.id)}" data-src="${esc(signed.data.signedUrl)}" data-kind="${f.kind}" data-name="${esc(f.name)}" data-lang="${en ? "en" : "nb"}"></script>
 </body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "referrer-policy": "no-referrer", "x-robots-tag": "noindex, nofollow" } },
@@ -73,6 +75,9 @@ body{display:flex;flex-direction:column;background:#FFFDF2;color:#000;font:14px/
 .doc{overflow:auto;padding:16px;background:#ececE6;display:flex;flex-direction:column;align-items:center;gap:16px}
 .side{overflow:auto;border-left:1.5px solid #000;background:#FFFDF2}
 @media (max-width:860px){.main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,38%)}.side{border-left:0;border-top:1.5px solid #000}}
+.made{flex:none;border-top:1px solid rgba(0,0,0,.12);padding:6px 16px;text-align:center;font-size:12px}
+.made a{color:#3a3a36;text-decoration:none}
+.made a:hover{text-decoration:underline}
 .wait{color:#3a3a36;padding:20px}
 .page{position:relative;max-width:100%;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.18);flex:none}
 .page img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:none}

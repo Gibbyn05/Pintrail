@@ -13,7 +13,7 @@ const viaPintrail = (lang: Lang, studio: string) =>
 
 // ---------- Til kunden ----------
 
-export function ClientInvite(p: { lang: Lang; studio: string; project: string; url: string; hasQuestions: boolean }) {
+export function ClientInvite(p: { badge?: string; lang: Lang; studio: string; project: string; url: string; hasQuestions: boolean }) {
   const en = p.lang === "en";
   const steps = [
     ...(p.hasQuestions ? [{ title: en ? "Send content" : "Send innhold", text: en ? "Answer the questions and upload text and images." : "Svar på spørsmålene og last opp tekst og bilder." }] : []),
@@ -21,7 +21,7 @@ export function ClientInvite(p: { lang: Lang; studio: string; project: string; u
     { title: en ? "Approve" : "Godkjenn", text: en ? "When everything looks right, approve with one click." : "Når alt ser riktig ut, godkjenner du med ett klikk." },
   ];
   return (
-    <Layout lang={p.lang} sender={p.studio} preview={en ? `Your page for ${p.project} is ready` : `Siden din for ${p.project} er klar`} cta={{ label: en ? "Open the project" : "Åpne prosjektet", url: p.url }} footer={viaPintrail(p.lang, p.studio)}>
+    <Layout lang={p.lang} sender={p.studio} preview={en ? `Your page for ${p.project} is ready` : `Siden din for ${p.project} er klar`} cta={{ label: en ? "Open the project" : "Åpne prosjektet", url: p.url }} footer={viaPintrail(p.lang, p.studio)} badge={p.badge}>
       <H>{p.project}</H>
       <P>{en ? `${p.studio} has set up a page where you can follow the new website. You don't need an account. The link is yours, so keep it to yourself.` : `${p.studio} har laget en side der du følger arbeidet med den nye nettsiden. Du trenger ingen konto. Lenken er personlig, så ikke del den videre.`}</P>
       <Steps items={steps} />
@@ -29,12 +29,12 @@ export function ClientInvite(p: { lang: Lang; studio: string; project: string; u
   );
 }
 
-export function ClientReminder(p: { lang: Lang; studio: string; project: string; missing: number; total: number; url: string }) {
+export function ClientReminder(p: { badge?: string; lang: Lang; studio: string; project: string; missing: number; total: number; url: string }) {
   const en = p.lang === "en";
   const done = Math.max(0, p.total - p.missing);
   const pct = p.total ? Math.round((done / p.total) * 100) : 0;
   return (
-    <Layout lang={p.lang} sender={p.studio} preview={en ? `${p.missing} left for ${p.project}` : `${p.missing} igjen til ${p.project}`} cta={{ label: en ? "Continue" : "Fortsett der du slapp", url: p.url }} footer={viaPintrail(p.lang, p.studio)}>
+    <Layout lang={p.lang} sender={p.studio} preview={en ? `${p.missing} left for ${p.project}` : `${p.missing} igjen til ${p.project}`} cta={{ label: en ? "Continue" : "Fortsett der du slapp", url: p.url }} footer={viaPintrail(p.lang, p.studio)} badge={p.badge}>
       <H>{en ? `${p.missing} ${p.missing === 1 ? "thing" : "things"} left for the website` : `${p.missing} ${p.missing === 1 ? "ting" : "ting"} igjen til nettsiden`}</H>
       <P>{en ? `${p.studio} is waiting for the last pieces for ${p.project}. It only takes a few minutes, and everything is saved as you go.` : `${p.studio} venter på det siste til ${p.project}. Det tar bare noen minutter, og alt lagres med en gang.`}</P>
       <Section style={{ margin: "24px 0 0" }}>
@@ -53,11 +53,11 @@ export function questionsSubject(lang: Lang, studio: string, n: number) {
     : `${studio} har ${n === 1 ? "et nytt spørsmål" : `${n} nye spørsmål`} til deg`;
 }
 
-export function ClientQuestions(p: { lang: Lang; studio: string; project: string; count: number; titles: string[]; url: string }) {
+export function ClientQuestions(p: { badge?: string; lang: Lang; studio: string; project: string; count: number; titles: string[]; url: string }) {
   const en = p.lang === "en";
   const more = p.count - p.titles.length;
   return (
-    <Layout lang={p.lang} sender={p.studio} preview={questionsSubject(p.lang, p.studio, p.count)} cta={{ label: en ? "Answer now" : "Svar nå", url: p.url }} footer={viaPintrail(p.lang, p.studio)}>
+    <Layout lang={p.lang} sender={p.studio} preview={questionsSubject(p.lang, p.studio, p.count)} cta={{ label: en ? "Answer now" : "Svar nå", url: p.url }} footer={viaPintrail(p.lang, p.studio)} badge={p.badge}>
       <H>{en ? (p.count === 1 ? "A new question about the website" : `${p.count} new questions about the website`) : p.count === 1 ? "Et nytt spørsmål om nettsiden" : `${p.count} nye spørsmål om nettsiden`}</H>
       <P>{en ? `${p.studio} needs a little more from you for ${p.project}. It only takes a few minutes, and everything is saved as you go.` : `${p.studio} trenger litt mer fra deg til ${p.project}. Det tar bare noen minutter, og alt lagres med en gang.`}</P>
       <Section style={{ margin: "20px 0 0" }}>
@@ -70,21 +70,21 @@ export function ClientQuestions(p: { lang: Lang; studio: string; project: string
   );
 }
 
-export function ClientResolved(p: { lang: Lang; studio: string; project: string; count: number; url: string }) {
+export function ClientResolved(p: { badge?: string; lang: Lang; studio: string; project: string; count: number; url: string }) {
   const en = p.lang === "en";
   return (
-    <Layout lang={p.lang} sender={p.studio} preview={en ? `${p.studio} made your changes` : `${p.studio} har gjort endringene dine`} cta={{ label: en ? "See the changes" : "Se endringene", url: p.url }} footer={viaPintrail(p.lang, p.studio)}>
+    <Layout lang={p.lang} sender={p.studio} preview={en ? `${p.studio} made your changes` : `${p.studio} har gjort endringene dine`} cta={{ label: en ? "See the changes" : "Se endringene", url: p.url }} footer={viaPintrail(p.lang, p.studio)} badge={p.badge}>
       <H>{en ? (p.count === 1 ? "Your comment is fixed" : `${p.count} comments are fixed`) : p.count === 1 ? "Kommentaren din er rettet" : `${p.count} kommentarer er rettet`}</H>
       <P>{en ? `${p.studio} has made the changes you asked for on ${p.project}. Take a look and comment again if something is still not right.` : `${p.studio} har gjort endringene du ba om på ${p.project}. Ta en titt, og kommenter igjen om noe fortsatt ikke stemmer.`}</P>
     </Layout>
   );
 }
 
-export function ClientMessages(p: { lang: Lang; studio: string; project: string; messages: { body: string }[]; count: number; url: string }) {
+export function ClientMessages(p: { badge?: string; lang: Lang; studio: string; project: string; messages: { body: string }[]; count: number; url: string }) {
   const en = p.lang === "en";
   const more = p.count - p.messages.length;
   return (
-    <Layout lang={p.lang} sender={p.studio} preview={en ? `New message from ${p.studio}` : `Ny melding fra ${p.studio}`} cta={{ label: en ? "Reply" : "Svar", url: p.url }} footer={viaPintrail(p.lang, p.studio)}>
+    <Layout lang={p.lang} sender={p.studio} preview={en ? `New message from ${p.studio}` : `Ny melding fra ${p.studio}`} cta={{ label: en ? "Reply" : "Svar", url: p.url }} footer={viaPintrail(p.lang, p.studio)} badge={p.badge}>
       <H>{en ? (p.count === 1 ? `A message from ${p.studio}` : `${p.count} messages from ${p.studio}`) : p.count === 1 ? `En melding fra ${p.studio}` : `${p.count} meldinger fra ${p.studio}`}</H>
       <P muted>{p.project}</P>
       <MessageBoxes messages={p.messages} />

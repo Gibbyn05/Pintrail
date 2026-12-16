@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { badgeText } from "@/lib/badge";
 import { Body, Button, Container, Head, Hr, Html, Link, Preview, Section, Text } from "@react-email/components";
 
 // Felles ramme for alle e-poster: krem bakgrunn, hvitt kort med svart kant, én blå knapp.
@@ -14,8 +15,9 @@ export function Layout(props: {
   children: ReactNode;
   cta?: { label: string; url: string };
   footer: string;
+  badge?: string; // lenke til «Laget med Pintrail», kun for kunde-e-poster på Gratis/Solo
 }) {
-  const { lang, preview, sender, children, cta, footer } = props;
+  const { lang, preview, sender, children, cta, footer, badge } = props;
   return (
     <Html lang={lang}>
       <Head>
@@ -50,6 +52,12 @@ export function Layout(props: {
             {footer}
             <br />
             {lang === "en" ? "This email cannot be replied to." : "Denne e-posten kan ikke besvares."}
+            {badge && (
+              <>
+                <br />
+                <Link href={badge} target="_blank" style={{ color: C.muted }}>{badgeText(lang)}</Link>
+              </>
+            )}
           </Text>
         </Container>
       </Body>

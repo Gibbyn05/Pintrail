@@ -5,6 +5,7 @@ import { onRightHost } from "@/lib/domains";
 import { projectByToken, ownerProfile, logoUrl, signedUrls } from "@/lib/data";
 import { admin } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
+import { badgeText, badgeUrl } from "@/lib/badge";
 import { viewerUrl } from "@/lib/viewer";
 import { t, formatDateTime } from "@/lib/i18n";
 import { PortalChecklist } from "@/components/PortalChecklist";
@@ -169,8 +170,8 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
 
       <footer className="portal-foot">
         {profile.branding && (
-          <a href={`${env.appUrl()}${p.language === "en" ? "/" : "/no"}`} className="row small" style={{ gap: 6, textDecoration: "none", marginRight: 16 }}>
-            <span className="mini-pin"><PinIcon /></span>{tr.madeWith}
+          <a href={badgeUrl(p.language, "portal", p.owner_id)} target="_blank" rel="noopener" className="row small" style={{ gap: 6, textDecoration: "none", marginRight: 16 }}>
+            <span className="mini-pin"><PinIcon /></span>{badgeText(p.language)}
           </a>
         )}
         <a href={`${env.appUrl()}${p.language === "en" ? "/privacy" : "/no/personvern"}`} className="small">{p.language === "en" ? "Privacy" : "Personvern"}</a>

@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { badgeUrl } from "@/lib/badge";
 import { redirect } from "next/navigation";
 import { requireUser, getOwnProject, ownerProfile, clientBase } from "@/lib/data";
 import { getWorkspace, activeProjectCount, teamPeople } from "@/lib/workspace";
@@ -253,7 +254,7 @@ export async function sendInvite(_: FormState, f: FormData): Promise<FormState> 
   const results = await Promise.all(to.map((addr) => sendEmail({
     to: addr,
     subject: tr.mailInviteSubject(studio, p.name),
-    react: ClientInvite({ lang: p.language, studio, project: p.name, url: `${clientBase(profile)}/k/${p.client_token}`, hasQuestions }),
+    react: ClientInvite({ badge: profile.branding ? badgeUrl(p.language, "email", p.owner_id) : undefined, lang: p.language, studio, project: p.name, url: `${clientBase(profile)}/k/${p.client_token}`, hasQuestions }),
   })));
   const ok = to.filter((_, i) => results[i]);
   const failed = to.filter((_, i) => !results[i]);

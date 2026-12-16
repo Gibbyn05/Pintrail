@@ -1,4 +1,5 @@
 import { admin } from "@/lib/supabase/admin";
+import { badgeUrl } from "@/lib/badge";
 import { ownerProfile, clientBase } from "@/lib/data";
 import { sendEmail } from "@/lib/email";
 import { emailList } from "@/lib/emails";
@@ -55,12 +56,12 @@ export async function mailQuestions(p: Project, newCount: number): Promise<{ sen
       ? await sendEmail({
           to,
           subject: questionsSubject(p.language, studio, fresh),
-          react: ClientQuestions({ lang: p.language, studio, project: p.name, count: fresh, titles: openItems.slice(0, Math.min(fresh, MAX_TITLES)).map((i) => String(i.title)), url }),
+          react: ClientQuestions({ badge: profile.branding ? badgeUrl(p.language, "email", p.owner_id) : undefined, lang: p.language, studio, project: p.name, count: fresh, titles: openItems.slice(0, Math.min(fresh, MAX_TITLES)).map((i) => String(i.title)), url }),
         })
       : await sendEmail({
           to,
           subject: t(p.language).mailReminderSubject(p.name),
-          react: ClientReminder({ lang: p.language, studio, project: p.name, missing: openItems.length, total: total ?? openItems.length, url }),
+          react: ClientReminder({ badge: profile.branding ? badgeUrl(p.language, "email", p.owner_id) : undefined, lang: p.language, studio, project: p.name, missing: openItems.length, total: total ?? openItems.length, url }),
         });
     if (ok) sent++;
   }
