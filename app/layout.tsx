@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { getUiLang } from "@/lib/uiLang";
 
@@ -29,7 +30,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = await getUiLang();
   return (
     <html lang={lang} className={`${display.variable} ${body.variable} ${mono.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

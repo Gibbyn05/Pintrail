@@ -432,3 +432,12 @@ const L = (nb, en) => (EN ? en : nb);
   new IntersectionObserver((e) => (visible = e[0].isIntersecting), { threshold: 0.35 }).observe(root);
   if (!still) raf = requestAnimationFrame(loop);
 })();
+
+// Besøksstatistikk (Vercel Web Analytics): uten informasjonskapsler, ingen sporing på tvers av nettsteder.
+(function () {
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  var s = document.createElement("script");
+  s.defer = true;
+  s.src = "/_vercel/insights/script.js";
+  document.head.appendChild(s);
+})();
