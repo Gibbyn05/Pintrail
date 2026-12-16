@@ -5,7 +5,7 @@ import { env } from "@/lib/env";
 import { getUi } from "@/lib/uiLang";
 
 // Versjonen av vilkårene (samme dato som «Sist oppdatert» på vilkårssiden) som lagres sammen med godkjenningen.
-export const TERMS_VERSION = "2026-12-16";
+const TERMS_VERSION = "2026-12-16";
 
 export type AuthState = { error?: string; info?: string };
 
