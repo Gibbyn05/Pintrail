@@ -67,6 +67,7 @@ const STR = {
     start: "Start arbeid",
     inProgress: "Under arbeid",
     reopen: "Åpne igjen",
+    backToOpen: "Tilbake til åpen",
     remove: "Slett",
     resolved: "Rettet",
     round: (r: number) => `Runde ${r}`,
@@ -113,6 +114,7 @@ const STR = {
     start: "Start work",
     inProgress: "In progress",
     reopen: "Reopen",
+    backToOpen: "Back to open",
     remove: "Delete",
     resolved: "Fixed",
     round: (r: number) => `Round ${r}`,
@@ -334,8 +336,8 @@ const STR = {
         ${n.status === "resolved" ? `<p class="resolved">${L.resolved}</p>` : n.status === "in_progress" ? `<p class="resolved">${L.inProgress}</p>` : ""}
         <div class="acts">
           ${session.role === "owner" && n.status === "open" ? `<button class="btn ghost" data-act="status" data-to="in_progress">${L.start}</button>` : ""}
-          ${session.role === "owner" ? `<button class="btn" data-act="status" data-to="${n.status === "resolved" ? "open" : "resolved"}">${n.status === "resolved" ? L.reopen : L.resolve}</button>` : ""}
-          ${session.role === "owner" && n.status === "in_progress" ? `<button class="btn ghost" data-act="status" data-to="open">${L.reopen}</button>` : ""}
+        ${session.role === "owner" && n.status === "in_progress" ? `<button class="btn ghost" data-act="status" data-to="open">${L.backToOpen}</button>` : ""}
+        ${session.role === "owner" ? `<button class="btn" data-act="status" data-to="${n.status === "resolved" ? "open" : "resolved"}">${n.status === "resolved" ? L.reopen : L.resolve}</button>` : ""}
           ${canDelete ? `<button class="btn ghost" data-act="delete">${L.remove}</button>` : ""}
         </div>`;
     }
@@ -697,6 +699,12 @@ const STR = {
       // Følger stedet lappen hører til. Ved bunnen av skjermen legges den over punktet i stedet.
       let top = y - 24;
       if (top + h > innerHeight - 84 && y - h + 24 >= 12) top = y - h + 24;
+      // Smal skjerm: ikke plass ved siden av punktet, så lappen legges under (eller over) det i stedet for oppå pinnen.
+      if (innerWidth - w < 2 * 18 + 24) {
+        left = Math.max(12, Math.min(x - w / 2, innerWidth - w - 12));
+        top = y + 14;
+        if (top + h > innerHeight - 84 && y - h - 40 >= 12) top = y - h - 40;
+      }
       box.style.left = `${left}px`;
       box.style.top = `${top}px`;
     }
@@ -958,7 +966,7 @@ const CSS = `
 .meta { font-size: 12px; color: #3a3a36; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .body { margin: 0; white-space: pre-wrap; word-wrap: break-word; }
 .resolved { margin: 6px 0 0; font-size: 12px; font-weight: 600; }
-.acts { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-top: 10px; }
 .tag { display: inline-flex; align-items: center; gap: 5px; font: 600 11px/1 system-ui, sans-serif; padding: 4px 8px 4px 7px; border-radius: 999px; background: #fff; border: 1px solid #000; white-space: nowrap; }
 .tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; }
 .tag.low::before { background: #878787; } .tag.mid::before { background: #EF9F27; } .tag.high::before { background: #E24B4A; }

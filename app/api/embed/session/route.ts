@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
     me: role === "client" ? p.client_name : profile.studio_name || "Selger",
     studio: profile.studio_name || "",
     logo: await logoUrl(profile.logo_path),
-    lang: p.language,
+    lang: role === "owner" ? profile.language : p.language,
     round: p.current_round,
     roundsIncluded: p.rounds_included,
     comments: comments ?? [],

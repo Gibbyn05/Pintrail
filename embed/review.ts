@@ -42,6 +42,7 @@ const STR = {
     start: "Start arbeid",
     resolve: "Merk som rettet",
     reopen: "Åpne igjen",
+    backToOpen: "Tilbake til åpen",
     remove: "Slett",
     close: "Lukk",
     you: "deg",
@@ -75,6 +76,7 @@ const STR = {
     start: "Start work",
     resolve: "Mark as fixed",
     reopen: "Reopen",
+    backToOpen: "Back to open",
     remove: "Delete",
     close: "Close",
     you: "you",
@@ -249,8 +251,8 @@ const STR = {
       ${n.status !== "open" ? `<p class="state">${n.status === "resolved" ? L.resolved : L.inProgress}</p>` : ""}
       <div class="acts">
         ${session.role === "owner" && n.status === "open" ? `<button class="btn ghost" data-act="status" data-to="in_progress">${L.start}</button>` : ""}
+        ${session.role === "owner" && n.status === "in_progress" ? `<button class="btn ghost" data-act="status" data-to="open">${L.backToOpen}</button>` : ""}
         ${session.role === "owner" ? `<button class="btn" data-act="status" data-to="${n.status === "resolved" ? "open" : "resolved"}">${n.status === "resolved" ? L.reopen : L.resolve}</button>` : ""}
-        ${session.role === "owner" && n.status === "in_progress" ? `<button class="btn ghost" data-act="status" data-to="open">${L.reopen}</button>` : ""}
         ${canDelete ? `<button class="btn ghost" data-act="delete">${L.remove}</button>` : ""}
       </div>`;
     sheet.querySelectorAll<HTMLButtonElement>("[data-act]").forEach((b) =>
