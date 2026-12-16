@@ -64,6 +64,8 @@ for (const lang of ["nb", "en"]) {
       .replace(/(<meta name="description" content=")[^"]*/, `$1${p.desc[lang]}`)
       .replace(/(<meta property="og:title" content=")[^"]*/, `$1${p.title[lang]} – Pintrail`)
       .replace(/(<meta property="og:description" content=")[^"]*/, `$1${p.desc[lang]}`)
+      .replace(/(<meta name="twitter:title" content=")[^"]*/, `$1${p.title[lang]} – Pintrail`)
+      .replace(/(<meta name="twitter:description" content=")[^"]*/, `$1${p.desc[lang]}`)
       .replace(/<link rel="alternate" hreflang="nb" href="[^"]*">/, `<link rel="alternate" hreflang="nb" href="${SITE}${p.nb}">`)
       .replace(/<link rel="alternate" hreflang="en" href="[^"]*">/, `<link rel="alternate" hreflang="en" href="${SITE}${p.en}">`)
       .replace(/<link rel="alternate" hreflang="x-default"[^>]*>\n?/, "")

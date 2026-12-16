@@ -96,6 +96,8 @@ function headFor(index, lang, { title, desc, url, alt, type, ld, published, modi
     .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(desc)}`)
     .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(title)}`)
     .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(desc)}`)
+    .replace(/(<meta name="twitter:title" content=")[^"]*/, `$1${esc(title)}`)
+    .replace(/(<meta name="twitter:description" content=")[^"]*/, `$1${esc(desc)}`)
     .replace(/<meta property="og:type" content="website">/, `<meta property="og:type" content="${type}">\n  <meta property="og:url" content="${SITE}${url}">${published ? `\n  <meta property="article:published_time" content="${published}">\n  <meta property="article:modified_time" content="${modified || published}">` : ""}`)
     .replace(/<link rel="alternate" hreflang="[^>]*>\n?/g, "")
     .replace(/<link rel="canonical"[^>]*>\n?/, "")
@@ -155,7 +157,7 @@ for (const lang of ["nb", "en"]) {
     const alt = tr ? [{ lang, url: p.url }, { lang: L.other, url: tr.url }] : [{ lang, url: p.url }];
     const ld = { "@context": "https://schema.org", "@graph": [
       { "@type": "BlogPosting", headline: p.title, description: p.description, inLanguage: lang === "nb" ? "nb-NO" : "en", datePublished: p.date, dateModified: p.updated || p.date,
-        image: SITE + "/og.png", mainEntityOfPage: SITE + p.url, author: ORG, publisher: ORG },
+        image: SITE + (lang === "nb" ? "/og-no.png" : "/og.png"), mainEntityOfPage: SITE + p.url, author: ORG, publisher: ORG },
       { "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: T.home, item: SITE + (lang === "nb" ? "/no" : "/") },
         { "@type": "ListItem", position: 2, name: T.blog, item: SITE + L.base },
