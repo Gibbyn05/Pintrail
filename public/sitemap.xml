@@ -16,4 +16,14 @@
   <url><loc>https://pintrail.io/no/vilkar</loc><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/terms"/><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/no/vilkar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://pintrail.io/terms"/></url>
   <url><loc>https://pintrail.io/dpa</loc><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/dpa"/><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/no/databehandleravtale"/><xhtml:link rel="alternate" hreflang="x-default" href="https://pintrail.io/dpa"/></url>
   <url><loc>https://pintrail.io/no/databehandleravtale</loc><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/dpa"/><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/no/databehandleravtale"/><xhtml:link rel="alternate" hreflang="x-default" href="https://pintrail.io/dpa"/></url>
+  <!-- blog:start -->
+  <url><loc>https://pintrail.io/blog</loc><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/blog"/><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/no/blogg"/><xhtml:link rel="alternate" hreflang="x-default" href="https://pintrail.io/blog"/></url>
+  <url><loc>https://pintrail.io/no/blogg</loc><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/blog"/><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/no/blogg"/><xhtml:link rel="alternate" hreflang="x-default" href="https://pintrail.io/blog"/></url>
+  <url><loc>https://pintrail.io/no/blogg/endringsrunder-i-kontrakt</loc><lastmod>2026-12-16</lastmod><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/no/blogg/endringsrunder-i-kontrakt"/></url>
+  <url><loc>https://pintrail.io/no/blogg/hvordan-fa-innhold-fra-kunden</loc><lastmod>2026-12-16</lastmod><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/no/blogg/hvordan-fa-innhold-fra-kunden"/></url>
+  <url><loc>https://pintrail.io/no/blogg/mal-for-godkjenning-av-nettside</loc><lastmod>2026-12-16</lastmod><xhtml:link rel="alternate" hreflang="nb" href="https://pintrail.io/no/blogg/mal-for-godkjenning-av-nettside"/></url>
+  <url><loc>https://pintrail.io/blog/how-to-collect-content-from-clients</loc><lastmod>2026-12-16</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/blog/how-to-collect-content-from-clients"/></url>
+  <url><loc>https://pintrail.io/blog/revision-rounds-in-a-web-design-contract</loc><lastmod>2026-12-16</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/blog/revision-rounds-in-a-web-design-contract"/></url>
+  <url><loc>https://pintrail.io/blog/website-approval-template</loc><lastmod>2026-12-16</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://pintrail.io/blog/website-approval-template"/></url>
+  <!-- blog:end -->
 </urlset>

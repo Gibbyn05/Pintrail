@@ -27,6 +27,11 @@ const nextConfig: NextConfig = {
         { source: "/", destination: "/index.html" },
         { source: "/no", destination: "/no/index.html" },
         { source: "/no/", destination: "/no/index.html" },
+        // Bloggen lages av scripts/blog.mjs
+        { source: "/blog", destination: "/blog.html" },
+        { source: "/blog/:slug", destination: "/blog/:slug.html" },
+        { source: "/no/blogg", destination: "/no/blogg.html" },
+        { source: "/no/blogg/:slug", destination: "/no/blogg/:slug.html" },
         ...["how-it-works", "features", "pricing", "faq", "privacy", "terms", "dpa", "no/vilkar", "no/databehandleravtale", "no/slik-virker-det", "no/funksjoner", "no/pris", "no/sporsmal", "no/personvern"].map((p) => ({ source: `/${p}`, destination: `/${p}.html` })),
       ], afterFiles: [], fallback: [] };
   },

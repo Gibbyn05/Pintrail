@@ -1,0 +1,21 @@
+# Blogg (Pintrail)
+
+Artikler ligger som markdown i `content/blog/nb/` (norsk, `/no/blogg/<slug>`) og `content/blog/en/` (engelsk, `/blog/<slug>`).
+Bygg med `node scripts/blog.mjs` (genererer `public/blog*.html`, `public/no/blogg*.html` og blokken «blog» i `public/sitemap.xml`). Se toppen av scriptet for front matter.
+Generert HTML sjekkes inn i repoet, slik som resten av landingssidene.
+
+## Regler for nye artikler
+- Ett norsk og ett engelsk innlegg i uken. Ikke oversettelser: velg søkeord for hvert språk.
+- Ett nytt søkeord per innlegg, ikke dekket av en eksisterende artikkel (sjekk listen under og filene).
+- Nyttig først, Pintrail bare i ett kort avsnitt («Hvor Pintrail passer inn») og i den vanlige CTA-en. Ingen oppdiktede tall, kunder eller sitater.
+- Bare funksjoner som finnes (se /features og /how-it-works). Ikke lov noe produktet ikke gjør.
+- Interne lenker til andre artikler der det passer. Lenke til registrering: `/lang?to=nb&next=/signup` (nb) eller `/lang?to=en&next=/signup` (en).
+- 800–1400 ord, tydelige overskrifter, gjerne en kopierbar mal eller sjekkliste.
+
+## Dekket så langt
+nb: hvordan-fa-innhold-fra-kunden, mal-for-godkjenning-av-nettside, endringsrunder-i-kontrakt
+en: how-to-collect-content-from-clients, website-approval-template, revision-rounds-in-a-web-design-contract
+
+## Ideer til neste innlegg
+nb: tilbakemelding på nettside fra kunde, sjekkliste før lansering av nettside, hvordan si nei til ekstraarbeid, kundeportal for webbyrå, mal for innholdsplan nettside, hva skal stå i et tilbud på nettside, gratis alternativ til skjermbilder på e-post
+en: how to get website feedback from clients, website launch checklist for freelancers, how to say no to scope creep, client portal for freelance web designers, content request email template, what to include in a web design proposal, alternatives to screenshots in email feedback
