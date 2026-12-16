@@ -376,6 +376,9 @@ const L = (nb, en) => (EN ? en : nb);
     yearLabel.classList.toggle("is-on", yearly);
     prices.forEach((el) => animate(el, Number(yearly ? el.dataset.year : el.dataset.month)));
     bills.forEach((el) => (el.textContent = yearly ? el.dataset.year : el.dataset.month));
+    document.querySelectorAll(".plan__cta[data-plan]").forEach((a) => {
+      a.href = a.href.replace(/period%3D(month|year)/, "period%3D" + (yearly ? "year" : "month"));
+    });
     if (yearly) confetti();
   }
 

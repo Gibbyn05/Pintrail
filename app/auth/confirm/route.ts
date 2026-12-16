@@ -17,7 +17,12 @@ export async function GET(request: NextRequest) {
   const to = url.clone();
   to.search = "";
   const next = url.searchParams.get("next") ?? "";
-  to.pathname = ok ? (/^\/invitasjon\/[a-z0-9]+$/.test(next) ? next : "/dashboard") : "/login";
+  if (ok) {
+    const dest = /^(\/invitasjon\/[a-z0-9]+|\/dashboard\/kjop\?plan=(solo|byra)&period=(month|year))$/.test(next) ? next : "/dashboard";
+    const [path, query] = dest.split("?");
+    to.pathname = path;
+    to.search = query ? `?${query}` : "";
+  } else to.pathname = "/login";
   if (!ok) to.searchParams.set("feil", "lenke");
   return NextResponse.redirect(to);
 }

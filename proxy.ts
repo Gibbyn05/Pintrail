@@ -49,7 +49,8 @@ export async function proxy(request: NextRequest) {
 
   if (!loggedIn && (path.startsWith("/dashboard") || path.startsWith("/betalt"))) {
     const to = request.nextUrl.clone();
-    to.pathname = "/login";
+    // Fra «Velg Solo/Byrå» på prissiden: ny kunde starter med å opprette konto
+    to.pathname = path.startsWith("/dashboard/kjop") ? "/signup" : "/login";
     to.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(to);
   }
