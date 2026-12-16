@@ -32,7 +32,7 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
   const studio = String(form.get("studio") || "").trim();
   const email = String(form.get("email") || "").trim();
   const password = String(form.get("password") || "");
-  const { tr } = await getUi();
+  const { tr, lang } = await getUi();
   const next = safeNext(form.get("next"));
   const invited = next.startsWith("/invitasjon/");
   if (!studio && !invited) return { error: tr.errStudio };
@@ -43,7 +43,7 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { studio_name: studio, terms_version: TERMS_VERSION }, emailRedirectTo: `${env.appUrl()}/auth/confirm${invited || next.startsWith("/dashboard/kjop") ? `?next=${encodeURIComponent(next)}` : ""}` },
+    options: { data: { studio_name: studio, terms_version: TERMS_VERSION, lang: lang === "en" ? "en" : "no" }, emailRedirectTo: `${env.appUrl()}/auth/confirm${invited || next.startsWith("/dashboard/kjop") ? `?next=${encodeURIComponent(next)}` : ""}` },
   });
   if (error) return { error: error.message.includes("registered") ? tr.errExists : tr.errSignup };
   if (!data.session) return { verifyEmail: email, next };
