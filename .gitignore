@@ -6,6 +6,7 @@ next-env.d.ts
 *.tsbuildinfo
 .vercel
 public/p.js
+public/motion.js
 supabase/.temp
 supabase/.branches
 public/review.js

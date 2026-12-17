@@ -441,3 +441,11 @@ const L = (nb, en) => (EN ? en : nb);
   s.src = "/_vercel/insights/script.js";
   document.head.appendChild(s);
 })();
+
+// Scroll-animasjoner (Motion), lastes etter innholdet for å holde første visning rask
+(function () {
+  var s = document.createElement("script");
+  s.defer = true;
+  s.src = "/motion.js";
+  document.head.appendChild(s);
+})();

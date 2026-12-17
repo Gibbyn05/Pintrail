@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "build:embed": "esbuild embed/p.ts --bundle --minify --format=iife --target=es2019 --outfile=public/p.js",
+    "build:embed": "esbuild embed/p.ts --bundle --minify --format=iife --target=es2019 --outfile=public/p.js && esbuild embed/motion.ts --bundle --minify --format=iife --target=es2019 --outfile=public/motion.js",
     "dev": "npm run build:embed && npm run build:review && next dev",
     "build": "npm run build:embed && npm run build:review && next build",
     "start": "next start",
@@ -17,6 +17,7 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "@vercel/analytics": "^2.0.1",
+    "motion": "^15.0.3",
     "next": "^16.5.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
