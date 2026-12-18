@@ -9,6 +9,7 @@ import { sendEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 import { TeamInvite } from "@/emails/templates";
 import { getUi } from "@/lib/uiLang";
+import { emailProblem } from "@/lib/emailCheck";
 import type { Lang } from "@/lib/types";
 
 export type TeamState = { error?: string; ok?: string };
@@ -23,6 +24,9 @@ export async function inviteMember(_: TeamState, f: FormData): Promise<TeamState
   if (ws.limits.seats < 2) return { error: t("Team er med i Byrå.", "Teams are included in Agency.") };
   const email = String(f.get("email") ?? "").trim().toLowerCase().slice(0, 254);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: t("Skriv en gyldig e-postadresse.", "Enter a valid email address.") };
+  const emailErr = await emailProblem(email, { placeholders: false });
+  if (emailErr === "disposable") return { error: t("Engangsadresser (tempmail o.l.) kan ikke inviteres.", "Disposable addresses (temp mail and the like) can't be invited.") };
+  if (emailErr) return { error: t("Domenet i e-postadressen kan ikke ta imot e-post. Sjekk at den er riktig skrevet.", "The domain in this email address can't receive email. Check that it's spelled correctly.") };
   if (email === ws.email.toLowerCase()) return { error: t("Du er allerede med i teamet.", "You're already on the team.") };
 
   const db = admin();

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 import { getUi } from "@/lib/uiLang";
+import { emailProblem } from "@/lib/emailCheck";
 
 // Versjonen av vilkårene (samme dato som «Sist oppdatert» på vilkårssiden) som lagres sammen med godkjenningen.
 const TERMS_VERSION = "2026-12-16";
@@ -37,6 +38,8 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
   const invited = next.startsWith("/invitasjon/");
   if (!studio && !invited) return { error: tr.errStudio };
   if (!email) return { error: tr.errEmail };
+  const emailErr = await emailProblem(email, { placeholders: false });
+  if (emailErr) return { error: tr.errSignupEmail(emailErr) };
   if (password.length < 8) return { error: tr.errPassword };
   if (form.get("terms") !== "on") return { error: tr.errTerms };
   const supabase = await createClient();

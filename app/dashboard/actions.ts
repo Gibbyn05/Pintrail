@@ -11,6 +11,7 @@ import { claimQuestionBatch, mailQuestions, pendingQuestionCount } from "@/lib/q
 import { t } from "@/lib/i18n";
 import { env } from "@/lib/env";
 import { cleanEmails, emailList, MAX_EMAILS } from "@/lib/emails";
+import { firstBadEmail, isPlaceholderName } from "@/lib/emailCheck";
 import { clearStagingAuth, saveStagingAuth } from "@/lib/secrets";
 import type { CommentStatus, Lang } from "@/lib/types";
 import { getUi } from "@/lib/uiLang";
@@ -53,7 +54,10 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
   if ((await activeProjectCount(ws.ownerId)) >= ws.limits.projects) return { error: limitMsg(uiLang, ws.limits.projects) };
   if (!name) return { error: tr.errProjectName };
   if (!client) return { error: tr.errClientName };
+  if (isPlaceholderName(client)) return { error: tr.errPlaceholderName };
   if (email === false) return { error: tr.errEmails(MAX_EMAILS) };
+  const badEmail = await firstBadEmail(emailList(email));
+  if (badEmail) return { error: tr.errClientEmail(badEmail.email, badEmail.problem) };
   if (staging === false) return { error: tr.errStaging };
   const folderId = /^[0-9a-f-]{36}$/i.test(str(f, "folder_id", 40)) ? str(f, "folder_id", 40) : null;
 
@@ -99,7 +103,10 @@ export async function updateProject(_: FormState, f: FormData): Promise<FormStat
   const staging = hasUrl ? cleanUrl(str(f, "staging_url", 500)) : undefined;
   const { tr } = await getUi();
   if (!name || !client) return { error: tr.errNameClient };
+  if (isPlaceholderName(client)) return { error: tr.errPlaceholderName };
   if (email === false) return { error: tr.errEmails(MAX_EMAILS) };
+  const badEmail = await firstBadEmail(emailList(email));
+  if (badEmail) return { error: tr.errClientEmail(badEmail.email, badEmail.problem) };
   if (staging === false) return { error: tr.errStaging };
   const folderField = f.has("folder_id") ? str(f, "folder_id", 40) : undefined;
   const { error } = await supabase
@@ -242,6 +249,8 @@ export async function sendInvite(_: FormState, f: FormData): Promise<FormState> 
   const msg = (await getUi()).tr;
   if (email === null) return { error: msg.errOneEmail };
   if (email === false) return { error: msg.errEmails(MAX_EMAILS) };
+  const badEmail = await firstBadEmail(emailList(email));
+  if (badEmail) return { error: msg.errClientEmail(badEmail.email, badEmail.problem) };
   const { supabase, user } = await requireUser();
   // Husk adressene, så påminnelser og «rettet»-beskjeder går til de samme
   if (email !== p.client_email) {

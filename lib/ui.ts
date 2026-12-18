@@ -1,4 +1,5 @@
 import type { Lang } from "./types";
+import type { EmailProblem } from "./emailCheck";
 
 // Tekster selgeren ser i appen (innlogging, dashbord). Kundens tekster ligger i lib/i18n.ts.
 // Brukes både i server- og klientkomponenter, så filen har ingen serveravhengigheter.
@@ -44,6 +45,10 @@ const nb = {
   errPassword: "Passordet må ha minst 8 tegn.",
   errExists: "Det finnes allerede en konto med denne e-posten. Logg inn i stedet.",
   errSignup: "Kunne ikke lage kontoen. Prøv igjen.",
+  errSignupEmail: (p: EmailProblem): string =>
+    p === "disposable" ? "Engangsadresser (tempmail o.l.) kan ikke brukes. Registrer deg med e-postadressen du bruker til vanlig."
+    : p === "no_mail" ? "Domenet i e-postadressen kan ikke ta imot e-post. Sjekk at den er riktig skrevet."
+    : "E-postadressen ser ikke riktig ut.",
   confirmSent: (e: string) => `Vi har sendt en bekreftelseslenke til ${e}. Åpne den for å logge inn.`,
   codeSent: (e: string) => `Vi har sendt en engangskode til ${e}. Skriv den inn under for å bekrefte e-posten din.`,
   codeTitle: "Skriv inn bekreftelseskode",
@@ -233,6 +238,12 @@ const nb = {
   // Feilmeldinger fra serverhandlinger
   errProjectName: "Gi prosjektet et navn.",
   errClientName: "Skriv inn navnet på kunden.",
+  errPlaceholderName: "Skriv inn kundens ekte navn, ikke en testverdi.",
+  errClientEmail: (e: string, p: EmailProblem): string =>
+    p === "disposable" ? `${e} er en engangsadresse (tempmail). Bruk kundens vanlige e-postadresse.`
+    : p === "placeholder" ? `${e} ser ut som en testadresse. Skriv inn kundens ekte e-postadresse.`
+    : p === "no_mail" ? `Domenet i ${e} kan ikke ta imot e-post. Sjekk at adressen er riktig skrevet.`
+    : `${e} ser ikke ut som en gyldig e-postadresse.`,
   errEmails: (max: number) => `En av e-postadressene ser ikke riktig ut (maks ${max}, skill dem med komma).`,
   errStaging: "Adressen til testsiden ser ikke riktig ut. Eksempel: https://test.kunde.no",
   errCreateProject: "Kunne ikke lage prosjektet. Prøv igjen.",
@@ -290,6 +301,10 @@ const en: UI = {
   errPassword: "The password needs at least 8 characters.",
   errExists: "There is already an account with this email. Log in instead.",
   errSignup: "Couldn't create the account. Try again.",
+  errSignupEmail: (p: EmailProblem): string =>
+    p === "disposable" ? "Disposable addresses (temp mail and the like) can't be used. Sign up with the email address you normally use."
+    : p === "no_mail" ? "The domain in this email address can't receive email. Check that it's spelled correctly."
+    : "That email address doesn't look right.",
   confirmSent: (e: string) => `We've sent a confirmation link to ${e}. Open it to log in.`,
   codeSent: (e: string) => `We've sent a one-time code to ${e}. Enter it below to confirm your email.`,
   codeTitle: "Enter verification code",
@@ -467,6 +482,12 @@ const en: UI = {
 
   errProjectName: "Give the project a name.",
   errClientName: "Enter the client's name.",
+  errPlaceholderName: "Enter the client's real name, not a test value.",
+  errClientEmail: (e: string, p: EmailProblem): string =>
+    p === "disposable" ? `${e} is a disposable address (temp mail). Use the client's regular email address.`
+    : p === "placeholder" ? `${e} looks like a test address. Enter the client's real email address.`
+    : p === "no_mail" ? `The domain in ${e} can't receive email. Check that the address is spelled correctly.`
+    : `${e} doesn't look like a valid email address.`,
   errEmails: (max: number) => `One of the email addresses doesn't look right (max ${max}, separate them with commas).`,
   errStaging: "The test site address doesn't look right. Example: https://test.client.com",
   errCreateProject: "Couldn't create the project. Try again.",
