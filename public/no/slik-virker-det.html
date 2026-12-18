@@ -58,7 +58,7 @@
 
   <main id="innhold" class="subpage">
 
-    <!-- PROBLEMET -->
+     <!-- PROBLEMET -->
     <section class="problem">
       <div class="wrap">
         <h1 class="section-title">Prosjektet står ikke stille på grunn av koden</h1>
@@ -75,6 +75,23 @@
             <p class="pain__quote">«Bare én liten ting til …»</p>
             <p>Dere avtalte to endringsrunder. Dette er den femte, og ingen har tall på hvor mange som er gjort.</p>
           </article>
+        </div>
+        <div class="chaos" role="img" aria-label="Illustrasjon: en webdesigner får meldinger fra alle kanter, og så blir alt samlet på én lenke.">
+          <div class="chaos__sticky">
+            <div class="chaos__stage" aria-hidden="true">
+              <img class="chaos__img chaos__img--stressed" src="/illustration/stressed.webp" width="860" height="648" alt="" loading="lazy" decoding="async">
+              <img class="chaos__img chaos__img--calm" src="/illustration/calm.webp" width="860" height="648" alt="" loading="lazy" decoding="async">
+              <svg class="chaos__scribble" viewBox="0 0 300 200"><path d="M30 150C10 110 40 60 90 70S110 140 70 120 70 30 130 30 200 100 150 110 120 40 180 40 280 90 250 130 170 140 190 110 270 100 260 150 190 180 170 160 120 180 90 170 50 130 80 120"/></svg>
+              <div class="chaos__msg chaos__msg--1"><small>SMS</small>Logoen ser rar ut på mobilen min</div>
+              <div class="chaos__msg chaos__msg--2"><small>E-post · 15 nye</small>Re: Re: Re: Tekster til Om oss</div>
+              <div class="chaos__msg chaos__msg--3"><small>Telefon</small>Kan vi ta en prat om menyen?</div>
+              <div class="chaos__msg chaos__msg--4"><small>SMS</small>Fikk du bildene mine?</div>
+              <div class="chaos__msg chaos__msg--5"><small>Messenger</small>Har du sett mailen min?</div>
+              <div class="chaos__msg chaos__msg--6"><small>Talemelding</small>Kan du ringe meg?</div>
+              <div class="chaos__link"><small>pintrail.io/k/solsiden</small>Alt samlet på én lenke</div>
+            </div>
+            <p class="chaos__cap" aria-hidden="true"><span class="chaos__cap--before">Uten Pintrail: tilbakemeldingene kommer fra alle kanter.</span><span class="chaos__cap--after">Med Pintrail: alt samlet på én lenke.</span></p>
+          </div>
         </div>
       </div>
     </section>
@@ -100,7 +117,7 @@
             </button></li>
             <li><button type="button" class="fstep" data-i="2" aria-current="false">
               <span class="fstep__pin" aria-hidden="true"><span>3</span></span>
-              <span class="fstep__txt"><b>Tilbakemelding</b><span>Kunden klikker rett på siden og skriver en lapp. Skjermbilde, side og skjermstørrelse lagres automatisk.</span></span>
+              <span class="fstep__txt"><b>Tilbakemelding</b><span>Kunden klikker rett på siden og skriver en kommentar. Skjermbilde, side og skjermstørrelse lagres automatisk.</span></span>
               <span class="fstep__bar" aria-hidden="true"><i></i></span>
             </button></li>
             <li><button type="button" class="fstep" data-i="3" aria-current="false">
@@ -112,7 +129,7 @@
           <div class="fsteps__stage">
             <img class="fshot is-on" src="/steps/no/1-collect.webp" alt="Sjekkliste i kundeportalen med tekst som kunden har fylt ut" width="1600" height="1000">
             <img class="fshot" src="/steps/no/2-draft.webp" alt="Kundens nettside i Pintrail med kommentarpanelet og to nåler" width="1600" height="1000" loading="lazy">
-            <img class="fshot" src="/steps/no/3-feedback.webp" alt="Kunden skriver en lapp rett på nettsiden" width="1600" height="1000" loading="lazy">
+            <img class="fshot" src="/steps/no/3-feedback.webp" alt="Kunden skriver en kommentar rett på nettsiden" width="1600" height="1000" loading="lazy">
             <img class="fshot" src="/steps/no/4-approval.webp" alt="Kunden godkjenner nettsiden med navn og tidspunkt" width="1600" height="1000" loading="lazy">
           </div>
         </div>
@@ -142,7 +159,7 @@
     </div>
   </footer>
 
-  <!-- Lappeditor (gjenbrukes) -->
+  <!-- Kommentareditor (gjenbrukes) -->
   <template id="editorTpl">
     <form class="editor" aria-label="Ny kommentar">
       <label class="sr" for="noteText">Kommentar</label>
@@ -155,7 +172,7 @@
       </fieldset>
       <div class="editor__row">
         <button type="button" class="chip chip--outline" data-cancel>Avbryt</button>
-        <button type="submit" class="chip">Lagre lapp</button>
+        <button type="submit" class="chip">Lagre kommentar</button>
       </div>
     </form>
   </template>

@@ -62,26 +62,27 @@
     <section class="hero">
       <div class="wrap hero__grid">
         <div class="hero__copy">
-          <p class="eyebrow">Client portal for freelance web designers</p>
-          <h1>One link.<br>The whole client journey</h1>
-          <p class="lede">Collect copy and images, get feedback right on the draft and get the website formally approved – without chasing your client by email and text.</p>
+          <p class="eyebrow">For web designers</p>
+          <h1>Your client comments right on the website</h1>
+          <p class="lede">One link for feedback, content and approval. No account needed.</p>
           <div class="hero__actions">
-            <div class="hero__cta"><a class="btn btn--dark" href="/lang?to=en&amp;next=/signup">Stop chasing client feedback</a><p class="form__fine">Free plan with one active project. No credit card needed.</p></div>
+            <div class="hero__cta"><a class="btn btn--dark" href="/lang?to=en&amp;next=/signup">Start your first project</a><p class="form__fine">Free for one project. No credit card.</p></div>
             <a class="textlink" href="#lopet">See how it works</a>
           </div>
         </div>
 
         <!-- Interaktiv demo: kommentarvisningen med ekte nettside -->
         <figure class="demo" aria-label="Try the comment view: a real website with comments from the client">
+          <p class="demo__label">This is how your client sees the website you're building</p>
           <div class="browser">
             <div class="browser__bar">
               <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="browser__url">view.pintrail.io</span>
+              <span class="browser__url">view.pintrail.io/sunrise-bakery</span>
             </div>
             <div class="browser__stage" id="stage">
               <div class="vw">
                 <aside class="vw__side" aria-label="Comment list">
-                  <p class="vw__studio">Nerlandsrem Systems</p>
+                  <p class="vw__studio">Studio Nord</p>
                   <div class="vw__tabs" role="tablist">
                     <button type="button" role="tab" class="vw__tab" data-tab="open" aria-selected="true"><span id="openCount">3</span> active</button>
                     <button type="button" role="tab" class="vw__tab" data-tab="done" aria-selected="false"><span id="doneCount">0</span> fixed</button>
@@ -89,16 +90,23 @@
                   <p class="vw__group">This page · /</p>
                   <ol class="vw__list" id="list"></ol>
                 </aside>
-                <div class="shot" id="site">
-                  <img src="/demo-kling.webp" width="2000" height="1003" fetchpriority="high" decoding="async" alt="The front page of a client's website: Smarter systems. Simpler work. (in Norwegian)">
-                <span class="hot hot--logo" data-pin-target style="left:9.6%;top:2.2%;width:8%;height:7%" aria-label="The logo"></span>
-                <span class="hot hot--nav" data-pin-target style="left:68%;top:3.6%;width:5.2%;height:3.8%" aria-label="The menu item Løsninger (Solutions)"></span>
-                <span class="hot hot--btn" data-pin-target style="left:82.9%;top:2.4%;width:7.5%;height:6%" aria-label="The button Ta en prat (Let's talk)"></span>
-                <span class="hot hot--h1" data-pin-target style="left:9.4%;top:20%;width:75%;height:30%" aria-label="The headline"></span>
-                <span class="hot hot--lede" data-pin-target style="left:9.4%;top:52%;width:32.5%;height:9.5%" aria-label="The intro text"></span>
-                <span class="hot hot--cta" data-pin-target style="left:9.6%;top:64.8%;width:23.9%;height:8.6%" aria-label="The main call-to-action button"></span>
-                <span class="hot hot--link" data-pin-target style="left:35.2%;top:66.2%;width:11%;height:4.8%" aria-label="The link Se hva vi bygger (See what we build)"></span>
-                <span class="hot hot--card" data-pin-target style="left:9.7%;top:86.3%;width:80.6%;height:13.7%" aria-label="The box Arbeidsflyt i praksis (Workflow in practice)"></span>
+                <div class="shot shot--html" id="site">
+                  <div class="ds">
+                    <div class="ds__bar">
+                      <span class="ds__logo" data-pin-target aria-label="The logo"><i aria-hidden="true"></i>Sunrise Bakery</span>
+                      <span class="ds__nav" data-pin-target aria-label="The menu"><span>Menu</span><span>About</span><span>Contact</span></span>
+                      <span class="ds__btn ds__btn--sm" data-pin-target aria-label="The Order a cake button">Order a cake</span>
+                    </div>
+                    <div class="ds__hero">
+                      <div class="ds__copy">
+                        <span class="ds__h" data-pin-target aria-label="The heading">Fresh bread every morning</span>
+                        <span class="ds__p" data-pin-target aria-label="The intro">Baked on site since 1998. Open every day from 7 am.</span>
+                        <span class="ds__btn" data-pin-target aria-label="The See the menu button">See the menu</span>
+                      </div>
+                      <span class="ds__img" data-pin-target aria-label="The picture"><svg class="ds__loaf" viewBox="0 0 200 130" aria-hidden="true"><ellipse cx="100" cy="112" rx="88" ry="10" fill="#E9C99A"/><path d="M18 92c0-40 36-70 82-70s82 30 82 70c0 10-8 16-18 16H36c-10 0-18-6-18-16z" fill="#C98A45" stroke="#5A3A1C" stroke-width="3"/><path d="M58 46l18 22M92 36l18 24M128 42l16 22" stroke="#F3D7A8" stroke-width="6" stroke-linecap="round"/></svg></span>
+                    </div>
+                    <span class="ds__hours" data-pin-target aria-label="The opening hours">Mon–Fri 7–17 · Sat–Sun 8–15 · 12 High Street</span>
+                  </div>
                 </div>
               </div>
               <div class="pins" id="pins" aria-live="polite"></div>
@@ -122,7 +130,7 @@
       </div>
     </section>
 
-    <!-- PROBLEMET -->
+     <!-- PROBLEMET -->
     <section class="problem">
       <div class="wrap">
         <h2 class="section-title">The project isn't stuck because of the code</h2>
@@ -139,6 +147,23 @@
             <p class="pain__quote">“Just one more small thing …”</p>
             <p>You agreed on two revision rounds. This is the fifth, and nobody is keeping count.</p>
           </article>
+        </div>
+        <div class="chaos" role="img" aria-label="Illustration: a web designer gets messages from every direction, then everything is gathered on one link.">
+          <div class="chaos__sticky">
+            <div class="chaos__stage" aria-hidden="true">
+              <img class="chaos__img chaos__img--stressed" src="/illustration/stressed.webp" width="860" height="648" alt="" loading="lazy" decoding="async">
+              <img class="chaos__img chaos__img--calm" src="/illustration/calm.webp" width="860" height="648" alt="" loading="lazy" decoding="async">
+              <svg class="chaos__scribble" viewBox="0 0 300 200"><path d="M30 150C10 110 40 60 90 70S110 140 70 120 70 30 130 30 200 100 150 110 120 40 180 40 280 90 250 130 170 140 190 110 270 100 260 150 190 180 170 160 120 180 90 170 50 130 80 120"/></svg>
+              <div class="chaos__msg chaos__msg--1"><small>Text</small>The logo looks weird on my phone</div>
+              <div class="chaos__msg chaos__msg--2"><small>Email · 15 new</small>Re: Re: Re: Copy for About us</div>
+              <div class="chaos__msg chaos__msg--3"><small>Phone</small>Can we talk about the menu?</div>
+              <div class="chaos__msg chaos__msg--4"><small>Text</small>Did you get my photos?</div>
+              <div class="chaos__msg chaos__msg--5"><small>Messenger</small>Did you see my email?</div>
+              <div class="chaos__msg chaos__msg--6"><small>Voicemail</small>Can you call me back?</div>
+              <div class="chaos__link"><small>pintrail.io/k/sunrise</small>Everything on one link</div>
+            </div>
+            <p class="chaos__cap" aria-hidden="true"><span class="chaos__cap--before">Without Pintrail: feedback comes from every direction.</span><span class="chaos__cap--after">With Pintrail: everything on one link.</span></p>
+          </div>
         </div>
       </div>
     </section>
@@ -164,7 +189,7 @@
             </button></li>
             <li><button type="button" class="fstep" data-i="2" aria-current="false">
               <span class="fstep__pin" aria-hidden="true"><span>3</span></span>
-              <span class="fstep__txt"><b>Feedback</b><span>The client clicks right on the page and writes a note. Screenshot, page and screen size are saved automatically.</span></span>
+              <span class="fstep__txt"><b>Feedback</b><span>The client clicks right on the page and writes a comment. Screenshot, page and screen size are saved automatically.</span></span>
               <span class="fstep__bar" aria-hidden="true"><i></i></span>
             </button></li>
             <li><button type="button" class="fstep" data-i="3" aria-current="false">
@@ -176,7 +201,7 @@
           <div class="fsteps__stage">
             <img class="fshot is-on" src="/steps/en/1-collect.webp" alt="Checklist in the client portal with text the client has filled in" width="1600" height="1000">
             <img class="fshot" src="/steps/en/2-draft.webp" alt="The client's website in Pintrail with the comment panel and two pins" width="1600" height="1000" loading="lazy">
-            <img class="fshot" src="/steps/en/3-feedback.webp" alt="The client writes a note right on the website" width="1600" height="1000" loading="lazy">
+            <img class="fshot" src="/steps/en/3-feedback.webp" alt="The client writes a comment right on the website" width="1600" height="1000" loading="lazy">
             <img class="fshot" src="/steps/en/4-approval.webp" alt="The client approves the website with name and time" width="1600" height="1000" loading="lazy">
           </div>
         </div>
@@ -203,7 +228,7 @@
           </article>
 
           <article class="feature">
-            <h3>Priority on every note</h3>
+            <h3>Priority on every comment</h3>
             <p>The client picks how important the change is, so you see what to fix first. No “URGENT!!” in the text.</p>
             <div class="tags" aria-label="The three priority levels">
               <span class="tag tag--low">Low</span>
@@ -218,8 +243,8 @@
           </article>
 
           <article class="feature">
-            <h3>Notes that stay put</h3>
-            <p>Each note is attached to an element on the page, not to a pixel position. If we can't find the element after a change, the note goes into a list – never in the wrong place.</p>
+            <h3>Comments that stay put</h3>
+            <p>Each comment is attached to an element on the page, not to a pixel position. If we can't find the element after a change, the comment goes into a list – never in the wrong place.</p>
           </article>
 
           <article class="feature">
@@ -238,7 +263,7 @@
           <p>No sign-up, no extension, no app. The client opens the link you send and gets going. You don't need to add anything to the website either.</p>
         </div>
         <dl class="links">
-          <div><dt>Your overview</dt><dd><code>pintrail.io/dashboard</code><span>Everything: notes, rounds, approvals</span></dd></div>
+          <div><dt>Your overview</dt><dd><code>pintrail.io/dashboard</code><span>Everything: comments, rounds, approvals</span></dd></div>
           <div><dt>Client link</dt><dd><code>pintrail.io/k/r4m7qz</code><span>Upload, comment, approve</span></dd></div>
         </dl>
       </div>
@@ -266,7 +291,7 @@
             <ul>
               <li>1 active project</li>
               <li>Unlimited clients and comments</li>
-              <li>Comment panel with notes and email alerts</li>
+              <li>Comment panel with email alerts</li>
               <li class="off">Content collection, approval and revision rounds</li>
             </ul>
           <a class="btn btn--dark plan__cta" href="/lang?to=en&amp;next=/signup">Start free</a>
@@ -329,12 +354,12 @@
             <p>Yes. Pintrail shows the website on its own domain, so it works with most public websites, including sites you coded yourself. Pages behind a login don't work yet.</p>
           </details>
           <details>
-            <summary>What happens to the notes when I change the page?</summary>
-            <p>Each note remembers the element, the text around it and its position inside the element. If the element is gone, the note goes into a list with a screenshot instead of ending up in the wrong place.</p>
+            <summary>What happens to the comments when I change the page?</summary>
+            <p>Each comment remembers the element, the text around it and its position inside the element. If the element is gone, the comment goes into a list with a screenshot instead of ending up in the wrong place.</p>
           </details>
           <details>
             <summary>What about comments made on mobile?</summary>
-            <p>The note remembers whether it was made on a phone, tablet or desktop. If the spot doesn't exist in the view you're looking at, the list shows where the note was made.</p>
+            <p>The comment remembers whether it was made on a phone, tablet or desktop. If the spot doesn't exist in the view you're looking at, the list shows where the comment was made.</p>
           </details>
           <details>
             <summary>When is Pintrail coming?</summary>
@@ -369,7 +394,7 @@
       </fieldset>
       <div class="editor__row">
         <button type="button" class="chip chip--outline" data-cancel>Cancel</button>
-        <button type="submit" class="chip">Save note</button>
+        <button type="submit" class="chip">Save comment</button>
       </div>
     </form>
   </template>

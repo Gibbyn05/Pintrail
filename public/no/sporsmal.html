@@ -29,7 +29,7 @@
   <link rel="icon" href="/brand/icon.png" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="/brand/icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Må kunden installere noe eller lage en konto?","acceptedAnswer":{"@type":"Answer","text":"Nei. Kunden åpner lenken du sender, i hvilken som helst nettleser. Du trenger heller ikke legge inn kode på nettsiden."}},{"@type":"Question","name":"Fungerer det med WordPress, Webflow og Framer?","acceptedAnswer":{"@type":"Answer","text":"Ja. Pintrail viser nettsiden på sitt eget domene, så det fungerer med de fleste offentlige nettsider, også sider du har kodet selv. Sider bak innlogging fungerer ikke ennå."}},{"@type":"Question","name":"Hva skjer med lappene når jeg endrer siden?","acceptedAnswer":{"@type":"Answer","text":"Hver lapp husker elementet, teksten rundt og posisjonen inni elementet. Finnes ikke elementet igjen, legges lappen i en liste med skjermbilde i stedet for å havne på feil sted."}},{"@type":"Question","name":"Hva med kommentarer laget på mobil?","acceptedAnswer":{"@type":"Answer","text":"Lappen husker om den ble laget på mobil, nettbrett eller PC. Finnes ikke stedet i visningen du ser på, står det i listen hvor lappen ble laget."}},{"@type":"Question","name":"Når kommer Pintrail?","acceptedAnswer":{"@type":"Answer","text":"Den er åpen. Du kan registrere deg nå og prøve Pintrail gratis, uten kort."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Må kunden installere noe eller lage en konto?","acceptedAnswer":{"@type":"Answer","text":"Nei. Kunden åpner lenken du sender, i hvilken som helst nettleser. Du trenger heller ikke legge inn kode på nettsiden."}},{"@type":"Question","name":"Fungerer det med WordPress, Webflow og Framer?","acceptedAnswer":{"@type":"Answer","text":"Ja. Pintrail viser nettsiden på sitt eget domene, så det fungerer med de fleste offentlige nettsider, også sider du har kodet selv. Sider bak innlogging fungerer ikke ennå."}},{"@type":"Question","name":"Hva skjer med kommentarene når jeg endrer siden?","acceptedAnswer":{"@type":"Answer","text":"Hver kommentar husker elementet, teksten rundt og posisjonen inni elementet. Finnes ikke elementet igjen, legges kommentaren i en liste med skjermbilde i stedet for å havne på feil sted."}},{"@type":"Question","name":"Hva med kommentarer laget på mobil?","acceptedAnswer":{"@type":"Answer","text":"Kommentaren husker om den ble skrevet på mobil, nettbrett eller PC. Finnes ikke stedet i visningen du ser på, står det i listen hvor kommentaren ble skrevet."}},{"@type":"Question","name":"Når kommer Pintrail?","acceptedAnswer":{"@type":"Answer","text":"Den er åpen. Du kan registrere deg nå og prøve Pintrail gratis, uten kort."}}]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -73,12 +73,12 @@
             <p>Ja. Pintrail viser nettsiden på sitt eget domene, så det fungerer med de fleste offentlige nettsider, også sider du har kodet selv. Sider bak innlogging fungerer ikke ennå.</p>
           </details>
           <details>
-            <summary>Hva skjer med lappene når jeg endrer siden?</summary>
-            <p>Hver lapp husker elementet, teksten rundt og posisjonen inni elementet. Finnes ikke elementet igjen, legges lappen i en liste med skjermbilde i stedet for å havne på feil sted.</p>
+            <summary>Hva skjer med kommentarene når jeg endrer siden?</summary>
+            <p>Hver kommentar husker elementet, teksten rundt og posisjonen inni elementet. Finnes ikke elementet igjen, legges kommentaren i en liste med skjermbilde i stedet for å havne på feil sted.</p>
           </details>
           <details>
             <summary>Hva med kommentarer laget på mobil?</summary>
-            <p>Lappen husker om den ble laget på mobil, nettbrett eller PC. Finnes ikke stedet i visningen du ser på, står det i listen hvor lappen ble laget.</p>
+            <p>Kommentaren husker om den ble skrevet på mobil, nettbrett eller PC. Finnes ikke stedet i visningen du ser på, står det i listen hvor kommentaren ble skrevet.</p>
           </details>
           <details>
             <summary>Når kommer Pintrail?</summary>
@@ -111,7 +111,7 @@
     </div>
   </footer>
 
-  <!-- Lappeditor (gjenbrukes) -->
+  <!-- Kommentareditor (gjenbrukes) -->
   <template id="editorTpl">
     <form class="editor" aria-label="Ny kommentar">
       <label class="sr" for="noteText">Kommentar</label>
@@ -124,7 +124,7 @@
       </fieldset>
       <div class="editor__row">
         <button type="button" class="chip chip--outline" data-cancel>Avbryt</button>
-        <button type="submit" class="chip">Lagre lapp</button>
+        <button type="submit" class="chip">Lagre kommentar</button>
       </div>
     </form>
   </template>

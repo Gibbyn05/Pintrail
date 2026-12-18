@@ -29,9 +29,9 @@ const L = (nb, en) => (EN ? en : nb);
   // Hver lapp er knyttet til et område på siden og en posisjon i prosent inni det,
   // slik produktet gjør det – derfor følger lappene med når demoen endrer størrelse.
   const notes = [
-    { el: ".hot--card", x: 0.62, y: 0.45, text: L("Endre fargen til rød.", "Change the colour to red."), prio: "mid", when: L("for 3 timer siden", "3 hours ago") },
-    { el: ".hot--link", x: 0.18, y: 0.02, text: L("Endre til «Se hva vi kan gjøre»", "Change to “See what we can do”"), prio: "high", when: L("for 3 timer siden", "3 hours ago") },
-    { el: ".hot--cta", x: 0.6, y: 0.04, text: L("Sentrer teksten", "Centre the text"), prio: "high", when: L("for 2 timer siden", "2 hours ago") },
+    { el: ".ds__logo", x: 0.85, y: 0.2, text: L("Kan logoen være litt større?", "Can the logo be a bit bigger?"), prio: "low", when: L("for 3 timer siden", "3 hours ago") },
+    { el: ".ds__h", x: 0.55, y: 0.25, text: L("Bytt til «Nybakt hver morgen»", "Change to “Baked fresh every morning”"), prio: "mid", when: L("for 3 timer siden", "3 hours ago") },
+    { el: ".ds__img", x: 0.5, y: 0.2, text: L("Bruk et bilde av butikken vår her", "Use a photo of our shop here"), prio: "high", when: L("for 2 timer siden", "2 hours ago") },
   ].map((n) => ({ ...n, el: site.querySelector(n.el), done: false }));
 
   let openIndex = 1;
@@ -190,7 +190,7 @@ const L = (nb, en) => (EN ? en : nb);
       tab = "open";
       closeEditor();
       render(openIndex);
-      hint.textContent = L("Lagret. Lappen står i listen, og selgeren får én samlet e-post når kunden er ferdig.", "Saved. The note is in the list, and the designer gets one combined email when the client is done.");
+      hint.textContent = L("Lagret. Kommentaren står i listen, og selgeren får én samlet e-post når kunden er ferdig.", "Saved. The comment is in the list, and the designer gets one combined email when the client is done.");
       addBtn.focus();
     });
     ta.addEventListener("keydown", (e) => {
