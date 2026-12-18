@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 import { getUi } from "@/lib/uiLang";
+import { signupAllowed, signupLimitMessage } from "@/lib/ratelimit";
 
 export type AuthState = { error?: string; info?: string };
 
@@ -29,12 +30,13 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
   const studio = String(form.get("studio") || "").trim();
   const email = String(form.get("email") || "").trim();
   const password = String(form.get("password") || "");
-  const { tr } = await getUi();
+  const { tr, lang } = await getUi();
   const next = safeNext(form.get("next"));
   const invited = next.startsWith("/invitasjon/");
   if (!studio && !invited) return { error: tr.errStudio };
   if (!email) return { error: tr.errEmail };
   if (password.length < 8) return { error: tr.errPassword };
+  if (!(await signupAllowed())) return { error: signupLimitMessage(lang === "en") };
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
