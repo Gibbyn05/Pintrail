@@ -38,7 +38,7 @@ const OUT_DIR = new URL("../marketing/demo-video/", import.meta.url).pathname;
 const T = {
   nb: {
     newProject: "Nytt prosjekt", create: "Lag prosjekt", openViewer: "Åpne kommentarvisningen", openDraft: "Åpne utkastet og kommenter",
-    add: "Legg til kommentar", save: /Lagre (kommentar|lapp)/, resolve: "Merk som rettet", approveAll: "Godkjenn hele nettsiden",
+    add: "Legg til kommentar", save: /Lagre (kommentar|lapp)/, resolve: /Merk som rettet|Mark as fixed/, approveAll: "Godkjenn hele nettsiden",
     approveConfirm: "Jeg bekrefter at nettsiden er godkjent", deleteProject: "Slett prosjektet", clientLink: "Kundens lenke",
     project: "Solsiden Bakeri – ny nettside", client: "Kari Nordmann", clientFirst: "Kari", site: "/demo/bakeri",
     c1: "Kan vi skrive «Nybakt hver morgen» i stedet?", c2: "Bytt til et bilde av butikken vår her",
@@ -50,7 +50,7 @@ const T = {
   },
   en: {
     newProject: "New project", create: "Create project", openViewer: "Open the comment view", openDraft: "Open the draft and comment",
-    add: "Add comment", save: /Save (comment|note)/, resolve: "Mark as fixed", approveAll: "Approve the whole website",
+    add: "Add comment", save: /Save (comment|note)/, resolve: /Mark as fixed|Merk som rettet/, approveAll: "Approve the whole website",
     approveConfirm: "I confirm the website is approved", deleteProject: "Delete the project", clientLink: "Client link",
     project: "Sunrise Bakery – new website", client: "Kate Miller", clientFirst: "Kate", site: "/demo/bakery",
     c1: "Can we say “Baked fresh every morning” instead?", c2: "Swap this for a photo of our shop",
@@ -67,6 +67,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Synlig musepeker og klikkring. Playwright tar ikke med musepekeren i videoen, så vi tegner den selv.
 // Kjøres i alle rammer; pekeren i rammen rundt skjules når musen er over iframen med nettsiden.
 function cursorScript() {
+  // Cookie-varselet er allerede lukket, så det ikke dekker knappene i opptaket.
+  try { localStorage.setItem("pt_cookie_notice", "1"); } catch { /* */ }
   if (window.__ptCursor) return;
   window.__ptCursor = true;
   const c = document.createElement("div");
@@ -124,14 +126,14 @@ async function type(page, target, text) {
   await sleep(350);
 }
 
-// Undertekst øverst på skjermen. Settes på nytt etter hver navigasjon.
+// Undertekst nederst på skjermen, over kommentarpanelet. Settes på nytt etter hver navigasjon.
 async function caption(page, text) {
   await page.evaluate((t) => {
     let el = document.querySelector("[data-demo-caption]");
     if (!el) {
       el = document.createElement("div");
       el.setAttribute("data-demo-caption", "");
-      el.style.cssText = "position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:2147483645;pointer-events:none;background:#000;color:#FFFDF2;font:600 19px/1.3 'Instrument Sans','Helvetica Neue',Arial,sans-serif;padding:12px 22px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.25);white-space:nowrap;transition:opacity .3s;opacity:0";
+      el.style.cssText = "position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:2147483645;pointer-events:none;background:#000;color:#FFFDF2;font:600 19px/1.3 'Instrument Sans','Helvetica Neue',Arial,sans-serif;padding:12px 22px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.25);white-space:nowrap;transition:opacity .3s;opacity:0";
       document.body.appendChild(el);
     }
     el.textContent = t;
@@ -149,7 +151,7 @@ async function login(browser) {
   const ctx = await browser.newContext({ viewport: SIZE });
   await ctx.addCookies([{ name: "pt_lang", value: lang === "en" ? "en" : "nb", url: base }]);
   const page = await ctx.newPage();
-  await page.goto(`${base}/login`);
+  await page.goto(`${base}/login`, { waitUntil: "domcontentloaded" });
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
   await page.locator('form button').last().click();
@@ -157,6 +159,18 @@ async function login(browser) {
     const err = await page.locator(".error").textContent().catch(() => "");
     throw new Error(`Innloggingen feilet${err ? `: ${err}` : ""}.`);
   });
+  // Kommentarpanelet i eiervisningen følger profilspråket: sett det likt videoen (tas ikke opp).
+  await page.goto(`${base}/dashboard/settings`, { waitUntil: "domcontentloaded" });
+  const form = page.locator("form", { has: page.locator('select[name="language"]') }).first();
+  const profileLang = form.locator('select[name="language"]');
+  const uiLang = form.locator('select[name="ui_lang"]');
+  if ((await profileLang.inputValue()) !== lang || ((await uiLang.count()) && (await uiLang.inputValue()) !== lang)) {
+    await profileLang.selectOption(lang);
+    if (await uiLang.count()) await uiLang.selectOption(lang);
+    await form.locator("button.btn-primary").click();
+    await page.waitForLoadState("networkidle").catch(() => {});
+    await page.waitForTimeout(1500);
+  }
   const state = await ctx.storageState();
   await ctx.close();
   return state;
@@ -166,7 +180,7 @@ async function deleteProject(browser, state, projectId) {
   const ctx = await browser.newContext({ viewport: SIZE, storageState: state });
   const page = await ctx.newPage();
   page.on("dialog", (d) => d.accept());
-  await page.goto(`${base}/dashboard/projects/${projectId}/innstillinger`);
+  await page.goto(`${base}/dashboard/projects/${projectId}/innstillinger`, { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: T.deleteProject }).click();
   await page.waitForURL((u) => !u.pathname.includes(projectId), { timeout: 20000 });
   await ctx.close();
@@ -190,7 +204,7 @@ try {
   const video = page.video();
 
   // 1. Du lager et prosjekt
-  await page.goto(`${base}/dashboard`);
+  await page.goto(`${base}/dashboard`, { waitUntil: "domcontentloaded" });
   await page.mouse.move(mouse.x, mouse.y);
   await caption(page, T.s1);
   await click(page, page.getByRole("link", { name: T.newProject }).first());
@@ -200,9 +214,16 @@ try {
   await type(page, page.locator('input[name="client_name"]'), T.client);
   if (process.env.DEMO_CLIENT_EMAIL) await type(page, page.locator('input[name="client_email"]'), process.env.DEMO_CLIENT_EMAIL);
   await type(page, page.locator('input[name="staging_url"]'), `${base}${T.site}`);
+  // Kundeportalen bruker språket som er valgt for kunden i prosjektet.
+  const clientLang = page.locator('select[name="language"]');
+  if ((await clientLang.inputValue()) !== lang) {
+    await moveTo(page, clientLang);
+    await clientLang.selectOption(lang);
+    await sleep(400);
+  }
   await click(page, page.getByRole("button", { name: T.create }));
   await page.waitForURL(/\/dashboard\/projects\/[0-9a-f-]{36}/, { timeout: 30000 }).catch(async () => {
-    const err = await page.locator("[role=alert]").textContent().catch(() => "");
+    const err = await page.locator("p.error").first().textContent().catch(() => "");
     throw new Error(`Prosjektet ble ikke laget${err ? `: ${err}` : ""}.`);
   });
   projectId = page.url().match(/projects\/([0-9a-f-]{36})/)[1];
@@ -215,7 +236,7 @@ try {
   await scrollTo(page, linkBox);
   await moveTo(page, linkBox);
   await sleep(1500);
-  await page.goto(clientLink);
+  await page.goto(clientLink, { waitUntil: "domcontentloaded" });
   await caption(page, T.s2);
   await sleep(800);
   const draft = page.getByRole("link", { name: T.openDraft });
@@ -224,7 +245,7 @@ try {
   // Lenken åpner en ny fane hos ekte kunder. I opptaket åpner vi den i samme vindu.
   await moveTo(page, draft);
   await sleep(500);
-  await page.goto(draftUrl);
+  await page.goto(draftUrl, { waitUntil: "domcontentloaded" });
 
   // 3. Kunden kommenterer rett på nettsiden
   const site = page.frameLocator("iframe").first();
@@ -245,7 +266,7 @@ try {
   await sleep(1200);
 
   // 4. Du retter
-  await page.goto(ownerView);
+  await page.goto(ownerView, { waitUntil: "domcontentloaded" });
   await site.locator("h1").waitFor();
   await caption(page, T.s4);
   await sleep(800);
@@ -258,7 +279,7 @@ try {
   await sleep(1500);
 
   // 5. Kunden godkjenner
-  await page.goto(clientLink);
+  await page.goto(clientLink, { waitUntil: "domcontentloaded" });
   await caption(page, T.s5);
   const confirm = page.getByLabel(T.approveConfirm);
   await scrollTo(page, confirm);
