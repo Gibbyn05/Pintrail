@@ -147,26 +147,6 @@ export default async function AdminPage() {
         </>
       )}
 
-      <h2>Ventelisten ({waitRows.length})</h2>
-      {wait.error ? (
-        <p className="muted">Kunne ikke lese ventelisten: {wait.error.message}. Er migrasjonen 20261216120859_waitlist.sql kjørt?</p>
-      ) : (
-        <div style={{ overflowX: "auto", marginBottom: 36 }}>
-          <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 14 }}>
-            <thead><tr>{["Dato", "E-post", "Jobber", "Plattform", "Språk"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-            <tbody>
-              {waitRows.map((w) => (
-                <tr key={w.id}>
-                  <td style={td}>{fmt(w.created_at)}</td><td style={td}>{w.email}</td>
-                  <td style={td}>{w.role ?? "–"}</td><td style={td}>{w.platform ?? "–"}</td><td style={td}>{w.lang ?? "–"}</td>
-                </tr>
-              ))}
-              {!waitRows.length && <tr><td style={td} colSpan={5} className="muted">Ingen ennå.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      )}
-
       <h2>Brukere og arbeidsflater ({users.length})</h2>
       <div style={{ overflowX: "auto" }}>
         <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 14 }}>
