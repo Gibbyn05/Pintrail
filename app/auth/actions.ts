@@ -1,4 +1,5 @@
 "use server";
+import { blockedField, blockedNameMessage } from "@/lib/moderation";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
@@ -34,6 +35,7 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
   const next = safeNext(form.get("next"));
   const invited = next.startsWith("/invitasjon/");
   if (!studio && !invited) return { error: tr.errStudio };
+  if (blockedField({ studio })) return { error: blockedNameMessage(lang === "en") };
   if (!email) return { error: tr.errEmail };
   if (password.length < 8) return { error: tr.errPassword };
   if (!(await signupAllowed())) return { error: signupLimitMessage(lang === "en") };
