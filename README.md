@@ -65,6 +65,8 @@ npm run dev
 
 Kjør `node scripts/english-pages.mjs` etter endringer i `scripts/resources.mjs`. Skriptet bygger HTML, rutelisten og de engelske oppføringene i sitemap. Ved endringer i menyen på forsiden kjøres `node scripts/landing-pages.mjs` og `node scripts/blog.mjs`.
 
-Kalkulatorer, Prompt Optimizer, sjekklister og maler kjører i nettleseren. Prompt Optimizer strukturerer tekst med lokale regler. Bruk nettleserens utskriftsdialog for PDF.
+Kalkulatorer, sjekklister og maler kjører i nettleseren. Bruk nettleserens utskriftsdialog for PDF.
+
+Prompt Optimizer sender utkastet til `/api/optimize-prompt` når brukeren ber om en omskriving. Valget av ChatGPT, Claude, Gemini eller Codex styrer instruksjonene for målmodellen. På Vercel brukes GPT-4.1 mini via AI Gateway med Vercel OIDC eller servervariabelen `AI_GATEWAY_API_KEY`. Sett et forbruksbudsjett hos leverandøren før publisering. Begrensningen i koden gjelder per serverinstans. Lokalt brukes Apple Foundation Models på en Mac med Apple Intelligence og Swift når Gateway-legitimasjon mangler. Resultatene kan derfor variere mellom miljøene.
 
 Delbare tilbakemeldinger på `/free-website-feedback` krever prosjektets Supabase-variabler og migrasjonen `supabase/migrations/20261222000001_free_reviews.sql` før publisering. Lenken gir lesetilgang og opptil fem kommentarer totalt. Eiernøkkelen ligger i oppretterens nettleser. Import krever innlogging i samme nettleser, oppretter et prosjekt og lukker lenken. Tilgang utløper etter sju dager. Varslingsjobben sletter utløpte gjennomganger ved neste kjøring. Opprettelse begrenses til fem aktive nye lenker per time per anonymisert IP-adresse på Vercel. Lokalt deles grensen når Vercel-headeren mangler.

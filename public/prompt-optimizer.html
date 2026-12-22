@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Prompt optimizer | Free web design tool | Pintrail</title>
-  <meta name="description" content="Turn rough instructions into a focused prompt for design, code, copy or critique. Uses local rules, with no AI service or uploads.">
+  <meta name="description" content="Turn rough notes into a ready-to-use prompt for ChatGPT, Claude, Gemini or Codex.">
   <meta property="og:title" content="Prompt optimizer | Free web design tool | Pintrail">
-  <meta property="og:description" content="Turn rough instructions into a focused prompt for design, code, copy or critique. Uses local rules, with no AI service or uploads.">
+  <meta property="og:description" content="Turn rough notes into a ready-to-use prompt for ChatGPT, Claude, Gemini or Codex.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Pintrail">
   <meta property="og:locale" content="en_US">
@@ -17,7 +17,7 @@
   <meta property="og:image:alt" content="Pintrail: client comments pinned right on a website draft">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Prompt optimizer | Free web design tool | Pintrail">
-  <meta name="twitter:description" content="Turn rough instructions into a focused prompt for design, code, copy or critique. Uses local rules, with no AI service or uploads.">
+  <meta name="twitter:description" content="Turn rough notes into a ready-to-use prompt for ChatGPT, Claude, Gemini or Codex.">
   <meta name="twitter:image:alt" content="Pintrail: client comments pinned right on a website draft">
   <meta name="twitter:image" content="https://pintrail.io/og.png">
   <meta name="theme-color" content="#000000">
@@ -71,9 +71,26 @@
   </header>
 
   <main id="innhold" class="wrap english">
-    <header class="tool-intro"><p class="eyebrow"><a href="/free-tools">Free tools</a> / <a href="/templates">Templates</a></p><h1>Prompt optimizer</h1><p>Turn rough instructions into a focused prompt for design, code, copy or critique. Uses local rules, with no AI service or uploads.</p></header><section id="utility" data-kind="prompt"><noscript>Enable JavaScript to use this tool.</noscript></section>
-  <aside class="next-step"><h2>Bring your client into the project</h2><p>Collect files, review changes and request approval in one place.</p><a href="/lang?to=en&amp;next=/signup">Start a free project →</a></aside>
-  <script src="/utilities.js" defer></script>
+    <link rel="stylesheet" href="/optimizer.css">
+    <header class="tool-intro"><p class="eyebrow"><a href="/free-tools">Free tools</a> / Writing</p>
+    <h1>Prompt optimizer</h1>
+    <p>Write in your own words. Get a prompt tailored to your model, in English unless you ask for another language.</p></header>
+    <form id="optimizer">
+      <div class="editor-head"><label for="draft">Your prompt</label>
+        <select id="target" aria-label="Target model">
+          <option value="chatgpt">ChatGPT</option><option value="claude">Claude</option>
+          <option value="gemini">Gemini</option><option value="codex">Codex</option>
+        </select>
+      </div>
+      <textarea id="draft" required maxlength="5000" rows="7" placeholder="What would you like the model to do?" aria-describedby="privacy"></textarea>
+      <div class="editor-foot"><span id="length">0 / 5,000</span><button id="optimize" class="btn btn--dark" disabled>Optimize prompt</button></div>
+    </form>
+    <p id="privacy">Your choice tells us which model to write for. Online, we send your draft to OpenAI via Vercel AI Gateway when you press Optimize. Leave out secrets and client data.</p>
+    <noscript>Enable JavaScript to optimize a prompt.</noscript>
+    <div id="feedback" role="status"></div>
+    <section id="optimized" hidden><div class="editor-head"><h2>Optimized prompt</h2><button type="button" id="copy-result" class="btn btn--dark">Copy prompt</button></div>
+    <div id="result" tabindex="-1"></div></section>
+    <script src="/optimizer.js" defer></script>
     <nav class="related" aria-label="Explore Pintrail"><a href="/free-tools">Free tools for web designers</a>
 <a href="/templates">Web design templates</a>
 <a href="/for-webflow-designers">Webflow designers</a>

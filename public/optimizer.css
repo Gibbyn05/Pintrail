@@ -1,0 +1,21 @@
+.english:has(#optimizer) { max-width:920px; padding-bottom:40px }
+#optimizer, #optimized { background:white; border:1px solid var(--line); border-radius:18px; box-shadow:0 8px 28px #3c32140a; overflow:hidden }
+#optimizer:focus-within { border-color:var(--blue) }
+.editor-head, .editor-foot { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:16px 24px }
+.editor-head { border-bottom:1px solid var(--line) }
+.editor-head label, .english .editor-head h2 { font:600 21px/1.1 var(--f-display) }
+#target { color:var(--black); font:500 16px var(--f-body); padding:8px 12px; background:var(--cream); border:1px solid var(--line); border-radius:10px }
+#draft, #result { display:block; width:100%; padding:22px 24px; font:400 18px/1.6 var(--f-body); color:var(--black); background:transparent; border:0; resize:vertical; white-space:pre-wrap; overflow-wrap:anywhere }
+#draft:focus { outline:none }
+.editor-foot { padding-top:8px; flex-wrap:wrap }
+#length { color:var(--ink-soft); font:13px var(--f-mono) }
+#optimizer button:disabled { opacity:.55; cursor:default }
+.english #privacy { font-size:14px; margin:12px 2px 20px }
+#optimized { scroll-margin-top:120px; border-top:4px solid var(--blue) }
+#optimized .editor-head { background:var(--note) }
+#feedback:not(:empty) { padding:12px 0; font-weight:500 }
+@media(max-width:560px) {
+  .editor-head,.editor-foot,#draft,#result { padding:14px }
+  #optimizer .btn,#optimized .btn { font-size:14px; padding:10px 13px }
+  .editor-head { flex-wrap:wrap }
+}

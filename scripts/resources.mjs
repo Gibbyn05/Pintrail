@@ -2,7 +2,7 @@ const tools = [
   [
     "prompt-optimizer",
     "Prompt optimizer",
-    "Turn rough instructions into a focused prompt for design, code, copy or critique. Uses local rules, with no AI service or uploads.",
+    "Turn rough notes into a ready-to-use prompt for ChatGPT, Claude, Gemini or Codex.",
     "prompt",
   ],
   [
@@ -399,6 +399,26 @@ function cards(items) {
 }
 export function resourcePage(page, signoff) {
   const intro = `<header class="tool-intro"><p class="eyebrow"><a href="/free-tools">Free tools</a> / <a href="/templates">Templates</a></p><h1>${page.label}</h1><p>${page.desc}</p></header>`;
+  if (page.kind === "prompt") return `<link rel="stylesheet" href="/optimizer.css">
+    <header class="tool-intro"><p class="eyebrow"><a href="/free-tools">Free tools</a> / Writing</p>
+    <h1>Prompt optimizer</h1>
+    <p>Write in your own words. Get a prompt tailored to your model, in English unless you ask for another language.</p></header>
+    <form id="optimizer">
+      <div class="editor-head"><label for="draft">Your prompt</label>
+        <select id="target" aria-label="Target model">
+          <option value="chatgpt">ChatGPT</option><option value="claude">Claude</option>
+          <option value="gemini">Gemini</option><option value="codex">Codex</option>
+        </select>
+      </div>
+      <textarea id="draft" required maxlength="5000" rows="7" placeholder="What would you like the model to do?" aria-describedby="privacy"></textarea>
+      <div class="editor-foot"><span id="length">0 / 5,000</span><button id="optimize" class="btn btn--dark" disabled>Optimize prompt</button></div>
+    </form>
+    <p id="privacy">Your choice tells us which model to write for. Online, we send your draft to OpenAI via Vercel AI Gateway when you press Optimize. Leave out secrets and client data.</p>
+    <noscript>Enable JavaScript to optimize a prompt.</noscript>
+    <div id="feedback" role="status"></div>
+    <section id="optimized" hidden><div class="editor-head"><h2>Optimized prompt</h2><button type="button" id="copy-result" class="btn btn--dark">Copy prompt</button></div>
+    <div id="result" tabindex="-1"></div></section>
+    <script src="/optimizer.js" defer></script>`;
   if (page.custom) return intro + page.custom;
   if (page.slug === "templates") return intro + cards(templates);
   if (page.slug === "free-tools")

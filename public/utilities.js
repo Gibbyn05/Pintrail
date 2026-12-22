@@ -73,14 +73,6 @@
         "What did you try to do first?\nWhere did you hesitate?\nWhich text should change and why?\nWhich changes must happen before launch?",
       ],
     ],
-    prompt: [
-      ["Draft prompt", "Design a homepage for a local bakery"],
-      ["Task", ["Design", "Code", "Copy", "Critique", "General"]],
-      ["Audience", "Local customers on mobile"],
-      ["Desired outcome", "Increase pickup orders"],
-      ["Constraints", "Use accessible contrast and plain language"],
-      ["Output format", "Prioritized sections with short explanations"],
-    ],
   };
   const checks = {
     launch: {
@@ -182,29 +174,13 @@
     }
     const input = add(box, "textarea");
     input.rows = value.length > 80 || !value ? 4 : value.length > 30 ? 2 : 1;
-    if (kind === "prompt") {
-      input.placeholder = value;
-      input.rows = label === "Draft prompt" ? 4 : 2;
-      input.required = label === "Draft prompt";
-    } else input.defaultValue = value;
+    input.defaultValue = value;
     return input;
   }
   const unit =
     currency &&
     field(["Currency", ["USD", "EUR", "GBP", "NOK", "CAD", "AUD", "INR"]]);
   const controls = fields.map(field);
-  if (kind === "prompt") {
-    form.querySelector(".clear-form").textContent = "Clear";
-    const example = add(form, "button", "Load example");
-    example.type = "button";
-    example.className = "clear-form";
-    example.onclick = () => {
-      controls.forEach((field, i) => {
-        field.value = i === 1 ? "Design" : field.placeholder;
-      });
-      render();
-    };
-  }
   const completed = new Set();
   const lines = (value) =>
     value
@@ -214,17 +190,14 @@
   function render() {
     sheet.replaceChildren();
     root.querySelector("#copy").textContent = "Copy text";
-    const valid =
-      form.checkValidity() && (kind !== "prompt" || !!controls[0].value.trim());
+    const valid = form.checkValidity();
     for (const button of root.querySelectorAll(".actions button"))
       button.disabled = !valid;
     if (!valid)
       return add(
         sheet,
         "p",
-        kind === "prompt"
-          ? "Enter a draft to preview your optimized prompt, or load the bakery example."
-          : "Check the highlighted amounts and limits before continuing.",
+        "Check the highlighted amounts and limits before continuing.",
       );
     const values = controls.map((el) =>
       el.type === "number"
@@ -284,47 +257,6 @@
       add(sheet, "h2", amount);
       add(sheet, "p", detail);
       section("Calculation", formula);
-    } else if (kind === "prompt") {
-      const [draft, task, audience, goal, constraints, format] = values;
-      const cleaned =
-        draft
-          .replace(/^(?:please\s+)?(?:can|could|would) you (?:please )?/i, "")
-          .trim() || draft;
-      const request = cleaned[0].toUpperCase() + cleaned.slice(1);
-      const missing = [
-        !audience && "audience",
-        !goal && "goal",
-        !format && "deliverable",
-      ].filter(Boolean);
-      const instruction = {
-        Design:
-          "Describe the visual hierarchy, layout, responsive behavior and interaction states. Explain each major design decision.",
-        Code: "Provide an implementation, identify affected files and include tests for edge cases.",
-        Copy: "Write three distinct options with a clear headline, supporting copy and call to action. Avoid unsupported claims.",
-        Critique:
-          "Rank findings by impact. For each, explain the evidence, the user impact and a concrete fix.",
-        General:
-          "Break the task into concrete steps and supply a usable final deliverable.",
-      };
-      add(
-        sheet,
-        "div",
-        [
-          request,
-          missing.length &&
-            "Before starting, clarify the " +
-              missing.join(", ") +
-              " if unclear.",
-          audience && "Write for " + audience + ".",
-          goal && "Aim to achieve this outcome: " + goal,
-          instruction[task],
-          constraints && "Follow these constraints: " + constraints,
-          format && "Return the result in this format: " + format,
-          "Flag missing information and state any assumptions. Check the result against the stated requirements.",
-        ]
-          .filter(Boolean)
-          .join("\n\n"),
-      );
     } else if (isList) {
       add(sheet, "h2", values[0]);
       const progress = add(sheet, "strong");
