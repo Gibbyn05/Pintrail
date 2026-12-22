@@ -107,7 +107,7 @@ const STR = {
     list: "List",
     hide: "Hide panel",
     show: "Pintrail",
-    placeholder: "E.g. change the colour of this text",
+    placeholder: "E.g. change the color of this text",
     importance: "How important?",
     prio: { low: "Low", mid: "Medium", high: "High" } as Record<Priority, string>,
     resolve: "Mark as fixed",
@@ -542,7 +542,7 @@ const STR = {
       if (sec < 3600) return rtf.format(-Math.floor(sec / 60), "minute");
       if (sec < 86400) return rtf.format(-Math.floor(sec / 3600), "hour");
       if (sec < 86400 * 7) return rtf.format(-Math.floor(sec / 86400), "day");
-      return new Date(iso).toLocaleDateString(session.lang === "en" ? "en-GB" : "nb-NO", { day: "numeric", month: "short" });
+      return new Date(iso).toLocaleDateString(session.lang === "en" ? "en-US" : "nb-NO", { day: "numeric", month: "short" });
     }
 
     function renderBar() {

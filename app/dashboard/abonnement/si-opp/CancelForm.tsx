@@ -17,7 +17,7 @@ const REASONS: Record<string, { nb: string; en: string }> = {
 export function CancelForm({ lang, renews }: { lang: Lang; renews?: string | null }) {
   const en = lang === "en";
   const [state, action, pending] = useActionState<BillingState, FormData>(cancelSubscription, {});
-  const until = renews ? new Date(renews).toLocaleDateString(en ? "en-GB" : "nb-NO") : null;
+  const until = renews ? new Date(renews).toLocaleDateString(en ? "en-US" : "nb-NO") : null;
   return (
     <form action={action} className="stack" style={{ maxWidth: 560 }}>
       <fieldset style={{ border: 0, padding: 0, margin: 0 }} className="stack-sm">

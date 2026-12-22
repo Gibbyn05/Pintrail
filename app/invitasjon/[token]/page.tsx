@@ -33,7 +33,7 @@ export default async function InvitePage(props: { params: Promise<{ token: strin
         {!open ? (
           <>
             <h1>{en ? "The invitation can't be used" : "Invitasjonen kan ikke brukes"}</h1>
-            <p className="muted">{en ? "It has already been used, has expired or was cancelled. Ask the person who invited you for a new one." : "Den er allerede brukt, har utløpt eller er trukket tilbake. Be den som inviterte deg om en ny."}</p>
+            <p className="muted">{en ? "It has already been used, has expired or was canceled. Ask the person who invited you for a new one." : "Den er allerede brukt, har utløpt eller er trukket tilbake. Be den som inviterte deg om en ny."}</p>
             <Link href="/dashboard">{en ? "Go to Pintrail" : "Gå til Pintrail"}</Link>
           </>
         ) : (

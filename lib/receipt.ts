@@ -41,13 +41,13 @@ export function planItem(plan: keyof typeof PLAN_PRICES, period: "month" | "year
 export const total = (items: ReceiptItem[]) => items.reduce((s, i) => s + i.quantity * i.price, 0);
 
 export function money(n: number, lang: Lang, currency: Currency = "nok") {
-  const v = new Intl.NumberFormat(lang === "en" ? "en-GB" : "nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  const v = new Intl.NumberFormat(lang === "en" ? "en-US" : "nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
   if (currency === "usd") return lang === "en" ? `$${v}` : `${v} USD`;
   return lang === "en" ? `NOK ${v}` : `${v} kr`;
 }
 
 export function receiptDate(iso: string, lang: Lang) {
-  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "nb-NO", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Oslo" }).format(new Date(iso));
+  return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "nb-NO", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Oslo" }).format(new Date(iso));
 }
 
 export const receiptText = {

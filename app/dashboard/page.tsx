@@ -183,7 +183,7 @@ export default async function Overview() {
 
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Oslo" }).format(new Date()));
   const greet = hour < 5 ? L("God natt", "Good night") : hour < 10 ? L("God morgen", "Good morning") : hour < 18 ? L("God dag", "Good afternoon") : L("God kveld", "Good evening");
-  const dateLine = new Intl.DateTimeFormat(en ? "en-GB" : "nb-NO", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Oslo" }).format(new Date());
+  const dateLine = new Intl.DateTimeFormat(en ? "en-US" : "nb-NO", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Oslo" }).format(new Date());
 
   return (
     <>

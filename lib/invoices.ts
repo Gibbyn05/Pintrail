@@ -26,7 +26,7 @@ export const STATUS_LABEL: Record<Lang, Record<ShownStatus, string>> = {
 };
 
 export function money(n: number | string, lang: Lang): string {
-  return new Intl.NumberFormat(lang === "en" ? "en-GB" : "nb-NO", { style: "currency", currency: "NOK", maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n));
+  return new Intl.NumberFormat(lang === "en" ? "en-US" : "nb-NO", { style: "currency", currency: "NOK", maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n));
 }
 
 export function totals(list: Pick<Invoice, "amount" | "status" | "due_date">[]) {

@@ -26,7 +26,7 @@ export function todayOslo(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Oslo" }).format(new Date());
 }
 export function formatDay(d: string, lang: Lang, withYear = false): string {
-  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "nb-NO", {
+  return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "nb-NO", {
     day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}), timeZone: "UTC",
   }).format(new Date(d + "T00:00:00Z"));
 }

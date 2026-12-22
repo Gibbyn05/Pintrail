@@ -50,7 +50,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
   // Eksisterende abonnement beholder valutaen det ble kjøpt i; ellers følger den språket.
   const currency = sub?.currency ?? currencyFor(lang);
   const prices = PRICES[currency];
-  const endDate = sub?.periodEnd ? new Date(sub.periodEnd).toLocaleDateString(en ? "en-GB" : "nb-NO") : null;
+  const endDate = sub?.periodEnd ? new Date(sub.periodEnd).toLocaleDateString(en ? "en-US" : "nb-NO") : null;
   const mail = `mailto:${SELLER.contact}?subject=${encodeURIComponent(en ? "Upgrade Pintrail" : "Oppgradere Pintrail")}`;
 
   return (
@@ -61,7 +61,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
           <p className="muted small">
             {en ? "Current plan:" : "Nåværende abonnement:"} <strong>{ws.ready ? planName(ws.plan, lang) : "–"}</strong>
             {Number.isFinite(ws.limits.projects) ? ` · ${en ? `${active} of ${ws.limits.projects} active projects` : `${active} av ${ws.limits.projects} aktive prosjekter`}` : ` · ${en ? `${active} active projects` : `${active} aktive prosjekter`}`}
-            {ws.profile.plan_renews_at && ` · ${en ? "Renews" : "Fornyes"} ${new Date(ws.profile.plan_renews_at).toLocaleDateString(en ? "en-GB" : "nb-NO")}`}
+            {ws.profile.plan_renews_at && ` · ${en ? "Renews" : "Fornyes"} ${new Date(ws.profile.plan_renews_at).toLocaleDateString(en ? "en-US" : "nb-NO")}`}
           </p>
         </div>
       </div>
@@ -71,7 +71,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
           {en ? "You've reached the number of active projects in your plan. Archive a project or upgrade." : "Du har nådd antallet aktive prosjekter i abonnementet ditt. Arkiver et prosjekt eller oppgrader."}
         </p>
       )}
-      {sp.betaling === "avbrutt" && <p className="muted" style={{ marginBottom: 20 }}>{en ? "The payment was cancelled. Nothing was charged." : "Betalingen ble avbrutt. Ingenting er trukket."}</p>}
+      {sp.betaling === "avbrutt" && <p className="muted" style={{ marginBottom: 20 }}>{en ? "The payment was canceled. Nothing was charged." : "Betalingen ble avbrutt. Ingenting er trukket."}</p>}
       {(sp.betaling === "feil" || sp.betaling === "portal" || sp.betaling === "bytte") && (
         <p className="error" role="alert" style={{ marginBottom: 20 }}>
           {sp.betaling === "bytte"
@@ -81,7 +81,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
             : (en ? "Could not start the payment. Try again, or contact us." : "Kunne ikke starte betalingen. Prøv igjen, eller ta kontakt.")}
         </p>
       )}
-      {sp.oppsagt === "1" && !sub?.cancelAtPeriodEnd && <p className="ok" role="status" style={{ marginBottom: 20 }}>{en ? "Your plan is cancelled. Thanks for the feedback. It stays active until the period ends." : "Abonnementet er sagt opp. Takk for tilbakemeldingen. Det varer ut perioden du har betalt for."}</p>}
+      {sp.oppsagt === "1" && !sub?.cancelAtPeriodEnd && <p className="ok" role="status" style={{ marginBottom: 20 }}>{en ? "Your plan is canceled. Thanks for the feedback. It stays active until the period ends." : "Abonnementet er sagt opp. Takk for tilbakemeldingen. Det varer ut perioden du har betalt for."}</p>}
       {sp.oppsagt === "angret" && <p className="ok" role="status" style={{ marginBottom: 20 }}>{en ? "Great, your plan continues as before." : "Fint, abonnementet ditt fortsetter som før."}</p>}
       {sp.byttet === "1" && <p className="ok" role="status" style={{ marginBottom: 20 }}>{en ? "Your plan is changed. The difference is settled on your next invoice." : "Abonnementet er endret. Differansen gjøres opp forholdsmessig på neste faktura."}</p>}
       {sub?.cancelAtPeriodEnd && (
@@ -146,7 +146,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
         })}
         labels={{
           monthly: en ? "Monthly" : "Månedlig", yearly: en ? "Yearly" : "Årlig",
-          perMonth: en ? "/mo" : "/mnd", currency: currency === "usd" ? "USD" : en ? "NOK" : "kr", locale: en ? "en-GB" : "nb-NO",
+          perMonth: en ? "/mo" : "/mnd", currency: currency === "usd" ? "USD" : en ? "NOK" : "kr", locale: en ? "en-US" : "nb-NO",
           free: en ? "Free forever" : "Gratis for alltid",
           yearlyBilled: currency === "usd" ? (en ? "${n} billed yearly" : "{n} USD faktureres årlig") : en ? "NOK {n} billed yearly" : "{n} kr faktureres årlig",
           badge: en ? "Your plan" : "Ditt abonnement", billingPeriod: en ? "Billing period" : "Betalingsperiode",

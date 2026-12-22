@@ -259,6 +259,23 @@ section { padding: 104px 0; }
   .video__play svg { width: 30px; height: 30px; }
 }
 
+/* På forsiden ligger filmen rett etter den interaktive demoen. */
+.hero + .video .video__player { box-shadow: 6px 6px 0 var(--black); }
+.hero + .video .video__play { width: 64px; height: 64px; }
+.hero + .video .video__play svg { width: 30px; height: 30px; }
+@media (min-width: 761px) {
+  .hero + .video .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    column-gap: clamp(36px, 6vw, 80px);
+  }
+  .hero + .video .section-title { align-self: end; }
+  .hero + .video .video__frame { grid-area: 1 / 2 / 3 / 3; align-self: center; margin-top: 0; }
+}
+@media (max-width: 760px) {
+  .hero + .video .wrap { max-width: 600px; }
+}
+
 /* ---------- Problemet ---------- */
 .problem { border-top: 1.5px solid var(--black); }
 .problem__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 48px; }

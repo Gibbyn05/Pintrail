@@ -108,7 +108,7 @@ export const dict = { nb, en };
 export const t = (lang: Lang) => dict[lang] ?? nb;
 
 export function formatDateTime(iso: string, lang: Lang) {
-  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "nb-NO", {
+  return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "nb-NO", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Europe/Oslo",
