@@ -20,6 +20,7 @@ export async function GET(req: NextRequest) {
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Ikke tilgang." }, { status: 401 });
   }
+  await admin().from("free_reviews").delete().lte("expires_at", new Date().toISOString());
   // Uten e-postoppsett lar vi buntene ligge, så ingenting går tapt før Resend er på plass
   if (!env.resendKey()) return NextResponse.json({ sent: 0, reminded: 0, skipped: "RESEND_API_KEY mangler" });
   const db = admin();

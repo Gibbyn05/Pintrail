@@ -1,3 +1,4 @@
+import { resources, resourcePage } from "./resources.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const tool = "website-sign-off-form-generator";
@@ -121,6 +122,9 @@ function landing(page) {
     <a href="/${tool}">Create a free website sign-off form →</a></aside>`;
 }
 
+const original = pages.slice();
+pages.push(...resources);
+writeFileSync("scripts/english-routes.json", JSON.stringify(pages.map(p=>p.slug), null, 2)+"\n");
 const home = readFileSync("public/index.html", "utf8");
 for (const page of pages) {
   const url = "https://pintrail.io/" + page.slug;
@@ -134,10 +138,10 @@ for (const page of pages) {
     .replace(/<link rel="canonical".*>/, `<link rel="canonical" href="${url}">\n  <link rel="stylesheet" href="/english-pages.css">`)
     .replace("</head>", `  <meta property="og:url" content="${url}">\n</head>`)
     .replace("Pintrail, back to top", "Pintrail, home");
-  const links = pages.filter(p => p !== page).map(p => `<a href="/${p.slug}">${p.label}</a>`).join("\n");
+  const links = [...resources.slice(0,2), ...original].filter(p => p !== page).map(p => `<a href="/${p.slug}">${p.label}</a>`).join("\n");
   const tail = home.slice(home.indexOf("</main>")).replace(/ *<template[\s\S]*?<\/template>/g, "");
   writeFileSync(`public/${page.slug}.html`, `${head}<main id="innhold" class="wrap english">
-    ${page.slug === tool ? generator() : landing(page)}
+    ${page.slug === tool ? generator() : page.steps ? landing(page) : resourcePage(page, original.at(-1))}
     <nav class="related" aria-label="Explore Pintrail">${links}</nav>
   ${tail}`);
 }

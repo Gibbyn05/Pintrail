@@ -60,3 +60,11 @@ npm run dev
 - Teammedlemmer og eget domene for byråer.
 - Integrasjoner (Jira, Asana, Slack) og AI-kobling.
 - Opplæringsvideo (versjon 2) og AI-omvisning (versjon 3).
+
+## Engelske gratisverktøy
+
+Kjør `node scripts/english-pages.mjs` etter endringer i `scripts/resources.mjs`. Skriptet bygger HTML, rutelisten og de engelske oppføringene i sitemap. Ved endringer i menyen på forsiden kjøres `node scripts/landing-pages.mjs` og `node scripts/blog.mjs`.
+
+Kalkulatorer, Prompt Optimizer, sjekklister og maler kjører i nettleseren. Prompt Optimizer strukturerer tekst med lokale regler. Bruk nettleserens utskriftsdialog for PDF.
+
+Delbare tilbakemeldinger på `/free-website-feedback` krever prosjektets Supabase-variabler og migrasjonen `supabase/migrations/20261222000001_free_reviews.sql` før publisering. Lenken gir lesetilgang og opptil fem kommentarer totalt. Eiernøkkelen ligger i oppretterens nettleser. Import krever innlogging i samme nettleser, oppretter et prosjekt og lukker lenken. Tilgang utløper etter sju dager. Varslingsjobben sletter utløpte gjennomganger ved neste kjøring. Opprettelse begrenses til fem aktive nye lenker per time per anonymisert IP-adresse på Vercel. Lokalt deles grensen når Vercel-headeren mangler.
