@@ -20,4 +20,6 @@ export const env = {
   // Hvem som får åpne /admin: kommaseparerte bruker-ID-er og/eller e-poster. Tomt = ingen.
   adminIds: () => list(process.env.ADMIN_USER_IDS),
   adminEmails: () => list(process.env.ADMIN_EMAILS),
+  // Bruker-ID-er uten ukesgrense i Prompt Optimizer, kommaseparert. Tomt = ingen.
+  unlimitedPromptIds: () => list(process.env.PROMPT_UNLIMITED_USER_IDS),
 };

@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { isIPv6 } from "node:net";
 import { admin } from "@/lib/supabase/admin";
+import { getUser } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 
 export const WEEKLY_PROMPTS = 7;
@@ -34,6 +35,14 @@ export function network(ip: string) {
       .map((g) => parseInt(g, 16).toString(16))
       .join(":") + "::/64"
   );
+}
+
+// Signed-in accounts listed in PROMPT_UNLIMITED_USER_IDS. getUser verifies the session.
+export async function hasUnlimitedPrompts() {
+  const ids = env.unlimitedPromptIds();
+  if (!ids.length) return false;
+  const { user } = await getUser();
+  return !!user && ids.includes(user.id.toLowerCase());
 }
 
 export async function takePrompt(ip: string): Promise<Quota> {

@@ -14,12 +14,12 @@ const bundled = await build({
       name: "stubs",
       setup(b) {
         b.onResolve(
-          { filter: /^(botid\/server|@\/lib\/supabase\/admin)$/ },
+          { filter: /^(botid\/server|@\/lib\/supabase\/(admin|server))$/ },
           (a) => ({ path: a.path, namespace: "stub" }),
         );
         b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({
           contents:
-            "export const checkBotId = () => globalThis.stub.bot(); export const admin = () => globalThis.stub.db;",
+            "export const checkBotId = () => globalThis.stub.bot(); export const admin = () => globalThis.stub.db; export const getUser = async () => ({ user: globalThis.user ?? null });",
         }));
       },
     },
@@ -45,6 +45,8 @@ const quota = (data, error = null) => ({
 beforeEach(() => {
   buckets = [];
   returned = [];
+  globalThis.user = null;
+  delete process.env.PROMPT_UNLIMITED_USER_IDS;
   globalThis.stub = quota({ status: "ok", id: "use-1", left: 6 });
 });
 const { POST } = await import(
@@ -161,4 +163,24 @@ test("one IPv6 network shares a quota and addresses are never stored", async (t)
   assert.notEqual(b[0], b[2]);
   assert.equal(b[3], b[4]);
   assert.match(b[0], /^[a-f0-9]{64}$/);
+});
+
+test("only a listed, signed-in account skips the limits", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({
+      choices: [{ finish_reason: "stop", message: { content: "Rewrite" } }],
+    }),
+  );
+  globalThis.stub = quota({ status: "weekly", next: "2026-12-29T10:00:00Z" });
+  globalThis.user = { id: "owner-id" };
+  assert.equal((await run("chatgpt", "Draft")).status, 429, "empty list");
+  process.env.PROMPT_UNLIMITED_USER_IDS = "owner-id";
+  const owner = await run("chatgpt", "Draft");
+  assert.equal(owner.status, 200);
+  assert.equal((await owner.json()).left, undefined);
+  assert.equal(buckets.length, 1, "the owner does not use anyone's quota");
+  globalThis.user = { id: "someone-else" };
+  assert.equal((await run("chatgpt", "Draft")).status, 429);
+  globalThis.user = null;
+  assert.equal((await run("chatgpt", "Draft")).status, 429);
 });

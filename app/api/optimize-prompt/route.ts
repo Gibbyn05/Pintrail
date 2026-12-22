@@ -1,6 +1,11 @@
 import { spawn } from "node:child_process";
 import { checkBotId } from "botid/server";
-import { returnPrompt, takePrompt, WEEKLY_PROMPTS } from "@/lib/promptQuota";
+import {
+  hasUnlimitedPrompts,
+  returnPrompt,
+  takePrompt,
+  WEEKLY_PROMPTS,
+} from "@/lib/promptQuota";
 import {
   localRewrite,
   instructions,
@@ -66,35 +71,37 @@ export async function POST(request: Request) {
   let use: { id: string; left: number } | undefined;
   if (process.env.NODE_ENV !== "development") {
     try {
-      if ((await checkBotId()).isBot)
-        return reply(
-          "We could not confirm that this request came from a person. Reload the page and try again.",
-          403,
-        );
-      const ip = request.headers
-        .get("x-vercel-forwarded-for")
-        ?.split(",")[0]
-        .trim();
-      if (!ip) return reply("Invalid request.", 403);
-      const quota = await takePrompt(ip);
-      if (quota.status === "weekly")
-        return reply(
-          `You have used your ${WEEKLY_PROMPTS} free prompts this week. Your next one is available ${new Date(
-            quota.next,
-          ).toLocaleDateString("en-US", {
-            weekday: "long",
-            month: "long",
-            day: "numeric",
-            timeZone: "UTC",
-          })}.`,
-          429,
-        );
-      if (quota.status === "busy")
-        return reply(
-          "The optimizer has reached its daily limit. Try again tomorrow.",
-          429,
-        );
-      use = quota;
+      if (!(await hasUnlimitedPrompts())) {
+        if ((await checkBotId()).isBot)
+          return reply(
+            "We could not confirm that this request came from a person. Reload the page and try again.",
+            403,
+          );
+        const ip = request.headers
+          .get("x-vercel-forwarded-for")
+          ?.split(",")[0]
+          .trim();
+        if (!ip) return reply("Invalid request.", 403);
+        const quota = await takePrompt(ip);
+        if (quota.status === "weekly")
+          return reply(
+            `You have used your ${WEEKLY_PROMPTS} free prompts this week. Your next one is available ${new Date(
+              quota.next,
+            ).toLocaleDateString("en-US", {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+              timeZone: "UTC",
+            })}.`,
+            429,
+          );
+        if (quota.status === "busy")
+          return reply(
+            "The optimizer has reached its daily limit. Try again tomorrow.",
+            429,
+          );
+        use = quota;
+      }
     } catch (error) {
       // Never call the paid model when the limits cannot be checked.
       console.error("optimize-prompt limits:", error);
