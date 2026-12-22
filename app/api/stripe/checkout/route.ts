@@ -4,6 +4,7 @@ import { env } from "@/lib/env";
 import { priceId, stripe, stripeConfigured } from "@/lib/stripe";
 import { admin } from "@/lib/supabase/admin";
 import { currencyFor, SELLER } from "@/lib/receipt";
+import { getUiLang } from "@/lib/uiLang";
 
 // Starter betaling (Stripe Checkout) for Solo eller Byrå, månedlig eller årlig.
 export async function POST(req: NextRequest) {
@@ -22,8 +23,9 @@ export async function POST(req: NextRequest) {
   try {
     const price = await priceId(plan, period);
     if (!price) return back("?betaling=feil");
-    const en = ws.profile.language === "en";
-    const meta = { owner_id: ws.ownerId, plan, period };
+    // Samme språk som abonnementssiden viser prisene på (appens språkvalg), ikke profilens standardspråk
+    const en = (await getUiLang()) === "en";
+    const meta = { owner_id: ws.ownerId, plan, period, lang: en ? "en" : "nb" };
     const { data: prof } = await admin().from("profiles").select("stripe_customer_id").eq("id", ws.ownerId).maybeSingle();
     const customer = (prof as { stripe_customer_id?: string | null } | null)?.stripe_customer_id;
     // Dollar på engelsk, kroner på norsk. En kunde som alt har betalt i en valuta, beholder den.

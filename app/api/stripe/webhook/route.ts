@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { applySubscription, getSubscription, planOfPrice, recordCancellation } from "@/lib/billing";
 import { verifyWebhook } from "@/lib/stripe";
 import { admin } from "@/lib/supabase/admin";
-import { planItem } from "@/lib/receipt";
+import { planItem, receiptLang } from "@/lib/receipt";
 import { purchaseFromCheckout, sendPurchaseReceipt } from "@/lib/receipts";
 import type { Lang } from "@/lib/types";
 
@@ -45,16 +45,18 @@ export async function POST(req: NextRequest) {
       const subId = obj.subscription ?? obj.parent?.subscription_details?.subscription;
       let plan: "solo" | "byra" | null = null;
       let period: "month" | "year" = "month";
+      let subLang: unknown;
       if (subId) {
         const sub = await getSubscription(String(subId));
+        subLang = sub.metadata?.lang;
         const price = sub.items?.data?.[0]?.price;
         plan = planOfPrice(price?.lookup_key);
         period = price?.lookup_key?.endsWith("_year") ? "year" : "month";
       }
-      const { data: prof } = await admin().from("profiles").select("id, studio_name, language").eq("stripe_customer_id", String(obj.customer)).maybeSingle();
+      const { data: prof } = await admin().from("profiles").select("id, studio_name").eq("stripe_customer_id", String(obj.customer)).maybeSingle();
       if (plan && prof && obj.customer_email) {
         const currency = obj.currency === "usd" ? "usd" as const : "nok" as const;
-        const lang: Lang = prof.language === "en" ? "en" : "nb";
+        const lang: Lang = receiptLang(subLang, currency);
         await sendPurchaseReceipt({
           order: `PT-${String(obj.number ?? obj.id).replace(/[^A-Za-z0-9]/g, "").slice(-8).toUpperCase()}`,
           date: new Date().toISOString(),

@@ -27,6 +27,11 @@ export const PLAN_PRICES = PRICES.nok;
 // Engelsk side betaler i dollar, norsk i kroner.
 export const currencyFor = (lang: Lang): Currency => (lang === "en" ? "usd" : "nok");
 
+// Kvitteringens språk: språket appen var satt til da kjøpet ble gjort (lagret på betalingen som «lang»).
+// Eldre betalinger mangler det; der følger språket valutaen, som ble valgt ut fra det samme språket.
+export const receiptLang = (metaLang: unknown, currency: Currency): Lang =>
+  metaLang === "en" || metaLang === "nb" ? metaLang : currency === "usd" ? "en" : "nb";
+
 export function planItem(plan: keyof typeof PLAN_PRICES, period: "month" | "year", lang: Lang, currency: Currency = "nok"): ReceiptItem {
   const name = plan === "solo" ? "Solo" : lang === "en" ? "Agency" : "Byrå";
   const what = period === "month" ? (lang === "en" ? "1 month" : "1 måned") : lang === "en" ? "12 months" : "12 måneder";

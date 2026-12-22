@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { PurchaseReceipt } from "@/emails/templates";
 import { sendEmail } from "./email";
 import { env } from "./env";
-import { money, planItem, receiptText, SELLER, total, type Currency, type Purchase } from "./receipt";
+import { money, planItem, receiptLang, receiptText, SELLER, total, type Currency, type Purchase } from "./receipt";
 import { admin } from "./supabase/admin";
 import { stripe, stripeConfigured } from "./stripe";
 import type { Lang } from "./types";
@@ -33,9 +33,9 @@ export async function purchaseFromCheckout(sessionId: string, ownerId?: string):
   if (!owner || (ownerId && owner !== ownerId) || s.payment_status !== "paid") return null;
   const plan = s.metadata?.plan === "byra" ? "byra" : s.metadata?.plan === "solo" ? "solo" : null;
   if (!plan) return null;
-  const { data: prof } = await admin().from("profiles").select("studio_name, language").eq("id", owner).maybeSingle();
-  const lang: Lang = prof?.language === "en" ? "en" : "nb";
+  const { data: prof } = await admin().from("profiles").select("studio_name").eq("id", owner).maybeSingle();
   const currency: Currency = s.currency === "usd" ? "usd" : "nok";
+  const lang: Lang = receiptLang(s.metadata?.lang, currency);
   const email = String(s.customer_details?.email || s.customer_email || "");
   if (!email) return null;
   return {
