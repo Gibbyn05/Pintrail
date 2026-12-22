@@ -1,0 +1,45 @@
+.english h1 { font-size:clamp(38px,4.6vw,64px); letter-spacing:-.04em; line-height:1.02 }
+.english h2 { font-size:clamp(28px,3vw,40px); line-height:1.1 }
+.english p:not(.eyebrow) { color:var(--ink-soft); margin:16px 0 24px }
+.english .eyebrow, #sheet strong { color:var(--blue); font:500 13px var(--f-mono) }
+.english a:not(.btn) { text-underline-offset:4px }
+.pitch,.workspace { display:grid; grid-template-columns: .9fr 1.1fr; gap:6%; align-items:center }
+.pitch { padding:84px 0 }
+.pitch .btn { margin:0 16px 10px 0 }
+.pitch figure { margin:0 }
+.pitch img { width:100%; height:auto; border:1px solid var(--line); border-radius:14px; box-shadow:0 16px 36px #332a1314 }
+.pitch figcaption { position:relative; margin:-18px 6% 0 auto; max-width:290px; padding:16px 22px; background:var(--note); transform:rotate(-3deg); box-shadow:0 5px 10px #382f1621 }
+.workflow { padding:48px 0; border-top:1px solid var(--line) }
+.workflow ol { display:grid; grid-template-columns:repeat(3,1fr); gap:36px; padding:0; list-style:none; margin:32px 0 0 }
+.workflow li::before { content:"0" counter(list-item) " /"; font:500 14px var(--f-mono); color:var(--blue) }
+.workflow h3 { margin-top:12px; font-size:23px; line-height:1.15 }
+.next-step { padding:clamp(22px,4vw,48px); background:var(--cream-dim); border-radius:14px }
+.next-step a { color:var(--blue); font-weight:600 }
+.related { display:flex; flex-wrap:wrap; gap:12px 26px; padding:48px 0; font-size:15px }
+.tool-intro { margin:54px 0 36px }
+.workspace { align-items:start; padding-bottom:56px }
+#details label { display:block; font-weight:600; font-size:15px; margin-bottom:14px }
+#details :is(select,input,textarea) { display:block; width:100%; margin-top:4px; border:1px solid #adaea6; background:white; border-radius:8px; color:black; padding:10px 12px; font:400 16px/1.4 var(--f-body); resize:vertical }
+.clear-form { background:none; border:none; text-decoration:underline; padding:12px; cursor:pointer; font:inherit; font-size:15px }
+.desk { background:var(--cream-dim); padding:clamp(12px,2.4vw,32px); border-radius:12px; min-width:0 }
+#sheet { background:white; padding:8%; box-shadow:0 3px 16px #34280114; font-size:15px; overflow-wrap:anywhere }
+#sheet h2 { margin:10px 0 20px; border-bottom:2px solid; padding-bottom:16px }
+#sheet dt,.signature div { font-size:13px; color:var(--ink-soft) }
+#sheet dd { margin:0 0 10px; min-height:1.6em; white-space:pre-wrap; border-bottom:1px solid #ccc }
+.signature div { border-top:1px solid; margin-top:36px; padding-top:3px }
+@media(max-width:800px) {
+  .pitch,.workspace,.workflow ol { grid-template-columns:100%; gap:28px }
+  .pitch { padding:44px 0 }
+  .tool-intro { margin-top:30px }
+}
+@media print {
+  body, .desk, #sheet { background:white; padding:0; margin:0; box-shadow:none }
+  body > :not(.english), .english > :not(.workspace), #details { display:none !important }
+  .english,.workspace { display:block; padding:0; max-width:none }
+  #sheet { font:11pt/1.35 Arial,sans-serif }
+  #sheet h2 { font-size:23pt }
+  .signature,#sheet dl div { break-inside:avoid }
+  #sheet dd { orphans:2; widows:2 }
+}
+.mobile-print { display:none }
+@media screen and (max-width:800px) { .mobile-print { display:inline-flex } }

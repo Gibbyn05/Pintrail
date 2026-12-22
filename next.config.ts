@@ -27,6 +27,15 @@ const nextConfig: NextConfig = {
         { source: "/", destination: "/index.html" },
         { source: "/no", destination: "/no/index.html" },
         { source: "/no/", destination: "/no/index.html" },
+        ...[
+          "for-webflow-designers",
+          "for-framer-designers",
+          "for-wordpress-agencies",
+          "for-freelance-web-designers",
+          "website-feedback-tool",
+          "client-approval-software",
+          "website-sign-off-form-generator",
+        ].map((slug) => ({ source: `/${slug}`, destination: `/${slug}.html` })),
         // Bloggen lages av scripts/blog.mjs
         { source: "/blog", destination: "/blog.html" },
         { source: "/blog/:slug", destination: "/blog/:slug.html" },

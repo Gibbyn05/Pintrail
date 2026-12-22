@@ -89,3 +89,4 @@ for (const lang of ["nb", "en"]) {
 
 console.log("Laget", PAGES.length * 2, "sider:", PAGES.flatMap((p) => [p.nb, p.en]).join(" "));
 export { PAGES };
+await import("./english-pages.mjs");
