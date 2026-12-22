@@ -449,3 +449,13 @@ const L = (nb, en) => (EN ? en : nb);
   s.src = "/motion.js";
   document.head.appendChild(s);
 })();
+
+// Demovideoen: stor avspillingsknapp til videoen starter. Uten JavaScript brukes nettleserens egne kontroller.
+(() => {
+  const video = document.querySelector(".video__player");
+  const play = document.querySelector(".video__play");
+  if (!video || !play) return;
+  play.hidden = false;
+  play.addEventListener("click", () => { video.focus({ preventScroll: true }); video.play(); });
+  video.addEventListener("play", () => { play.hidden = true; });
+})();

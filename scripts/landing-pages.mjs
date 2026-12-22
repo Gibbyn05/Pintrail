@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 const SITE = "https://pintrail.io";
 // Hver side: adresse på norsk og engelsk, seksjonene den viser, og tittel/beskrivelse.
 const PAGES = [
-  { anchor: "lopet", nb: "/no/slik-virker-det", en: "/how-it-works", sections: ["problem", "trail"],
+  { anchor: "lopet", nb: "/no/slik-virker-det", en: "/how-it-works", sections: ["problem", "video", "trail"],
     title: { nb: "Slik virker Pintrail", en: "How Pintrail works" },
     desc: { nb: "Fra «send meg tekstene» til «godkjent» på samme lenke. Kunden logger aldri inn.", en: "From “send me the copy” to “approved” on one link. Your client never logs in." } },
   { anchor: "funksjoner", nb: "/no/funksjoner", en: "/features", sections: ["features", "noaccount"],

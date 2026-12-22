@@ -241,6 +241,24 @@ section { padding: 104px 0; }
 .quick__more { margin-top: 24px; font-size: 15px; color: var(--ink-soft); }
 @media (max-width: 1000px) { .quick__steps { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 
+/* ---------- Demovideo ---------- */
+.video { padding-top: 0; scroll-margin-top: 96px; }
+.video__player { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 800; border: 1.5px solid var(--black); border-radius: var(--radius); background: var(--cream-dim); box-shadow: 10px 10px 0 var(--black); }
+.video__frame { position: relative; margin-top: 40px; }
+.video__play { position: absolute; inset: 0; margin: auto; width: 96px; height: 96px; border-radius: 50%; border: 2px solid var(--black); background: var(--blue); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 4px 4px 0 var(--black); transition: transform .15s cubic-bezier(.22,1,.36,1); }
+.video__play[hidden] { display: none; }
+.video__play:hover { transform: scale(1.05); }
+.video__play:focus-visible { border-radius: 50%; }
+.video__play svg { width: 44px; height: 44px; }
+.subpage .video { padding-top: 104px; border-top: 1.5px solid var(--black); }
+@media (max-width: 760px) {
+  .subpage .video { padding-top: 72px; }
+  .video__frame { margin-top: 28px; }
+  .video__player { box-shadow: 6px 6px 0 var(--black); }
+  .video__play { width: 64px; height: 64px; }
+  .video__play svg { width: 30px; height: 30px; }
+}
+
 /* ---------- Problemet ---------- */
 .problem { border-top: 1.5px solid var(--black); }
 .problem__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 48px; }
