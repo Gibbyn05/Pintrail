@@ -1,0 +1,43 @@
+1
+00:00:00,000 --> 00:00:03,781
+This is why I stopped accepting website feedback over email
+
+2
+00:00:03,801 --> 00:00:04,980
+The button looks off.
+
+3
+00:00:05,000 --> 00:00:05,701
+Which button?
+
+4
+00:00:05,721 --> 00:00:07,250
+On which page?
+
+5
+00:00:07,270 --> 00:00:09,183
+An email can’t show me.
+
+6
+00:00:09,203 --> 00:00:11,075
+So now, my clients get a link.
+
+7
+00:00:11,095 --> 00:00:12,382
+They click the thing they mean,
+
+8
+00:00:12,402 --> 00:00:13,035
+and type.
+
+9
+00:00:13,055 --> 00:00:15,261
+And I see the comment right on the page.
+
+10
+00:00:15,281 --> 00:00:16,316
+It’s called Pintrail.
+
+11
+00:00:16,336 --> 00:00:18,696
+Try it free on one project.

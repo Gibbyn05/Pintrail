@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:02,379
+Your client doesn’t want another account
+
+2
+00:00:02,399 --> 00:00:03,819
+Not another password.
+
+3
+00:00:03,839 --> 00:00:05,019
+Not another app.
+
+4
+00:00:05,039 --> 00:00:08,138
+Not another “check your inbox to confirm.”
+
+5
+00:00:08,158 --> 00:00:10,502
+They just want to say what’s wrong.
+
+6
+00:00:10,522 --> 00:00:11,535
+So send them a link.
+
+7
+00:00:11,555 --> 00:00:13,725
+It opens. They click. They type.
+
+8
+00:00:13,745 --> 00:00:14,779
+No account.
+
+9
+00:00:14,799 --> 00:00:15,851
+It’s called Pintrail.
+
+10
+00:00:15,871 --> 00:00:18,171
+Try it free on one project.

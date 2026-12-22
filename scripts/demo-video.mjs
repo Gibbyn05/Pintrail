@@ -12,10 +12,11 @@
 //   --show  vis nettleservinduet mens det tas opp
 //   DEMO_CLIENT_EMAIL  valgfri kundeadresse i skjemaet. Det sendes ingen e-post i opptaket.
 //
-// Kontoen må ha plass til ett prosjekt til. Videoen lagres i marketing/demo-video/demo-<språk>.webm.
+// Kontoen må ha plass til ett prosjekt til. Videoen lagres i marketing/demo-video/demo-<språk>.webm,
+// sammen med en tidslinje (demo-<språk>.json) som scripts/demo-audio.mjs bruker til voiceover og lydeffekter.
 // Skriptet bruker Google Chrome på maskinen (channel: "chrome").
 import { chromium } from "playwright";
-import { mkdirSync, renameSync, rmSync } from "node:fs";
+import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const args = process.argv.slice(2);
@@ -47,6 +48,8 @@ const T = {
     s3: "3  Kunden klikker rett på siden og skriver hva som skal endres",
     s4: "4  Du ser kommentarene på riktig sted og retter",
     s5: "5  Kunden godkjenner. Navn og tidspunkt lagres.",
+    roleSeller: "Selgerens side", roleClient: "Kundens side",
+    rDash: "Dashbordet ditt i Pintrail", rPortal: "Lenken kunden får", rClientView: "Nettsiden med kommentarpanel", rOwnerView: "Kommentarene på nettsiden",
   },
   en: {
     newProject: "New project", create: "Create project", openViewer: "Open the comment view", openDraft: "Open the draft and comment",
@@ -59,6 +62,8 @@ const T = {
     s3: "3  Your client clicks right on the page and writes what to change",
     s4: "4  You see every comment in the right spot and fix it",
     s5: "5  Your client approves. Name and time are saved.",
+    roleSeller: "Your side", roleClient: "Your client's side",
+    rDash: "Your Pintrail dashboard", rPortal: "The link your client gets", rClientView: "The website with the comment panel", rOwnerView: "Comments on the website",
   },
 }[lang];
 
@@ -94,6 +99,11 @@ function cursorScript() {
 
 let mouse = { x: SIZE.width / 2, y: SIZE.height / 2 };
 
+// Tidslinjen: sekunder fra videoen starter, så lyden kan legges på riktig sted.
+let t0 = 0;
+const marks = [];
+const mark = (type, extra = {}) => marks.push({ t: +((Date.now() - t0) / 1000).toFixed(2), type, ...extra });
+
 async function moveTo(page, target, fx = 0.5, fy = 0.5) {
   await target.scrollIntoViewIfNeeded();
   await sleep(250);
@@ -113,6 +123,7 @@ async function moveTo(page, target, fx = 0.5, fy = 0.5) {
 async function click(page, target, fx, fy) {
   await moveTo(page, target, fx, fy);
   await sleep(200);
+  mark("click");
   await page.mouse.down();
   await sleep(70);
   await page.mouse.up();
@@ -122,7 +133,9 @@ async function click(page, target, fx, fy) {
 async function type(page, target, text) {
   await click(page, target);
   await target.fill("");
+  mark("typeStart");
   await target.pressSequentially(text, { delay: 55 });
+  mark("typeEnd");
   await sleep(350);
 }
 
@@ -140,6 +153,28 @@ async function caption(page, text) {
     requestAnimationFrame(() => (el.style.opacity = "1"));
   }, text);
   await sleep(1400);
+}
+
+// Merke øverst i venstre hjørne som viser hvem sin side vi ser på: selgerens eller kundens.
+async function role(page, who, what) {
+  const seller = who === "seller";
+  await page.evaluate(([label, sub, seller]) => {
+    let el = document.querySelector("[data-demo-role]");
+    if (!el) {
+      el = document.createElement("div");
+      el.setAttribute("data-demo-role", "");
+      document.body.appendChild(el);
+    }
+    el.style.cssText = `position:fixed;left:16px;top:16px;z-index:2147483645;pointer-events:none;display:flex;flex-direction:column;gap:3px;padding:10px 16px 11px;border-radius:14px;border:2px solid #000;box-shadow:4px 4px 0 #000;font-family:'Instrument Sans','Helvetica Neue',Arial,sans-serif;background:${seller ? "#1D4ED8" : "#FFE9A8"};color:${seller ? "#fff" : "#000"}`;
+    el.innerHTML = "";
+    const a = document.createElement("span");
+    a.textContent = label.toUpperCase();
+    a.style.cssText = "font:700 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;opacity:.85";
+    const b = document.createElement("span");
+    b.textContent = sub;
+    b.style.cssText = "font-weight:600;font-size:16px;line-height:1.2";
+    el.append(a, b);
+  }, [seller ? T.roleSeller : T.roleClient, what, seller]);
 }
 
 async function scrollTo(page, target) {
@@ -202,13 +237,17 @@ try {
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
   const video = page.video();
+  t0 = Date.now();
 
   // 1. Du lager et prosjekt
   await page.goto(`${base}/dashboard`, { waitUntil: "domcontentloaded" });
   await page.mouse.move(mouse.x, mouse.y);
+  mark("scene", { id: "s1" });
+  await role(page, "seller", T.rDash);
   await caption(page, T.s1);
   await click(page, page.getByRole("link", { name: T.newProject }).first());
   await page.waitForURL(/\/dashboard\/projects\/new/);
+  await role(page, "seller", T.rDash);
   await caption(page, T.s1);
   await type(page, page.locator('input[name="name"]'), T.project);
   await type(page, page.locator('input[name="client_name"]'), T.client);
@@ -227,16 +266,20 @@ try {
     throw new Error(`Prosjektet ble ikke laget${err ? `: ${err}` : ""}.`);
   });
   projectId = page.url().match(/projects\/([0-9a-f-]{36})/)[1];
+  await role(page, "seller", T.rDash);
   const clientLink = (await page.locator(`code[aria-label="${T.clientLink}"]`).first().textContent()).trim();
   const ownerView = await page.getByRole("link", { name: T.openViewer }).getAttribute("href");
 
   // 2. Kunden får én lenke
+  mark("scene", { id: "s2" });
   await caption(page, T.s2);
   const linkBox = page.locator(`code[aria-label="${T.clientLink}"]`).first();
   await scrollTo(page, linkBox);
   await moveTo(page, linkBox);
   await sleep(1500);
   await page.goto(clientLink, { waitUntil: "domcontentloaded" });
+  mark("switch", { to: "client" });
+  await role(page, "client", T.rPortal);
   await caption(page, T.s2);
   await sleep(800);
   const draft = page.getByRole("link", { name: T.openDraft });
@@ -250,6 +293,8 @@ try {
   // 3. Kunden kommenterer rett på nettsiden
   const site = page.frameLocator("iframe").first();
   await site.locator("h1").waitFor();
+  mark("scene", { id: "s3" });
+  await role(page, "client", T.rClientView);
   await caption(page, T.s3);
   async function comment(target, text, prio, name) {
     await click(page, site.getByRole("button", { name: T.add }));
@@ -259,6 +304,7 @@ try {
     await type(page, site.locator("#pt-body"), text);
     await click(page, site.locator(`input[name="prio"][value="${prio}"]`));
     await click(page, site.getByRole("button", { name: T.save }));
+    mark("saved");
     await sleep(1200);
   }
   await comment(site.locator("h1"), T.c1, "high", T.clientFirst);
@@ -268,6 +314,9 @@ try {
   // 4. Du retter
   await page.goto(ownerView, { waitUntil: "domcontentloaded" });
   await site.locator("h1").waitFor();
+  mark("scene", { id: "s4" });
+  mark("switch", { to: "seller" });
+  await role(page, "seller", T.rOwnerView);
   await caption(page, T.s4);
   await sleep(800);
   const pin = site.locator(".pin").first();
@@ -276,23 +325,30 @@ try {
   const resolveInFrame = site.getByRole("button", { name: T.resolve }).first();
   const resolveInSide = page.getByRole("button", { name: T.resolve }).first();
   await click(page, (await resolveInFrame.isVisible().catch(() => false)) ? resolveInFrame : resolveInSide);
+  mark("resolved");
   await sleep(1500);
 
   // 5. Kunden godkjenner
   await page.goto(clientLink, { waitUntil: "domcontentloaded" });
+  mark("scene", { id: "s5" });
+  mark("switch", { to: "client" });
+  await role(page, "client", T.rPortal);
   await caption(page, T.s5);
   const confirm = page.getByLabel(T.approveConfirm);
   await scrollTo(page, confirm);
   await click(page, confirm);
   await click(page, page.getByRole("button", { name: T.approveAll }));
   await page.locator(".approved-banner").waitFor();
+  mark("approved");
   await scrollTo(page, page.locator(".approved-banner"));
   await sleep(3000);
+  mark("end");
 
   await ctx.close();
   const out = join(OUT_DIR, `demo-${lang}.webm`);
   renameSync(await video.path(), out);
   rmSync(join(OUT_DIR, "raw"), { recursive: true, force: true });
+  writeFileSync(join(OUT_DIR, `demo-${lang}.json`), JSON.stringify({ lang, marks }, null, 1) + "\n");
   console.log(`Videoen er lagret: ${out}`);
 } finally {
   if (projectId && !keep && state) {

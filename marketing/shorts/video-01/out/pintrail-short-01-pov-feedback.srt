@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:03,860
+POV: Your client sends feedback like this
+
+2
+00:00:03,880 --> 00:00:04,790
+Which blue?
+
+3
+00:00:04,810 --> 00:00:05,670
+Which page?
+
+4
+00:00:05,690 --> 00:00:06,700
+No idea.
+
+5
+00:00:06,720 --> 00:00:08,630
+So send them one link instead.
+
+6
+00:00:08,650 --> 00:00:09,710
+They click on the page
+
+7
+00:00:09,730 --> 00:00:11,120
+and type what to change.
+
+8
+00:00:11,140 --> 00:00:12,110
+No login.
+
+9
+00:00:12,130 --> 00:00:13,090
+And every comment
+
+10
+00:00:13,110 --> 00:00:15,010
+lands right where they clicked.
+
+11
+00:00:15,030 --> 00:00:16,120
+It’s called Pintrail.
+
+12
+00:00:16,140 --> 00:00:17,990
+Try it free on one project.

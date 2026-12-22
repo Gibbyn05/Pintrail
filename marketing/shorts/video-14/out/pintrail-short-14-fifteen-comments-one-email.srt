@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:02,487
+15 comments. One email.
+
+2
+00:00:02,507 --> 00:00:04,327
+Your client goes through the whole site,
+
+3
+00:00:04,347 --> 00:00:06,036
+and comments on everything.
+
+4
+00:00:06,056 --> 00:00:07,832
+Your inbox? Quiet.
+
+5
+00:00:07,852 --> 00:00:09,569
+Ten minutes after the last comment,
+
+6
+00:00:09,589 --> 00:00:10,817
+you get one email.
+
+7
+00:00:10,837 --> 00:00:12,244
+With a link to all of it.
+
+8
+00:00:12,264 --> 00:00:13,252
+It’s called Pintrail.
+
+9
+00:00:13,272 --> 00:00:15,707
+Try it free on one project.

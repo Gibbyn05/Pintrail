@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pintrail short 01</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  :root { --cream:#FFFDF2; --black:#000; --blue:#1D4ED8; --note:#FFE9A8; --soft:#3a3a36; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width:1080px; height:1920px; overflow:hidden; background:#111; font-family:"Bricolage Grotesque",sans-serif; }
+  #stage { position:relative; width:1080px; height:1920px; overflow:hidden; background:#121212; }
+  .abs { position:absolute; }
+
+  /* Blå flate vokser fram fra midten når alt samles i lenken. Hvit tekst fra appene er lesbar oppå den. */
+  #light { inset:0; background:var(--blue); }
+
+  /* Underteksten: ett fast sted, øverst i den trygge sonen */
+  #cap { left:90px; right:90px; top:292px; height:220px; display:flex; flex-wrap:wrap; justify-content:center; align-content:center; column-gap:6px; row-gap:6px;
+         font:800 84px/1.06 "Bricolage Grotesque",sans-serif; letter-spacing:-.025em; color:var(--cream); text-align:center; z-index:20; }
+  #cap span { padding:2px 12px 8px; border-radius:16px; }
+  #cap.hook { font-size:76px; left:50px; right:50px; }
+  #cap i { flex-basis:100%; height:0; }
+  #cap span.now { background:var(--note); color:#000; }
+
+  /* Meldingene */
+  .msg { left:90px; width:900px; height:156px; border-radius:30px; background:#F4F2EA; color:#000; display:flex; align-items:center; gap:26px; padding:0 34px; box-shadow:0 14px 30px rgba(0,0,0,.45); transform-origin:50% 50%; }
+  .msg .ic { width:84px; height:84px; border-radius:22px; flex:none; display:grid; place-items:center; }
+  .msg .ic svg { width:46px; height:46px; }
+  .msg .from { font-weight:600; font-size:28px; color:#55534b; margin-bottom:4px; }
+  .msg .body { font-weight:600; font-size:41px; line-height:1.12; letter-spacing:-.01em; white-space:nowrap; }
+
+  /* Lenken */
+  #link { left:540px; top:860px; display:flex; align-items:center; gap:26px; padding:34px 44px 34px 36px; border:5px solid #000; border-radius:34px; background:#fff; box-shadow:12px 12px 0 #000; white-space:nowrap;
+          font:700 64px/1 "Bricolage Grotesque",sans-serif; letter-spacing:-.02em; }
+  #link svg { width:82px; height:82px; }
+
+  /* Demoen */
+  #card { left:40px; top:600px; width:1000px; height:900px; border:5px solid #000; border-radius:34px; overflow:hidden; background:#FFF6EA; box-shadow:14px 14px 0 #000; }
+  #card canvas { width:990px; height:890px; display:block; }
+  #tag { left:76px; top:556px; padding:18px 28px; border:5px solid #000; border-radius:20px; box-shadow:8px 8px 0 #000; font:700 38px/1 "Bricolage Grotesque",sans-serif; white-space:nowrap; }
+
+  #cursor { width:74px; height:74px; z-index:30; }
+
+  /* Sluttkort */
+  #end { inset:0; }
+  #logo { left:0; right:0; top:610px; display:flex; justify-content:center; align-items:center; gap:30px; font:600 150px/1 "Bricolage Grotesque",sans-serif; letter-spacing:-.04em; color:var(--cream); }
+  #logo .mark { width:190px; height:190px; border-radius:44px; background:var(--cream); border:5px solid #000; box-shadow:8px 8px 0 #000; display:grid; place-items:center; }
+  #logo svg { width:140px; height:140px; }
+  #url { left:540px; top:880px; padding:36px 62px 42px; background:var(--note); color:#000; border:5px solid #000; border-radius:30px; box-shadow:12px 12px 0 #000; font:700 92px/1 "Bricolage Grotesque",sans-serif; letter-spacing:-.02em; white-space:nowrap; }
+  #fine { left:0; right:0; top:1110px; text-align:center; font-weight:600; font-size:46px; color:var(--cream); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="msgs"></div>
+  <div id="light" class="abs"></div>
+  <div id="link" class="abs"><span class="mark"></span>pintrail.io/k/sunrise</div>
+  <div id="card" class="abs"><canvas id="cv" width="990" height="890"></canvas></div>
+  <div id="tag" class="abs"></div>
+  <div id="end" class="abs">
+    <div id="logo" class="abs"><span class="mark"></span>Pintrail</div>
+    <div id="url" class="abs">pintrail.io</div>
+    <div id="fine" class="abs">No credit card needed</div>
+  </div>
+  <svg id="cursor" class="abs" viewBox="0 0 24 24"><path d="M4 2 L20 10.5 L12.6 12.8 L9.4 20 Z" fill="#000" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  <div id="cap" class="abs"></div>
+</div>
+<script>
+const MARK = '<svg viewBox="508 264 517 517"><defs><mask id="m" maskUnits="userSpaceOnUse" x="466" y="222" width="601" height="601"><rect x="466" y="222" width="601" height="601" fill="#fff"/><path d="M654.5 446V697A63.75 63.75 0 0 1 527 697V499.5A103.5 103.5 0 0 1 630.5 396H759.5A103.5 103.5 0 0 1 759.5 603H654.5Z" fill="#000" stroke="#000" stroke-width="40"/></mask></defs><path d="M779.5 284H880A125 125 0 0 1 880 534H779.5A125 125 0 0 1 779.5 284Z" fill="none" stroke="#0032D7" stroke-width="40" mask="url(#m)"/><path d="M654.5 446V697A63.75 63.75 0 0 1 527 697V499.5A103.5 103.5 0 0 1 630.5 396H759.5A103.5 103.5 0 0 1 759.5 603H654.5" fill="none" stroke="#000" stroke-width="40" stroke-linejoin="round"/></svg>';
+document.querySelectorAll(".mark").forEach((e, i) => (e.innerHTML = MARK.replaceAll("=\"m\"", `="m${i}"`).replace("#m)", `#m${i})`)));
+const ICONS = {
+  text: ["#34A853", '<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>'],
+  mail: ["#1D4ED8", '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 6.5l9 7 9-7"/></svg>'],
+  call: ["#E24B4A", '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="6.5" cy="12" r="4"/><circle cx="17.5" cy="12" r="4"/><path d="M6.5 16h11"/></svg>'],
+};
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const p = (t, from, dur) => clamp((t - from) / dur);
+const out = (x) => 1 - Math.pow(1 - x, 4);
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, k) => a + (b - a) * k;
+const show = (el, on) => (el.style.visibility = on ? "visible" : "hidden");
+let D, IMG = {}, msgs = [];
+const cv = $("cv").getContext("2d");
+cv.imageSmoothingEnabled = true; cv.imageSmoothingQuality = "high";
+
+window.setup = async (data, frames) => {
+  D = data;
+  $("msgs").innerHTML = D.MESSAGES.map(([, k, from, body]) => `<div class="msg abs"><div class="ic" style="background:${ICONS[k][0]}">${ICONS[k][1]}</div><div><div class="from">${from}</div><div class="body">${body}</div></div></div>`).join("");
+  msgs = [...document.querySelectorAll(".msg")];
+  await Promise.all(Object.entries(frames).map(([k, src]) => new Promise((r, j) => { const i = new Image(); i.onload = () => { IMG[k] = i; r(); }; i.onerror = j; i.src = src; })));
+  await document.fonts.ready;
+};
+
+// Hvilket bilde fra demoopptaket som vises. a = kundens side (fra 29,6 s), b = designerens side (fra 55,0 s).
+window.demoFrame = (t, T) => {
+  const f = (k, n) => `${k}${Math.round(n)}`;
+  if (t < T.pageClick) return f("a", lerp(28, 42, p(t, T.site, T.pageClick - T.site)));
+  // Hopper over det tomme skjemaet: hjelpeteksten der har britisk skrivemåte («colour»).
+  if (t < T.typeStart) return f("a", 129);
+  if (t < T.typeEnd) return f("a", lerp(129, 222, p(t, T.typeStart, T.typeEnd - T.typeStart)));
+  if (t < T.save) return f("a", 235);
+  if (t < T.pinned) return f("a", 256);
+  if (t < T.yourSide) return f("a", 274);
+  if (t < T.openPin) return f("b", 40);
+  if (t < T.fixed) return f("b", 106);
+  return f("b", 116);
+};
+// Kameraet: [tid, venstre, topp, bredde] i opptakets piksler (1280 × 800). Høyden følger av kortet.
+const camera = (t, T) => {
+  const keys = [
+    [T.site, 350, 90, 600], [T.pageClick + 0.05, 350, 90, 600], [T.pageClick + 0.5, 612, 206, 352],
+    [T.save + 0.1, 612, 206, 352], [T.pinned + 0.25, 556, 150, 430], [T.yourSide - 0.001, 556, 150, 430],
+    [T.yourSide, 0, 84, 440], [T.openPin - 0.15, 0, 84, 440], [T.openPin + 0.2, 556, 150, 430], [99, 556, 150, 430],
+  ];
+  let i = 0; while (i < keys.length - 2 && t >= keys[i + 1][0]) i++;
+  const [a, b] = [keys[i], keys[i + 1]];
+  const k = inOut(p(t, a[0], b[0] - a[0]));
+  return [1, 2, 3].map((n) => lerp(a[n], b[n], k));
+};
+
+window.render = (t) => {
+  const T = D.T, stage = $("stage");
+
+  // --- Meldingene hoper seg opp: nye legger seg øverst og skyver resten ned.
+  const dark = t < T.collapse + 0.5;
+  $("msgs").style.display = dark ? "block" : "none";
+  if (dark) {
+    const focus = t >= T.idea ? -2 : t >= T.page - 0.05 ? 6 : t >= T.blue - 0.05 ? 5 : -1;
+    msgs.forEach((el, i) => {
+      const born = D.MESSAGES[i][0];
+      show(el, t >= born);
+      // Plassen i bunken er antall nyere meldinger, med myk forflytning.
+      let slot = 0;
+      for (let j = i + 1; j < msgs.length; j++) slot += D.MESSAGES[j][0] <= 0 ? 1 : out(p(t, D.MESSAGES[j][0], 0.28));
+      const enter = born <= 0 ? 1 : out(p(t, born, 0.26));
+      const tilt = [-1.4, 1.1, -0.8, 1.6, -1.2, 0.9, -1.0, 1.3][i] * clamp(slot + 0.4);
+      const shake = t - born < 0.4 && t > 0 && t >= born ? Math.sin((t - born) * 75) * 7 * (1 - p(t, born, 0.4)) : 0;
+      let y = 580 + slot * 172 - (1 - enter) * 190, s = 1, x = shake, o = enter;
+      if (focus !== -1) {
+        const on = i === focus, k = out(p(t, focus === 6 ? T.page - 0.05 : focus === 5 ? T.blue - 0.05 : T.idea, 0.18));
+        if (on) s = lerp(1, 1.06, k);
+        el.style.filter = on ? "none" : "brightness(.36)";
+        el.style.zIndex = on ? 5 : 1;
+        el.style.outline = on ? "8px solid #FFE9A8" : "none";
+      } else { el.style.filter = "none"; el.style.outline = "none"; el.style.zIndex = 10 + i; }
+      // Alt suges inn i lenken
+      const c = Math.pow(p(t, T.collapse + i * 0.012, 0.3), 2.2);
+      y = lerp(y, 850, c); s *= lerp(1, 0.08, c);
+      el.style.opacity = o * (1 - Math.pow(c, 6));
+      el.style.transform = `translate(${x}px,${y}px) rotate(${lerp(tilt, i % 2 ? 24 : -24, c)}deg) scale(${s})`;
+    });
+  }
+  // --- Blå bakgrunn åpner seg fra lenken
+  const open = inOut(p(t, T.collapse + 0.2, 0.36));
+  show($("light"), open > 0);
+  $("light").style.clipPath = `circle(${open * 1500}px at 540px 930px)`;
+
+  // --- Lenken
+  const lk = p(t, T.collapse + 0.3, 0.32), leave = inOut(p(t, T.site - 0.02, 0.22));
+  show($("link"), lk > 0 && leave < 1);
+  const press = t > T.linkClick - 0.04 && t < T.linkClick + 0.1 ? 1 : 0;
+  const pop = lk < 1 ? 1 + Math.sin(lk * Math.PI) * 0.12 : 1;
+  $("link").style.transform = `translate(-50%,0) translate(${press * 8}px,${press * 8}px) scale(${lerp(0.3, 1.04, out(lk)) * lerp(1, 1.12, p(t, T.collapse + 0.3, T.site - T.collapse - 0.3)) * pop * lerp(1, 1.5, leave)})`;
+  $("link").style.boxShadow = press ? "4px 4px 0 #000" : "12px 12px 0 #000";
+  $("link").style.opacity = Math.min(1, lk * 4) * (1 - leave);
+
+  // --- Musepekeren går mot lenken
+  const cur = p(t, T.linkClick - 0.75, 0.6);
+  show($("cursor"), cur > 0 && t < T.site);
+  $("cursor").style.transform = `translate(${lerp(980, 780, inOut(cur))}px,${lerp(1330, 985, inOut(cur))}px) scale(${press ? 0.86 : 1})`;
+
+  // --- Demoen
+  const demo = t >= T.site && t < T.end + 0.25;
+  show($("card"), demo); show($("tag"), demo);
+  if (demo) {
+    const [x, y, w] = camera(t, T), img = IMG[demoFrame(t, T)];
+    cv.drawImage(img, x, y, w, w * (890 / 990), 0, 0, 990, 890);
+    const inn = out(p(t, T.site, 0.34)), ut = inOut(p(t, T.end, 0.24));
+    const flip = p(t, T.yourSide - 0.06, 0.3), bump = flip > 0 && flip < 1 ? Math.sin(flip * Math.PI) : 0;
+    $("card").style.transform = `translateY(${lerp(260, 0, inn) - ut * 200}px) scale(${lerp(0.72, 1, inn) - bump * 0.035 - ut * 0.2})`;
+    $("card").style.opacity = Math.min(1, inn * 2) * (1 - ut);
+    const yours = t >= T.yourSide;
+    $("tag").textContent = yours ? "Your side" : "Your client’s side";
+    $("tag").style.background = yours ? "#fff" : "var(--note)";
+    $("tag").style.transform = `translateY(${lerp(-60, 0, inn)}px) rotate(-2deg) scale(${1 + bump * 0.14})`;
+    $("tag").style.opacity = p(t, T.site + 0.12, 0.12) * (1 - ut);
+  }
+
+  // --- Sluttkort
+  const e = t >= T.end + 0.12;
+  show($("end"), e);
+  if (e) {
+    const a = out(p(t, T.end + 0.12, 0.4)), b = p(t, T.url, 0.34);
+    $("logo").style.transform = `translateY(${(1 - a) * 90}px) scale(${lerp(0.8, 1, a)})`; $("logo").style.opacity = a;
+    $("url").style.transform = `translate(-50%,0) scale(${b <= 0 ? 0 : lerp(0.6, 1, out(b)) + Math.sin(b * Math.PI) * 0.08})`; $("url").style.opacity = Math.min(1, b * 5);
+    $("fine").style.opacity = p(t, T.url + 0.3, 0.2);
+  }
+
+  // --- Undertekst: ordet som sies, er markert.
+  const caps = D.CAPTIONS;
+  let g = 0; caps.forEach((c, i) => { if (i && t >= c.words[0].t - 0.06) g = i; });
+  const c = caps[g];
+  let now = -1; c.words.forEach((w, i) => { if (t >= w.t - 0.03) now = i; });
+  const el = $("cap");
+  el.className = "abs" + (c.hook ? " hook" : "");
+  el.innerHTML = c.words.map((w, i) => `<span class="${i === now ? "now" : ""}">${w.text}</span>${w.br ? "<i></i>" : ""}`).join("");
+  const inn = g === 0 ? 1 : out(p(t, c.words[0].t - 0.06, 0.16));
+  el.style.transform = `scale(${lerp(0.9, 1, inn)})`;
+  // Tom undertekst akkurat i overgangen til blå bakgrunn
+  el.style.opacity = t > T.collapse && t < caps[4].words[0].t - 0.06 ? 0 : 1;
+  stage.dataset.t = t;
+};
+</script>
+</body>
+</html>

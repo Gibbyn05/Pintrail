@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:03,688
+I built a client portal. Here’s all of it in 20 seconds
+
+2
+00:00:03,708 --> 00:00:04,491
+Make a project.
+
+3
+00:00:04,511 --> 00:00:05,631
+Paste in the website.
+
+4
+00:00:05,651 --> 00:00:06,914
+Send your client the link.
+
+5
+00:00:06,934 --> 00:00:08,900
+They click, and write what to change.
+
+6
+00:00:08,920 --> 00:00:10,738
+You fix it, and mark it fixed.
+
+7
+00:00:10,758 --> 00:00:12,346
+Files and messages live there too.
+
+8
+00:00:12,366 --> 00:00:14,191
+Then they approve it, in writing.
+
+9
+00:00:14,211 --> 00:00:15,109
+That’s Pintrail.
+
+10
+00:00:15,129 --> 00:00:17,612
+Try it free on one project.

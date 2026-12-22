@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:01,910
+Your client approved the website.
+
+2
+00:00:01,930 --> 00:00:03,507
+Now they want changes.
+
+3
+00:00:03,527 --> 00:00:04,849
+“I said it looked fine.
+
+4
+00:00:04,869 --> 00:00:07,194
+I never said approved.”
+
+5
+00:00:07,214 --> 00:00:08,354
+So get it in writing.
+
+6
+00:00:08,374 --> 00:00:09,514
+They check one box
+
+7
+00:00:09,534 --> 00:00:10,613
+and press approve.
+
+8
+00:00:10,633 --> 00:00:11,573
+You get the name,
+
+9
+00:00:11,593 --> 00:00:12,213
+the time,
+
+10
+00:00:12,233 --> 00:00:13,275
+and the round.
+
+11
+00:00:13,295 --> 00:00:14,442
+It’s called Pintrail.
+
+12
+00:00:14,462 --> 00:00:16,890
+Try it free on one project.

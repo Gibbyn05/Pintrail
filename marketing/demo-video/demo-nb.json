@@ -1,0 +1,193 @@
+{
+ "lang": "nb",
+ "marks": [
+  {
+   "t": 1.19,
+   "type": "scene",
+   "id": "s1"
+  },
+  {
+   "t": 3.88,
+   "type": "click"
+  },
+  {
+   "t": 7.21,
+   "type": "click"
+  },
+  {
+   "t": 7.75,
+   "type": "typeStart"
+  },
+  {
+   "t": 9.4,
+   "type": "typeEnd"
+  },
+  {
+   "t": 10.6,
+   "type": "click"
+  },
+  {
+   "t": 11.13,
+   "type": "typeStart"
+  },
+  {
+   "t": 11.87,
+   "type": "typeEnd"
+  },
+  {
+   "t": 13.01,
+   "type": "click"
+  },
+  {
+   "t": 13.54,
+   "type": "typeStart"
+  },
+  {
+   "t": 15.31,
+   "type": "typeEnd"
+  },
+  {
+   "t": 16.48,
+   "type": "click"
+  },
+  {
+   "t": 18.57,
+   "type": "scene",
+   "id": "s2"
+  },
+  {
+   "t": 23.59,
+   "type": "switch",
+   "to": "client"
+  },
+  {
+   "t": 28.86,
+   "type": "scene",
+   "id": "s3"
+  },
+  {
+   "t": 31.43,
+   "type": "click"
+  },
+  {
+   "t": 33.1,
+   "type": "click"
+  },
+  {
+   "t": 34.3,
+   "type": "click"
+  },
+  {
+   "t": 34.83,
+   "type": "typeStart"
+  },
+  {
+   "t": 35.06,
+   "type": "typeEnd"
+  },
+  {
+   "t": 36.08,
+   "type": "click"
+  },
+  {
+   "t": 36.61,
+   "type": "typeStart"
+  },
+  {
+   "t": 39.11,
+   "type": "typeEnd"
+  },
+  {
+   "t": 40.13,
+   "type": "click"
+  },
+  {
+   "t": 41.31,
+   "type": "click"
+  },
+  {
+   "t": 41.85,
+   "type": "saved"
+  },
+  {
+   "t": 43.91,
+   "type": "click"
+  },
+  {
+   "t": 45.55,
+   "type": "click"
+  },
+  {
+   "t": 46.76,
+   "type": "click"
+  },
+  {
+   "t": 47.29,
+   "type": "typeStart"
+  },
+  {
+   "t": 49.39,
+   "type": "typeEnd"
+  },
+  {
+   "t": 50.41,
+   "type": "click"
+  },
+  {
+   "t": 51.59,
+   "type": "click"
+  },
+  {
+   "t": 52.13,
+   "type": "saved"
+  },
+  {
+   "t": 55.58,
+   "type": "scene",
+   "id": "s4"
+  },
+  {
+   "t": 55.58,
+   "type": "switch",
+   "to": "seller"
+  },
+  {
+   "t": 58.83,
+   "type": "click"
+  },
+  {
+   "t": 61.03,
+   "type": "click"
+  },
+  {
+   "t": 61.55,
+   "type": "resolved"
+  },
+  {
+   "t": 63.41,
+   "type": "scene",
+   "id": "s5"
+  },
+  {
+   "t": 63.41,
+   "type": "switch",
+   "to": "client"
+  },
+  {
+   "t": 66.93,
+   "type": "click"
+  },
+  {
+   "t": 68.11,
+   "type": "click"
+  },
+  {
+   "t": 68.92,
+   "type": "approved"
+  },
+  {
+   "t": 72.83,
+   "type": "end"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+1
+00:00:00,000 --> 00:00:03,023
+Web designers, stop working for free
+
+2
+00:00:03,043 --> 00:00:04,711
+Round one was in the price.
+
+3
+00:00:04,731 --> 00:00:06,582
+Round two was in the price.
+
+4
+00:00:06,602 --> 00:00:07,420
+Round three?
+
+5
+00:00:07,440 --> 00:00:08,997
+Nobody was counting.
+
+6
+00:00:09,017 --> 00:00:10,399
+So count the rounds.
+
+7
+00:00:10,419 --> 00:00:11,990
+Set how many are included.
+
+8
+00:00:12,010 --> 00:00:14,229
+The next one gets marked as extra work.
+
+9
+00:00:14,249 --> 00:00:15,377
+So you can bill it.
+
+10
+00:00:15,397 --> 00:00:16,371
+It’s called Pintrail.
+
+11
+00:00:16,391 --> 00:00:18,829
+Try it free on one project.

@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:03,446
+If you don’t log extra work, you can’t bill it
+
+2
+00:00:03,466 --> 00:00:05,133
+“That thing we changed in March”
+
+3
+00:00:05,153 --> 00:00:07,191
+is not an invoice line.
+
+4
+00:00:07,211 --> 00:00:08,904
+So let the rounds do the logging.
+
+5
+00:00:08,924 --> 00:00:10,404
+Every comment gets a round.
+
+6
+00:00:10,424 --> 00:00:12,933
+Past the number you agreed on, it’s tagged as extra.
+
+7
+00:00:12,953 --> 00:00:14,213
+When it’s time to invoice,
+
+8
+00:00:14,233 --> 00:00:15,620
+the list is already there.
+
+9
+00:00:15,640 --> 00:00:16,688
+It’s called Pintrail.
+
+10
+00:00:16,708 --> 00:00:19,100
+Try it free on one project.

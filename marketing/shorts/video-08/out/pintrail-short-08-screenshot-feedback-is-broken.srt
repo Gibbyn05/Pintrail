@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:03,326
+Website feedback by screenshot is broken
+
+2
+00:00:03,346 --> 00:00:04,396
+One red circle.
+
+3
+00:00:04,416 --> 00:00:05,313
+No page.
+
+4
+00:00:05,333 --> 00:00:06,839
+No screen size.
+
+5
+00:00:06,859 --> 00:00:08,490
+Let them click on the page instead.
+
+6
+00:00:08,510 --> 00:00:09,346
+The screenshot,
+
+7
+00:00:09,366 --> 00:00:10,013
+the page,
+
+8
+00:00:10,033 --> 00:00:10,973
+and the screen size
+
+9
+00:00:10,993 --> 00:00:12,396
+get saved with the comment.
+
+10
+00:00:12,416 --> 00:00:13,407
+Automatically.
+
+11
+00:00:13,427 --> 00:00:14,479
+It’s called Pintrail.
+
+12
+00:00:14,499 --> 00:00:16,859
+Try it free on one project.

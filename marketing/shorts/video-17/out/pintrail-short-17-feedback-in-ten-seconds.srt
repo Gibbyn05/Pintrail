@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:02,920
+Watch a client leave feedback in 10 seconds
+
+2
+00:00:02,940 --> 00:00:03,751
+Go.
+
+3
+00:00:03,771 --> 00:00:05,678
+They click on the page.
+
+4
+00:00:05,698 --> 00:00:07,652
+They type what to change.
+
+5
+00:00:07,672 --> 00:00:09,544
+They hit save.
+
+6
+00:00:09,564 --> 00:00:12,302
+No login. No app. No email.
+
+7
+00:00:12,322 --> 00:00:13,384
+It’s called Pintrail.
+
+8
+00:00:13,404 --> 00:00:15,844
+Try it free on one project.

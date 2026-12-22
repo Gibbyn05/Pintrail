@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pintrail shorts</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  :root { --cream:#FFFDF2; --blue:#1D4ED8; --note:#FFE9A8; --f:"Bricolage Grotesque",sans-serif; }
+  * { box-sizing:border-box; margin:0; }
+  body { width:1080px; height:1920px; overflow:hidden; background:#0b0f0f; font-family:var(--f); }
+  #stage { position:relative; width:1080px; height:1920px; overflow:hidden; background:#0b0f0f; }
+  .abs, .scene { position:absolute; }
+  .scene { inset:0; }
+  #blue { inset:0; background:var(--blue); }
+
+  #cap { left:50px; right:50px; top:282px; height:240px; display:flex; flex-direction:column; justify-content:center; align-items:center; row-gap:6px; font:800 84px/1.06 var(--f); letter-spacing:-.025em; color:var(--cream); z-index:20; }
+  #cap div { display:flex; column-gap:6px; white-space:nowrap; }
+  #cap span { padding:2px 12px 8px; border-radius:16px; }
+  #cap span.now { background:var(--note); color:#000; }
+
+  .msg { left:90px; width:900px; height:156px; border-radius:30px; background:#F4F2EA; color:#000; display:flex; align-items:center; gap:26px; padding:0 34px; box-shadow:0 14px 30px rgba(0,0,0,.45); }
+  .ic { width:84px; height:84px; border-radius:22px; flex:none; display:grid; place-items:center; }
+  .ic svg { width:46px; height:46px; }
+  .from { font-weight:600; font-size:28px; color:#55534b; margin-bottom:4px; }
+  .msg .body { font-weight:600; font-size:41px; line-height:1.12; letter-spacing:-.01em; white-space:nowrap; }
+
+  .bub { max-width:820px; padding:34px 46px 40px; border-radius:52px; font:600 62px/1.14 var(--f); letter-spacing:-.015em; }
+  .bub.them { left:70px; background:#F4F2EA; color:#000; border-bottom-left-radius:12px; transform-origin:0 100%; }
+  .bub.me { right:70px; background:var(--blue); color:#fff; border-bottom-right-radius:12px; transform-origin:100% 100%; }
+
+  .kort { left:90px; width:900px; min-height:150px; padding:28px 40px 32px; border:5px solid #000; border-radius:30px; background:#fff; color:#000; box-shadow:10px 10px 0 #000; display:flex; align-items:center; justify-content:space-between; gap:30px; font:700 60px/1.08 var(--f); letter-spacing:-.02em; }
+  .kort small { font:600 42px/1.1 var(--f); letter-spacing:-.01em; color:#3a3a36; white-space:nowrap; }
+  .kort.extra { background:var(--note); }
+  .kort.extra small { color:#000; font-weight:700; }
+  .kort.mork { background:#1b2020; color:var(--cream); border-color:#4a5050; box-shadow:none; }
+  .kort.mork small { color:#c9c7bb; }
+  .kort .tittel { position:relative; }
+  .kort .strek { position:absolute; left:-10px; top:52%; height:9px; background:#E24B4A; border-radius:9px; }
+
+  .epost { left:70px; top:620px; width:940px; border-radius:34px; background:#fff; color:#000; border:5px solid #000; box-shadow:12px 12px 0 rgba(0,0,0,.55); padding:44px 50px 52px; }
+  .epost .topp { display:flex; align-items:center; gap:26px; padding-bottom:32px; border-bottom:3px solid #dedbd0; }
+  .epost .topp b { display:block; font:700 42px/1.1 var(--f); } .epost .topp span { font:600 32px/1.2 var(--f); color:#55534b; }
+  .epost h2 { font:700 60px/1.1 var(--f); letter-spacing:-.02em; margin:36px 0 22px; }
+  .epost p { font:600 46px/1.28 var(--f); letter-spacing:-.01em; }
+  .epost .rad { border:3px solid #dedbd0; border-radius:16px; padding:18px 24px 22px; margin-top:16px; font:600 38px/1.2 var(--f); }
+  .epost .knapp { display:inline-block; margin-top:30px; background:var(--blue); color:#fff; border:4px solid #000; border-radius:99px; padding:20px 38px 25px; font:700 40px/1 var(--f); }
+
+  .dialog { left:80px; top:690px; width:920px; border-radius:44px; background:#fff; color:#000; border:5px solid #000; box-shadow:14px 14px 0 #000; padding:54px 58px 50px; }
+  .dialog b { font:700 44px/1.1 var(--f); } .dialog p { font:600 56px/1.22 var(--f); letter-spacing:-.015em; margin:26px 0 44px; }
+  .dialog div { display:flex; justify-content:flex-end; gap:24px; } .dialog i { font:700 44px/1 var(--f); padding:24px 46px 30px; border-radius:99px; border:4px solid #000; } .dialog .ok { background:var(--blue); color:#fff; }
+
+  .lenke { left:540px; top:860px; display:flex; align-items:center; gap:26px; padding:34px 44px 34px 36px; border:5px solid #000; border-radius:34px; background:#fff; white-space:nowrap; font:700 64px/1 var(--f); letter-spacing:-.02em; }
+  .lenke svg { width:82px; height:82px; }
+
+  .tall { left:0; right:0; top:600px; text-align:center; color:var(--cream); }
+  .tall b { display:block; font:800 480px/.9 var(--f); letter-spacing:-.05em; font-variant-numeric:tabular-nums; } .tall span { font:700 90px/1 var(--f); letter-spacing:-.02em; display:block; margin-top:60px; }
+
+  .skjerm { left:40px; top:600px; width:1000px; height:900px; border:5px solid #000; border-radius:34px; overflow:hidden; background:#FFFDF2; box-shadow:14px 14px 0 #000; }
+  .skjerm canvas { width:990px; height:890px; display:block; }
+  .merke { border:9px solid #E24B4A; border-radius:22px; }
+  .merke.gul { border-color:#1D4ED8; }
+  .merke b { position:absolute; right:-40px; top:-46px; width:84px; height:84px; border-radius:50%; background:#E24B4A; color:#fff; display:grid; place-items:center; font:800 56px/1 var(--f); padding-bottom:6px; }
+  .merke.gul b, .merke.rund b { display:none; } .merke.rund { border-radius:50%; border-width:13px; }
+  .tag { left:76px; top:556px; padding:18px 28px 20px; border:5px solid #000; border-radius:20px; box-shadow:8px 8px 0 #000; font:700 38px/1 var(--f); white-space:nowrap; }
+  .klokke { right:76px; top:548px; padding:14px 26px 18px; border:5px solid #000; border-radius:20px; background:#000; color:var(--note); font:800 60px/1 var(--f); font-variant-numeric:tabular-nums; }
+  .peker { width:74px; height:74px; left:0; top:0; }
+
+  .logo { left:0; right:0; top:610px; display:flex; justify-content:center; align-items:center; gap:30px; font:600 150px/1 var(--f); letter-spacing:-.04em; color:var(--cream); }
+  .logo .mark { width:190px; height:190px; border-radius:44px; background:var(--cream); border:5px solid #000; box-shadow:8px 8px 0 #000; display:grid; place-items:center; }
+  .logo svg { width:140px; height:140px; }
+  .url { left:540px; top:880px; padding:36px 62px 42px; background:var(--note); color:#000; border:5px solid #000; border-radius:30px; box-shadow:12px 12px 0 #000; font:700 92px/1 var(--f); letter-spacing:-.02em; white-space:nowrap; }
+  .fin { left:0; right:0; top:1110px; text-align:center; font-weight:600; font-size:46px; color:var(--cream); }
+</style>
+</head>
+<body>
+<div id="stage"><div id="blue" class="abs"></div><div id="scenes"></div><div id="cap" class="abs"></div></div>
+<script>
+let markN = 0;
+const MARK = () => { const id = `m${markN++}`; return `<svg viewBox="508 264 517 517"><defs><mask id="${id}" maskUnits="userSpaceOnUse" x="466" y="222" width="601" height="601"><rect x="466" y="222" width="601" height="601" fill="#fff"/><path d="M654.5 446V697A63.75 63.75 0 0 1 527 697V499.5A103.5 103.5 0 0 1 630.5 396H759.5A103.5 103.5 0 0 1 759.5 603H654.5Z" fill="#000" stroke="#000" stroke-width="40"/></mask></defs><path d="M779.5 284H880A125 125 0 0 1 880 534H779.5A125 125 0 0 1 779.5 284Z" fill="none" stroke="#0032D7" stroke-width="40" mask="url(#${id})"/><path d="M654.5 446V697A63.75 63.75 0 0 1 527 697V499.5A103.5 103.5 0 0 1 630.5 396H759.5A103.5 103.5 0 0 1 759.5 603H654.5" fill="none" stroke="#000" stroke-width="40" stroke-linejoin="round"/></svg>`; };
+const ICONS = {
+  text: ["#34A853", '<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>'],
+  mail: ["#1D4ED8", '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 6.5l9 7 9-7"/></svg>'],
+  call: ["#E24B4A", '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="6.5" cy="12" r="4"/><circle cx="17.5" cy="12" r="4"/><path d="M6.5 16h11"/></svg>'],
+};
+const PEKER = '<path d="M4 2 L20 10.5 L12.6 12.8 L9.4 20 Z" fill="#000" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>';
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const p = (t, from, dur) => clamp((t - from) / dur);
+const out = (x) => 1 - Math.pow(1 - x, 4);
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, k) => a + (b - a) * k;
+const show = (el, on) => { el.style.display = on ? "" : "none"; };
+const el = (cls, html = "") => { const e = document.createElement("div"); e.className = cls; e.innerHTML = html; return e; };
+const last = (keys, t) => { let i = 0; while (i < keys.length - 1 && t >= keys[i + 1][0]) i++; return i; };
+let D, IMG = {}, views = [], caps = [];
+
+// Hver scenetype: bygg elementene én gang, og returner en funksjon som tegner dem på tiden t.
+const TYPES = {
+  // Meldinger hoper seg opp: nye øverst, resten skyves ned.
+  chat(s, root) {
+    const m = s.items.map((i) => { const e = el("msg abs", `<div class="ic" style="background:${ICONS[i.kind][0]}">${ICONS[i.kind][1]}</div><div><div class="from">${i.from}</div><div class="body">${i.body}</div></div>`); root.append(e); return e; });
+    return (t) => {
+      let fk = s.focus?.length && t >= s.focus[0][0] ? s.focus[last(s.focus, t)] : null; if (fk?.[1] < 0) fk = null;
+      m.forEach((e, i) => {
+        const born = s.items[i].t; show(e, t >= born);
+        let slot = 0; for (let j = i + 1; j < m.length; j++) slot += s.items[j].t <= 0 ? 1 : out(p(t, s.items[j].t, 0.28));
+        const enter = born <= 0 ? 1 : out(p(t, born, 0.26));
+        const tilt = [-1.4, 1.1, -0.8, 1.6, -1.2, 0.9, -1, 1.3][i % 8] * clamp(slot + 0.4);
+        const shake = t - born < 0.4 && t > 0 && t >= born ? Math.sin((t - born) * 75) * 7 * (1 - p(t, born, 0.4)) : 0;
+        const c = s.suck ? Math.pow(p(t, s.to - 0.36 + i * 0.012, 0.3), 2.2) : 0;
+        let sc = 1; e.style.filter = "none"; e.style.outline = "none"; e.style.zIndex = 10 + i;
+        if (fk) { const on = fk[1] === i; if (on) sc = lerp(1, 1.06, out(p(t, fk[0], 0.18))); e.style.filter = on ? "none" : "brightness(.36)"; e.style.outline = on ? "8px solid #FFE9A8" : "none"; e.style.zIndex = on ? 50 : i; }
+        e.style.opacity = enter * (1 - Math.pow(c, 6));
+        e.style.transform = `translate(${shake}px,${lerp(580 + slot * 172 - (1 - enter) * 190, 850, c)}px) rotate(${lerp(tilt, i % 2 ? 24 : -24, c)}deg) scale(${sc * lerp(1, 0.08, c)})`;
+      });
+    };
+  },
+  // Samtale: store bobler nedover.
+  samtale(s, root) {
+    const b = s.items.map((i) => { const e = el(`bub abs ${i.me ? "me" : "them"}`, i.text); root.append(e); return e; });
+    let y = s.y ?? 620; b.forEach((e) => { e.style.top = `${y}px`; y += e.offsetHeight + 34; });
+    return (t) => b.forEach((e, i) => { const born = s.items[i].t; show(e, t >= born); const k = born <= 0 ? 1 : out(p(t, born, 0.24)); e.style.opacity = Math.min(1, k * 2); e.style.transform = `scale(${lerp(0.7, 1, k)})`; });
+  },
+  // Store kort under hverandre.
+  kort(s, root) {
+    const k = s.items.map((i) => { const e = el(`kort abs ${i.tone ?? ""}`, `<span class="tittel">${i.title}<i class="strek"></i></span>${i.sub ? `<small>${i.sub}</small>` : ""}`); root.append(e); return e; });
+    let y = s.y ?? 610; k.forEach((e) => { e.style.top = `${y}px`; y += e.offsetHeight + (s.gap ?? 34); });
+    return (t) => k.forEach((e, i) => {
+      const it = s.items[i]; show(e, t >= it.t); const a = it.t <= 0 ? 1 : out(p(t, it.t, 0.26)), pop = p(t, it.t, 0.3);
+      e.style.opacity = Math.min(1, a * 2); e.style.transform = `translateY(${(1 - a) * 80}px) scale(${lerp(0.9, 1, a) + (pop > 0 && pop < 1 && it.t > 0 ? Math.sin(pop * Math.PI) * 0.04 : 0)})`;
+      const st = e.querySelector(".strek"), q = it.strike ? out(p(t, it.strike, 0.22)) : 0; st.style.width = `calc(${q * 100}% + ${q * 20}px)`; st.style.opacity = q ? 1 : 0;
+    });
+  },
+  epost(s, root) {
+    const e = el("epost abs", `<div class="topp"><div class="ic" style="background:${ICONS.mail[0]}">${ICONS.mail[1]}</div><div><b>${s.fra}</b><span>${s.til ?? "to you"}</span></div></div><h2>${s.emne}</h2>${(s.linjer ?? []).map((l) => `<p>${l}</p>`).join("")}${(s.rader ?? []).map((l) => `<div class="rad">${l}</div>`).join("")}${s.knapp ? `<div class="knapp">${s.knapp}</div>` : ""}`);
+    root.append(e);
+    return (t) => { const born = s.t ?? s.from; show(e, t >= born); const a = born <= 0 ? 1 : out(p(t, born, 0.32)); e.style.opacity = Math.min(1, a * 2); e.style.transform = `translateY(${(1 - a) * 160}px) rotate(${s.tilt ?? -1}deg)`; };
+  },
+  // Nettleserens egen bekreftelse («confirm»), med teksten appen faktisk viser.
+  dialog(s, root) {
+    const e = el("dialog abs", `<b>${s.fra}</b><p>${s.tekst}</p><div><i>Cancel</i><i class="ok">OK</i></div>`); root.append(e); const ok = e.querySelector(".ok");
+    return (t) => { const a = out(p(t, s.from, 0.26)); e.style.opacity = Math.min(1, a * 2); e.style.transform = `scale(${lerp(0.85, 1, a)})`; ok.style.transform = s.ok && t > s.ok - 0.03 && t < s.ok + 0.12 ? "scale(.9)" : "none"; };
+  },
+  tall(s, root) {
+    const e = el("tall abs", `<b></b><span>${s.tekst}</span>`); root.append(e); const b = e.querySelector("b");
+    return (t) => { const k = p(t, s.t0, Math.max(0.01, s.t1 - s.t0)); b.textContent = Math.round(lerp(s.fra, s.til, k)); if (s.tekst2) e.querySelector("span").textContent = k >= 1 ? s.tekst2 : s.tekst; const h = p(t, s.t1, 0.3); b.style.transform = `scale(${1 + Math.sin(h * Math.PI) * 0.1})`; };
+  },
+  lenke(s, root) {
+    const e = el("lenke abs", `<span class="mark">${MARK()}</span>${s.tekst ?? "pintrail.io/k/sunrise"}`); const c = document.createElementNS("http://www.w3.org/2000/svg", "svg"); c.setAttribute("viewBox", "0 0 24 24"); c.setAttribute("class", "peker abs"); c.innerHTML = PEKER; root.append(e, c);
+    return (t) => {
+      const lk = p(t, s.from + 0.1, 0.32), leave = inOut(p(t, s.to - 0.2, 0.2)), press = s.klikk && t > s.klikk - 0.04 && t < s.klikk + 0.1;
+      e.style.transform = `translate(-50%,0) translate(${press ? 8 : 0}px,${press ? 8 : 0}px) scale(${lerp(0.3, 1.04, out(lk)) * (lk < 1 ? 1 + Math.sin(lk * Math.PI) * 0.12 : 1) * lerp(1, 1.12, p(t, s.from, s.to - s.from)) * lerp(1, 1.1, leave)})`;
+      e.style.boxShadow = press ? "4px 4px 0 #000" : "12px 12px 0 #000"; e.style.opacity = Math.min(1, lk * 4) * (1 - leave);
+      const cur = s.klikk ? p(t, s.klikk - 0.7, 0.55) : 0; show(c, cur > 0 && leave < 0.5); c.style.transform = `translate(${lerp(980, 780, inOut(cur))}px,${lerp(1330, 985, inOut(cur))}px) scale(${press ? 0.86 : 1})`;
+    };
+  },
+  // Ekte skjermbilder med kamera, peker og merker. Alle mål er i skjermbildets CSS-piksler.
+  skjerm(s, root) {
+    const card = el("skjerm abs"), cv = document.createElement("canvas"); cv.width = 990; cv.height = 890; card.append(cv); if (s.uskarp) cv.style.filter = `blur(${s.uskarp}px) contrast(.85)`; const g = cv.getContext("2d"); g.imageSmoothingQuality = "high";
+    const marks = (s.merker ?? []).map((m) => { const e = el(`merke abs ${m.gul ? "gul" : ""} ${m.rund ? "rund" : ""}`, "<b>?</b>"); card.append(e); return e; });
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "svg"); c.setAttribute("viewBox", "0 0 24 24"); c.setAttribute("class", "peker abs"); c.innerHTML = PEKER; card.append(c);
+    const tag = el("tag abs"), kl = el("klokke abs"); root.append(card, tag, kl);
+    return (t) => {
+      const img = IMG[s.bilder[last(s.bilder, t)][1]];
+      const ci = last(s.kamera, t), [ct, cam, cut] = s.kamera[ci], prev = ci ? s.kamera[ci - 1][1] : cam, k = cut === 0 ? 1 : inOut(p(t, ct, cut ?? 0.45));
+      let [x, y, w] = [0, 1, 2].map((n) => lerp(prev[n], cam[n], k));
+      const drift = 1 - 0.02 * p(t, s.from, s.to - s.from); x += (w * (1 - drift)) / 2; w *= drift;
+      const h = (w * 890) / 990, z = 990 / w, q = img.naturalWidth / img.cssW;
+      g.fillStyle = "#FFFDF2"; g.fillRect(0, 0, 990, 890); g.drawImage(img, x * q, y * q, w * q, h * q, 0, 0, 990, 890);
+      (s.merker ?? []).forEach((m, i) => { const e = marks[i]; show(e, t >= m.t && t < (m.to ?? s.to)); const a = m.t <= 0 ? 1 : out(p(t, m.t, 0.22)), pad = m.pad ?? 8; e.style.left = `${(m.r[0] - pad - x) * z}px`; e.style.top = `${(m.r[1] - pad - y) * z}px`; e.style.width = `${(m.r[2] + pad * 2) * z}px`; e.style.height = `${(m.r[3] + pad * 2) * z}px`; e.style.transform = `scale(${lerp(1.35, 1, a)})`; e.style.opacity = a; });
+      const cu = s.peker ?? []; show(c, cu.length && t >= cu[0][0] - (cu[0][3] ?? 0));
+      if (cu.length) {
+        let pos = [cu[0][1], cu[0][2]];
+        for (let i = 1; i < cu.length; i++) { const [a, cx, cy, d = 0.5] = cu[i]; const e = inOut(p(t, a - d, d)); pos = [lerp(pos[0], cx, e), lerp(pos[1], cy, e)]; if (e < 1) break; }
+        const press = (s.klikk ?? []).some((n) => t > n - 0.03 && t < n + 0.1); c.style.transform = `translate(${(pos[0] - x) * z - 12}px,${(pos[1] - y) * z - 6}px) scale(${press ? 0.84 : 1})`;
+      }
+      const inn = s.inn === 0 ? 1 : out(p(t, s.from, 0.34)), ut = s.ut === 0 ? 0 : inOut(p(t, s.to - 0.2, 0.2));
+      let bump = 0; (s.tag ?? []).forEach(([a], i) => { const f = p(t, a - 0.06, 0.3); if (i && f > 0 && f < 1) bump = Math.sin(f * Math.PI); });
+      card.style.transform = `translateY(${lerp(260, 0, inn) - ut * 160}px) scale(${lerp(0.72, 1, inn) - bump * 0.035 - ut * 0.2})`; card.style.opacity = Math.min(1, inn * 2) * (1 - ut);
+      const tg = s.tag ? s.tag[last(s.tag, t)][1] : null; show(tag, !!tg);
+      if (tg) { tag.textContent = tg === "client" ? "Your client’s side" : tg === "you" ? "Your side" : tg; tag.style.background = tg === "client" ? "var(--note)" : "#fff"; tag.style.transform = `translateY(${lerp(-60, 0, inn)}px) rotate(-2deg) scale(${1 + bump * 0.14})`; tag.style.opacity = p(t, s.from + 0.12, 0.12) * (1 - ut); if (s.inn === 0) tag.style.opacity = 1 - ut; }
+      show(kl, !!s.klokke); if (s.klokke) { kl.textContent = `${clamp(t - s.klokke[0], 0, s.klokke[1] - s.klokke[0]).toFixed(1)} s`; kl.style.opacity = 1 - ut; }
+    };
+  },
+  slutt(s, root) {
+    const lo = el("logo abs", `<span class="mark">${MARK()}</span>Pintrail`), u = el("url abs", "pintrail.io"), f = el("fin abs", s.fin ?? "No credit card needed"); root.append(lo, u, f);
+    return (t) => { const a = out(p(t, s.from + 0.05, 0.4)), b = p(t, s.url, 0.34); lo.style.transform = `translateY(${(1 - a) * 90}px) scale(${lerp(0.8, 1, a)})`; lo.style.opacity = a; u.style.transform = `translate(-50%,0) scale(${b <= 0 ? 0 : lerp(0.6, 1, out(b)) + Math.sin(b * Math.PI) * 0.08})`; f.style.opacity = p(t, s.url + 0.3, 0.2); };
+  },
+};
+
+window.setup = async (data) => {
+  D = data; await document.fonts.load('800 84px "Bricolage Grotesque"'); await document.fonts.ready;
+  await Promise.all(Object.entries(D.images).map(([k, { src, w }]) => new Promise((r, j) => { const i = new Image(); i.onload = () => { i.cssW = w; IMG[k] = i; r(); }; i.onerror = () => j(new Error("Mangler " + src)); i.src = src; })));
+  views = D.scenes.map((s) => { const root = el("scene"); document.getElementById("scenes").append(root); const draw = TYPES[s.type](s, root); return { s, root, draw }; });
+  // Underteksten krympes til den får plass, likt for hele bildet.
+  const cap = document.getElementById("cap");
+  caps = D.captions.map((c) => { let size = c.hook ? 80 : 86; const lines = [[]]; c.words.forEach((w) => { lines.at(-1).push(w); if (w.br) lines.push([]); }); c.lines = lines.filter((l) => l.length); draw(c, -1); const fits = () => { cap.style.fontSize = `${size}px`; return Math.max(...[...cap.children].map((d) => d.scrollWidth), 0) <= 950 && [...cap.children].reduce((a, d) => a + d.offsetHeight + 6, 0) <= 262; }; while (!fits() && size > 40) size -= 2; c.size = size; return c; });
+  return caps.map((c) => c.size);
+};
+function draw(c, now) { let n = 0; document.getElementById("cap").innerHTML = c.lines.map((l) => `<div>${l.map((w) => `<span class="${n++ === now ? "now" : ""}">${w.text}</span>`).join("")}</div>`).join(""); }
+
+window.render = (t) => {
+  views.forEach(({ s, root, draw }) => { const on = t >= s.from && t < s.to; show(root, on); if (on) { draw(t); const f = s.type === "skjerm" || s.type === "lenke" || s.type === "slutt" || s.suck ? 1 : 1 - p(t, s.to - 0.12, 0.12); root.style.opacity = s.from <= 0 ? f : f * Math.min(1, p(t, s.from, 0.1) + 0.001); } });
+  // Bakgrunn: blått åpner seg som en sirkel, svart lukker den igjen.
+  const b = document.getElementById("blue"); let r = 0; D.bg.forEach(([at, blue]) => { const k = inOut(p(t, at - 0.12, 0.36)); r = lerp(r, blue ? 1500 : 0, at <= 0 ? 1 : k); });
+  show(b, r > 0); b.style.clipPath = `circle(${r}px at 540px 930px)`;
+  let g = 0; caps.forEach((c, i) => { if (i && t >= c.words[0].t - 0.06) g = i; });
+  const c = caps[g], cap = document.getElementById("cap"); let now = -1; c.words.forEach((w, i) => { if (t >= w.t - 0.03) now = i; });
+  cap.style.fontSize = `${c.size}px`; draw(c, now); cap.style.transform = `scale(${g ? lerp(0.9, 1, out(p(t, c.words[0].t - 0.06, 0.16))) : 1})`;
+};
+</script>
+</body>
+</html>

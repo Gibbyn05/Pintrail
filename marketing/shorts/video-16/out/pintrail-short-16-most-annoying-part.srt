@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:03,326
+I built a tool for the most annoying part of web design
+
+2
+00:00:03,346 --> 00:00:04,372
+Not the code.
+
+3
+00:00:04,392 --> 00:00:05,439
+Not the design.
+
+4
+00:00:05,459 --> 00:00:06,932
+The feedback.
+
+5
+00:00:06,952 --> 00:00:08,218
+You paste in the website.
+
+6
+00:00:08,238 --> 00:00:09,530
+Your client gets a link.
+
+7
+00:00:09,550 --> 00:00:11,730
+They click, and type what to change.
+
+8
+00:00:11,750 --> 00:00:13,615
+You fix it, and mark it fixed.
+
+9
+00:00:13,635 --> 00:00:14,737
+It’s called Pintrail.
+
+10
+00:00:14,757 --> 00:00:17,179
+Try it free on one project.

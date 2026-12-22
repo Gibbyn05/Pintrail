@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:02,068
+“I never approved that.”
+
+2
+00:00:02,088 --> 00:00:03,765
+Okay. Here’s the receipt.
+
+3
+00:00:03,785 --> 00:00:04,545
+Your name.
+
+4
+00:00:04,565 --> 00:00:05,758
+The date and time.
+
+5
+00:00:05,778 --> 00:00:06,538
+The round.
+
+6
+00:00:06,558 --> 00:00:08,409
+Even the device you used.
+
+7
+00:00:08,429 --> 00:00:10,675
+One PDF for every approval.
+
+8
+00:00:10,695 --> 00:00:13,193
+So nobody has to remember who said what.
+
+9
+00:00:13,213 --> 00:00:14,210
+It’s called Pintrail.
+
+10
+00:00:14,230 --> 00:00:17,223
+Take a look at pintrail.io

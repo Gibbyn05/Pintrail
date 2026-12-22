@@ -1,0 +1,43 @@
+1
+00:00:00,000 --> 00:00:02,823
+POV: “Can you make it pop?”
+
+2
+00:00:02,843 --> 00:00:03,925
+Make what pop?
+
+3
+00:00:03,945 --> 00:00:04,767
+The headline?
+
+4
+00:00:04,787 --> 00:00:05,561
+The photo?
+
+5
+00:00:05,581 --> 00:00:06,993
+The whole internet?
+
+6
+00:00:07,013 --> 00:00:08,182
+Send a link instead.
+
+7
+00:00:08,202 --> 00:00:10,023
+Now they have to click the thing they mean.
+
+8
+00:00:10,043 --> 00:00:11,477
+“Make this button bigger.”
+
+9
+00:00:11,497 --> 00:00:13,026
+That, I can fix.
+
+10
+00:00:13,046 --> 00:00:14,052
+It’s called Pintrail.
+
+11
+00:00:14,072 --> 00:00:16,489
+Try it free on one project.

@@ -1,0 +1,43 @@
+1
+00:00:00,000 --> 00:00:02,957
+From “looks good” to approved in writing
+
+2
+00:00:02,977 --> 00:00:04,198
+“Looks good” is nice.
+
+3
+00:00:04,218 --> 00:00:05,489
+But approved by who?
+
+4
+00:00:05,509 --> 00:00:06,648
+And when?
+
+5
+00:00:06,668 --> 00:00:07,875
+Your client checks the box,
+
+6
+00:00:07,895 --> 00:00:09,157
+and presses approve.
+
+7
+00:00:09,177 --> 00:00:10,997
+The name, the time and the round
+
+8
+00:00:11,017 --> 00:00:12,036
+get saved.
+
+9
+00:00:12,056 --> 00:00:13,369
+And you get a receipt.
+
+10
+00:00:13,389 --> 00:00:14,343
+It’s called Pintrail.
+
+11
+00:00:14,363 --> 00:00:17,269
+Take a look at pintrail.io

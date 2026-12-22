@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:01,620
+The client wants round three.
+
+2
+00:00:01,640 --> 00:00:02,598
+Here’s what I do.
+
+3
+00:00:02,618 --> 00:00:03,859
+I press one button.
+
+4
+00:00:03,879 --> 00:00:06,823
+Pintrail tells me it’s past the two rounds we agreed on.
+
+5
+00:00:06,843 --> 00:00:08,347
+And marks it as extra work.
+
+6
+00:00:08,367 --> 00:00:10,579
+Every new comment lands in that round.
+
+7
+00:00:10,599 --> 00:00:12,674
+So I know exactly what to bill for.
+
+8
+00:00:12,694 --> 00:00:15,039
+Try it free on one project.

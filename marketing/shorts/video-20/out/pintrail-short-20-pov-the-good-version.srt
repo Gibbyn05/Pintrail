@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:03,069
+POV: Your client sends feedback like this.
+
+2
+00:00:03,089 --> 00:00:04,790
+One link. One list.
+
+3
+00:00:04,810 --> 00:00:06,133
+Change the headline. Done.
+
+4
+00:00:06,153 --> 00:00:07,562
+Swap this photo. Done.
+
+5
+00:00:07,582 --> 00:00:10,016
+Make this button bigger. Done.
+
+6
+00:00:10,036 --> 00:00:11,306
+That’s all of it.
+
+7
+00:00:11,326 --> 00:00:12,311
+It’s called Pintrail.
+
+8
+00:00:12,331 --> 00:00:14,764
+Try it free on one project.
