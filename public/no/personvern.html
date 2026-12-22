@@ -35,7 +35,7 @@
 
   <main id="innhold" class="legal">
     <div class="wrap legal__wrap">
-      <p class="eyebrow">Sist oppdatert 14. desember 2026</p>
+      <p class="eyebrow">Sist oppdatert 22. desember 2026</p>
       <h1>Personvern og informasjonskapsler</h1>
       <p class="legal__lede">Her står det hvilke opplysninger Pintrail behandler, hvorfor, hvor lenge de lagres, hvem som hjelper oss med det, og hvilke rettigheter du har.</p>
 
@@ -70,6 +70,7 @@
               <tr><td>Godkjenninger</td><td>Navn, tidspunkt, IP-adresse og nettleser</td><td>Dokumentere at nettsiden er godkjent (kvittering i PDF)</td><td>Berettiget interesse i å kunne vise hva som ble godkjent (art. 6 nr. 1 f)</td></tr>
               <tr><td>E-postvarsler</td><td>E-postadresse, navn og prosjektnavn</td><td>Sende invitasjon, påminnelser og beskjed om nye kommentarer og godkjenninger</td><td>Avtale (art. 6 nr. 1 b)</td></tr>
               <tr><td>Venteliste</td><td>E-post, om du jobber alene eller i byrå, og hvilken plattform du bruker</td><td>Gi deg beskjed når Pintrail åpner. Påmeldingen sendes som en e-post til oss og lagres ikke i Pintrail.</td><td>Samtykke (art. 6 nr. 1 a). Du kan trekke det når som helst.</td></tr>
+              <tr><td>Prompt Optimizer</td><td>Teksten du skriver inn, og en hashet versjon av IP-adressen din</td><td>Omskrive prompten med KI, og begrense gratis bruk til 7 prompter i uken. Pintrail lagrer ikke teksten.</td><td>Berettiget interesse i å tilby verktøyet og stoppe misbruk (art. 6 nr. 1 f)</td></tr>
               <tr><td>Drift og sikkerhet</td><td>IP-adresse, tidspunkt og hvilken side som ble åpnet, i serverlogger</td><td>Holde tjenesten stabil og stoppe misbruk</td><td>Berettiget interesse (art. 6 nr. 1 f)</td></tr>
             </tbody>
           </table>
@@ -83,6 +84,7 @@
           <li><strong>Konto:</strong> Til du ber oss slette den. Da slettes også alle prosjektene dine.</li>
           <li><strong>Prosjekter:</strong> Til webdesigneren sletter prosjektet. Da slettes innhold, filer, kommentarer, skjermbilder og godkjenninger. Et arkivert prosjekt beholdes til det slettes.</li>
           <li><strong>Venteliste:</strong> Til Pintrail åpner og du har fått beskjed, eller til du ber om å bli fjernet.</li>
+          <li><strong>Prompt Optimizer:</strong> Den hashede IP-adressen utløper etter 7 dager og slettes neste gang noen bruker verktøyet.</li>
           <li><strong>Serverlogger:</strong> Slettes automatisk etter maks. 30 dager.</li>
         </ul>
       </section>
@@ -92,10 +94,11 @@
         <p>Disse behandler opplysninger på våre vegne, etter databehandleravtalene i vilkårene sine:</p>
         <ul>
           <li><strong>Supabase</strong> – database, fillagring og innlogging.</li>
-          <li><strong>Vercel</strong> – drift av nettsiden og appen.</li>
+          <li><strong>Vercel</strong> – drift av nettsiden og appen. I Prompt Optimizer sjekker Vercel BotID også signaler fra nettleseren for å stoppe roboter.</li>
+          <li><strong>OpenAI</strong> – omskriver teksten du sender inn i Prompt Optimizer, via Vercel AI Gateway.</li>
           <li><strong>Resend</strong> – utsending av e-post (EU-region, Irland).</li>
         </ul>
-        <p>Supabase, Vercel og Resend er amerikanske selskaper, og noen opplysninger kan behandles i USA. Overføringen skjer på grunnlag av EU–US Data Privacy Framework eller EUs standard personvernbestemmelser (SCC).</p>
+        <p>Supabase, Vercel, Resend og OpenAI er amerikanske selskaper, og noen opplysninger kan behandles i USA. Overføringen skjer på grunnlag av EU–US Data Privacy Framework eller EUs standard personvernbestemmelser (SCC).</p>
         <p>Nettsiden henter også skrifttyper fra Google Fonts. Da sendes IP-adressen din til Google, men det settes ingen informasjonskapsler.</p>
       </section>
 

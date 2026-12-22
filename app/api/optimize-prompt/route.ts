@@ -1,4 +1,6 @@
 import { spawn } from "node:child_process";
+import { checkBotId } from "botid/server";
+import { returnPrompt, takePrompt, WEEKLY_PROMPTS } from "@/lib/promptQuota";
 import {
   localRewrite,
   instructions,
@@ -8,27 +10,6 @@ import {
 } from "@/lib/promptOptimizer";
 
 export const maxDuration = 45;
-
-// Bound bursts per running instance. Set a project budget at the gateway as well.
-const counts = new Map<string, number>();
-let minute = 0;
-let total = 0;
-function limited(request: Request) {
-  const window = Math.floor(Date.now() / 60000);
-  if (minute !== window) {
-    counts.clear();
-    total = 0;
-    minute = window;
-  }
-  const key = process.env.VERCEL
-    ? request.headers.get("x-vercel-forwarded-for") || "unknown"
-    : "local";
-  const n = counts.get(key) ?? 0;
-  if (n >= 8 || total >= 45) return true;
-  counts.set(key, n + 1);
-  total++;
-  return false;
-}
 
 function onDevice(message: string, signal: AbortSignal) {
   return new Promise<string>((resolve, reject) => {
@@ -81,8 +62,48 @@ export async function POST(request: Request) {
     !Object.hasOwn(targets, data.model)
   )
     return reply("Select a model and enter up to 5,000 characters.", 400);
-  if (limited(request))
-    return reply("Too many requests. Try again in a minute.", 429);
+  // Local development uses the on-device model, which has no cost to protect.
+  let use: { id: string; left: number } | undefined;
+  if (process.env.NODE_ENV !== "development") {
+    try {
+      if ((await checkBotId()).isBot)
+        return reply(
+          "We could not confirm that this request came from a person. Reload the page and try again.",
+          403,
+        );
+      const ip = request.headers
+        .get("x-vercel-forwarded-for")
+        ?.split(",")[0]
+        .trim();
+      if (!ip) return reply("Invalid request.", 403);
+      const quota = await takePrompt(ip);
+      if (quota.status === "weekly")
+        return reply(
+          `You have used your ${WEEKLY_PROMPTS} free prompts this week. Your next one is available ${new Date(
+            quota.next,
+          ).toLocaleDateString("en-US", {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            timeZone: "UTC",
+          })}.`,
+          429,
+        );
+      if (quota.status === "busy")
+        return reply(
+          "The optimizer has reached its daily limit. Try again tomorrow.",
+          429,
+        );
+      use = quota;
+    } catch (error) {
+      // Never call the paid model when the limits cannot be checked.
+      console.error("optimize-prompt limits:", error);
+      return reply(
+        "The optimization service is unavailable. Try again later.",
+        503,
+      );
+    }
+  }
   const target = data.model as Target;
   const system = instructions(target);
   const message = rewriteRequest(draft);
@@ -114,11 +135,14 @@ export async function POST(request: Request) {
           }),
         },
       );
-      if (!response.ok)
+      if (!response.ok) {
+        // Nothing was generated, so the visitor keeps this prompt.
+        if (use) await returnPrompt(use.id);
         return reply(
           "The optimization service is unavailable. Try again later.",
           503,
         );
+      }
       const choice = (await response.json()).choices?.[0];
       if (choice?.finish_reason === "stop")
         result = choice.message.content.trim();
@@ -135,7 +159,7 @@ export async function POST(request: Request) {
         422,
       );
     return Response.json(
-      { prompt: result },
+      { prompt: result, left: use?.left },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {

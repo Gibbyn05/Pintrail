@@ -413,11 +413,12 @@ export function resourcePage(page, signoff) {
       <textarea id="draft" required maxlength="5000" rows="7" placeholder="What would you like the model to do?" aria-describedby="privacy"></textarea>
       <div class="editor-foot"><span id="length">0 / 5,000</span><button id="optimize" class="btn btn--dark" disabled>Optimize prompt</button></div>
     </form>
-    <p id="privacy">Your choice tells us which model to write for. Online, we send your draft to OpenAI via Vercel AI Gateway when you press Optimize. Leave out secrets and client data.</p>
+    <p id="privacy">Your choice tells us which model to write for. Online, we send your draft to OpenAI via Vercel AI Gateway when you press Optimize. Leave out secrets and client data. You get 7 free prompts per week. <a href="/privacy">Privacy</a></p>
     <noscript>Enable JavaScript to optimize a prompt.</noscript>
     <div id="feedback" role="status"></div>
     <section id="optimized" hidden><div class="editor-head"><h2>Optimized prompt</h2><button type="button" id="copy-result" class="btn btn--dark">Copy prompt</button></div>
     <div id="result" tabindex="-1"></div></section>
+    <script src="/optimizer-guard.js" defer></script>
     <script src="/optimizer.js" defer></script>`;
   if (page.custom) return intro + page.custom;
   if (page.slug === "templates") return intro + cards(templates);

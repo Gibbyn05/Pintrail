@@ -11,3 +11,8 @@ supabase/.temp
 supabase/.branches
 public/review.js
 public/pdfjs
+public/optimizer-guard.js
+# Kontaktliste med navn og e-postadresser. Repoet er offentlig, så den skal aldri committes.
+marketing/outreach/
+# Mellomfiler fra videorendring
+marketing/shorts/**/out/.*

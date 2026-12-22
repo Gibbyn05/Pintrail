@@ -52,7 +52,11 @@
       }
       result.textContent = data.prompt;
       panel.hidden = false;
-      feedback.textContent = "Your prompt is ready.";
+      feedback.textContent =
+        "Your prompt is ready." +
+        (Number.isInteger(data.left)
+          ? ` You have ${data.left} of 7 left this week.`
+          : "");
       copy.textContent = "Copy prompt";
       panel.scrollIntoView({ block: "nearest" });
     } catch {

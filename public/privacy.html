@@ -35,7 +35,7 @@
 
   <main id="innhold" class="legal">
     <div class="wrap legal__wrap">
-      <p class="eyebrow">Last updated 14 December 2026</p>
+      <p class="eyebrow">Last updated 22 December 2026</p>
       <h1>Privacy and cookies</h1>
       <p class="legal__lede">This page explains what data Pintrail processes, why, how long it is kept, who helps us with it, and what rights you have. If this translation and the <a href="/no/personvern">Norwegian version</a> differ, the Norwegian version applies.</p>
 
@@ -70,6 +70,7 @@
               <tr><td>Approvals</td><td>Name, time, IP address and browser</td><td>Documenting that the website was approved (PDF receipt)</td><td>Legitimate interest in being able to show what was approved (Art. 6(1)(f))</td></tr>
               <tr><td>Email notifications</td><td>Email address, name and project name</td><td>Sending invitations, reminders and notices about new comments and approvals</td><td>Contract (Art. 6(1)(b))</td></tr>
               <tr><td>Waitlist</td><td>Email, whether you work alone or in an agency, and which platform you use</td><td>Letting you know when Pintrail opens. The sign-up is sent to us as an email and isn't stored in Pintrail.</td><td>Consent (Art. 6(1)(a)). You can withdraw it at any time.</td></tr>
+              <tr><td>Prompt Optimizer</td><td>The text you enter, and a hashed version of your IP address</td><td>Rewriting your prompt with AI, and limiting free use to 7 prompts per week. Pintrail doesn't store the text.</td><td>Legitimate interest in offering the tool and stopping abuse (Art. 6(1)(f))</td></tr>
               <tr><td>Operations and security</td><td>IP address, time and which page was opened, in server logs</td><td>Keeping the service stable and stopping abuse</td><td>Legitimate interest (Art. 6(1)(f))</td></tr>
             </tbody>
           </table>
@@ -83,6 +84,7 @@
           <li><strong>Account:</strong> Until you ask us to delete it. All your projects are deleted with it.</li>
           <li><strong>Projects:</strong> Until the web designer deletes the project. Content, files, comments, screenshots and approvals are then deleted. An archived project is kept until it is deleted.</li>
           <li><strong>Waitlist:</strong> Until Pintrail opens and you've been notified, or until you ask to be removed.</li>
+          <li><strong>Prompt Optimizer:</strong> The hashed IP address expires after 7 days and is deleted the next time someone uses the tool.</li>
           <li><strong>Server logs:</strong> Deleted automatically after 30 days at most.</li>
         </ul>
       </section>
@@ -92,10 +94,11 @@
         <p>These process data on our behalf, under the data processing agreements in their terms:</p>
         <ul>
           <li><strong>Supabase</strong> – database, file storage and login.</li>
-          <li><strong>Vercel</strong> – hosting of the website and the app.</li>
+          <li><strong>Vercel</strong> – hosting of the website and the app. In the Prompt Optimizer, Vercel BotID also checks browser signals to stop bots.</li>
+          <li><strong>OpenAI</strong> – rewrites the text you submit in the Prompt Optimizer, through Vercel AI Gateway.</li>
           <li><strong>Resend</strong> – sending email (EU region, Ireland).</li>
         </ul>
-        <p>Supabase, Vercel and Resend are American companies, and some data may be processed in the USA. The transfer is based on the EU–US Data Privacy Framework or the EU Standard Contractual Clauses (SCC).</p>
+        <p>Supabase, Vercel, Resend and OpenAI are American companies, and some data may be processed in the USA. The transfer is based on the EU–US Data Privacy Framework or the EU Standard Contractual Clauses (SCC).</p>
         <p>The website also loads fonts from Google Fonts. Your IP address is then sent to Google, but no cookies are set.</p>
       </section>
 
