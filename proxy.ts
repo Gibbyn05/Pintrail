@@ -9,7 +9,7 @@ export async function proxy(request: NextRequest) {
   const viewer = host(process.env.VIEWER_URL);
   const app = host(process.env.NEXT_PUBLIC_APP_URL);
   if (viewer && app && viewer !== app && reqHost(request) === viewer) {
-    if (path.startsWith("/v/")) return NextResponse.next();
+    if (path.startsWith("/v/") || path === "/sunrise-bakery" || path === "/sunrise-bakery/" || path === "/p.js") return NextResponse.next();
     // Adresser sidens egne skript har laget (søk, skjema): tilbake inn i visningen av prosjektet.
     const t = request.cookies.get("pt_view")?.value;
     if (t && /^[a-z0-9]{6,64}$/i.test(t)) {

@@ -152,7 +152,8 @@ const STR = {
 
   const script = document.currentScript as HTMLScriptElement | null;
   const key = script?.dataset.project || "";
-  if (!script || !key) return;
+  const demo = script?.hasAttribute("data-demo") === true;
+  if (!script || (!key && !demo)) return;
   const API = new URL(script.src).origin;
   const STORE = `pintrail:${key}`;
 
@@ -163,7 +164,7 @@ const STR = {
 
   // ---------- Token fra lenken ----------
   const url = new URL(location.href);
-  const fromUrl = proxy ? null : url.searchParams.get("pintrail");
+  const fromUrl = demo || proxy ? null : url.searchParams.get("pintrail");
   const focusId = url.searchParams.get("pintrail_note");
   if (fromUrl || focusId || url.searchParams.has("pintrail_frame")) {
     if (fromUrl) try { localStorage.setItem(STORE, fromUrl); } catch { /* privat modus */ }
@@ -172,9 +173,9 @@ const STR = {
     url.searchParams.delete("pintrail_frame");
     history.replaceState(history.state, "", url.toString());
   }
-  let token = proxy ? script.dataset.token || null : fromUrl;
-  if (!token) try { token = localStorage.getItem(STORE); } catch { token = null; }
-  if (!token) return; // vanlige besøkende ser ingenting
+  let token = demo ? null : proxy ? script.dataset.token || null : fromUrl;
+  if (!demo && !token) try { token = localStorage.getItem(STORE); } catch { token = null; }
+  if (!demo && !token) return; // vanlige besøkende ser ingenting
 
   // Stien på kundens nettsted (i visningen: uten /v/<token>-prefikset).
   const pagePath = () => {
@@ -196,6 +197,7 @@ const STR = {
 
   // ---------- API ----------
   async function api<T>(path: string, body?: Record<string, unknown>): Promise<T> {
+    if (demo) throw new Error("Demo sessions cannot access the API");
     const res = await fetch(API + path, body
       ? { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ token, key, ...body }) }
       : { method: "GET" });
@@ -205,6 +207,10 @@ const STR = {
   }
 
   const start = () => {
+    if (demo) {
+      boot({ role: "client", me: "", studio: "Pintrail", logo: null, lang: "en", round: 1, roundsIncluded: 1, comments: [] });
+      return;
+    }
     api<Session>(`/api/embed/session?token=${encodeURIComponent(token!)}&key=${encodeURIComponent(key)}`)
       .then(boot)
       .catch((e: { status?: number }) => {
@@ -212,11 +218,11 @@ const STR = {
       });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
-  else start();
+  else queueMicrotask(start);
 
   // ---------- Panelet ----------
   function boot(session: Session) {
-    const L = STR[session.lang] ?? STR.nb;
+    const L = demo ? { ...STR.en, save: "Add comment" } : STR[session.lang] ?? STR.nb;
     let notes = session.comments;
     let placed: Placed[] = [];
     let adding = false;
@@ -225,11 +231,11 @@ const STR = {
     let tab: "open" | "resolved" = "open";
     let query = "";
     let expandedId: string | null = null;
-    let minimized = sessionStorage.getItem(STORE + ":min") === "1";
+    let minimized = !demo && sessionStorage.getItem(STORE + ":min") === "1";
     let editor: { el: Element; x: number; y: number; cx: number; cy: number } | null = null;
     const NAME = "pintrail:name";
-    let myName = "";
-    try { myName = localStorage.getItem(NAME) || ""; } catch { /* privat modus */ }
+    let myName = demo ? "Guest" : "";
+    if (!demo) try { myName = localStorage.getItem(NAME) || ""; } catch { /* privat modus */ }
 
     const host = document.createElement("pintrail-panel");
     host.setAttribute("data-pintrail", "");
@@ -352,10 +358,10 @@ const STR = {
           try {
             if (act === "status") {
               const status = (b.dataset.to as Note["status"]) || (n.status === "resolved" ? "open" : "resolved");
-              await api("/api/embed/comments", { op: "status", id: n.id, status });
+              if (!demo) await api("/api/embed/comments", { op: "status", id: n.id, status });
               n.status = status;
             } else if (act === "delete") {
-              await api("/api/embed/comments", { op: "delete", id: n.id });
+              if (!demo) await api("/api/embed/comments", { op: "delete", id: n.id });
               notes = notes.filter((x) => x.id !== n.id);
               if (openId === n.id) openId = null;
             }
@@ -373,8 +379,8 @@ const STR = {
       pop.hidden = false;
       pop.className = "pop note editor";
       const askName = session.role === "client";
-      pop.innerHTML = `<form>
-        ${askName ? `<label class="name"><span>${L.name}</span><input id="pt-name" maxlength="80" autocomplete="name" placeholder="${L.namePh}" value="${esc(myName)}" required></label>` : ""}
+      pop.innerHTML = `<form${demo ? ' autocomplete="off"' : ""}>
+        ${askName ? `<label class="name"><span>${L.name}</span><input id="pt-name" maxlength="80" autocomplete="${demo ? "off" : "name"}" placeholder="${L.namePh}" value="${esc(myName)}" required></label>` : ""}
         <label class="sr" for="pt-body">${L.placeholder}</label>
         <textarea id="pt-body" rows="3" maxlength="2000" placeholder="${L.placeholder}" required></textarea>
         <fieldset><legend>${L.importance}</legend>
@@ -396,7 +402,7 @@ const STR = {
         const body = ta.value.trim();
         const name = nameIn ? nameIn.value.trim() : "";
         if (!body || !editor || (nameIn && !name)) return;
-        if (nameIn) { myName = name; try { localStorage.setItem(NAME, name); } catch { /* */ } }
+        if (nameIn) { myName = name; if (!demo) try { localStorage.setItem(NAME, name); } catch { /* */ } }
         const prio = (form.querySelector("input[name=prio]:checked") as HTMLInputElement).value as Priority;
         const btn = form.querySelector("button[type=submit]") as HTMLButtonElement;
         btn.disabled = true;
@@ -404,20 +410,19 @@ const STR = {
         const ed = editor;
         try {
           const anchor = describe(ed.el);
-          const screenshot = await capture(ed.el, ed.cx, ed.cy).catch(() => null);
-          const { comment } = await api<{ comment: Note }>("/api/embed/comments", {
-            op: "create",
-            body,
-            author_name: name || undefined,
-            priority: prio,
-            page_url: cleanHref(),
-            ...anchor,
-            x_pct: ed.x,
-            y_pct: ed.y,
-            viewport_w: innerWidth,
-            device: device(),
-            screenshot,
-          });
+          const fields = {
+            body, priority: prio, ...anchor,
+            x_pct: ed.x, y_pct: ed.y, viewport_w: innerWidth, device: device(),
+          };
+          const comment: Note = demo
+            ? {
+                ...fields, id: crypto.randomUUID(), round: session.round, author_role: "client",
+                author_name: name, status: "open", page_path: pagePath(), created_at: new Date().toISOString(),
+              }
+            : (await api<{ comment: Note }>("/api/embed/comments", {
+                ...fields, op: "create", author_name: name || undefined, page_url: cleanHref(),
+                screenshot: await capture(ed.el, ed.cx, ed.cy).catch(() => null),
+              })).comment;
           notes.push(comment);
           editor = null;
           openId = comment.id;
@@ -432,6 +437,7 @@ const STR = {
 
     // ---------- Listen til venstre ----------
     const back = session.role === "client" ? `${API}/k/${token}` : `${API}/dashboard`;
+    const backLink = demo ? "" : `<a class="link" href="${back}" target="_blank" rel="noopener">${session.role === "client" ? L.portal : L.dashboard}</a>`;
     side.innerHTML = `<div class="shead">
         <span class="brand">${session.logo ? `<img src="${esc(session.logo)}" alt="${esc(session.studio)}">` : `<b>${esc(session.studio || "Pintrail")}</b>`}</span>
         ${docked ? "" : `<button class="x" data-close aria-label="${L.hideSide}">×</button>`}
@@ -440,7 +446,7 @@ const STR = {
         <span class="sr">${L.search}</span><input type="search" placeholder="${L.search}"></label>
       <div class="tabs" role="tablist"><button role="tab" data-tab="open"></button><button role="tab" data-tab="resolved"></button></div>
       <div class="items"></div>
-      <div class="sfoot"><a class="link" href="${back}" target="_blank" rel="noopener">${session.role === "client" ? L.portal : L.dashboard}</a></div>`;
+      <div class="sfoot">${backLink}</div>`;
     const items = side.querySelector(".items") as HTMLElement;
     side.querySelector("[data-close]")?.addEventListener("click", () => { sideOpen = false; draw(); });
     side.querySelector("input")!.addEventListener("input", (e) => { query = (e.target as HTMLInputElement).value.trim().toLowerCase(); renderSide(); });
@@ -550,7 +556,7 @@ const STR = {
       if (minimized) {
         bar.className = "bar mini";
         bar.innerHTML = `<button class="fab" aria-label="${L.show}">${PIN_SVG}<span>${openOnPage()}</span></button>`;
-        bar.querySelector("button")!.addEventListener("click", () => { minimized = false; sessionStorage.removeItem(STORE + ":min"); draw(); });
+        bar.querySelector("button")!.addEventListener("click", () => { minimized = false; if (!demo) sessionStorage.removeItem(STORE + ":min"); draw(); });
         return;
       }
       bar.className = "bar";
@@ -558,7 +564,7 @@ const STR = {
         <span class="brand">${session.logo ? `<img src="${esc(session.logo)}" alt="${esc(session.studio)}">` : `<b>${esc(session.studio || "Pintrail")}</b>`}</span>
         <button class="count" aria-expanded="${sideOpen}">${L.notes(openOnPage())}</button>
         <button class="btn${adding ? " on" : ""}" data-add aria-pressed="${adding}">${adding ? L.adding : L.add}</button>
-        <a class="link" href="${back}" target="_blank" rel="noopener">${session.role === "client" ? L.portal : L.dashboard}</a>
+        ${backLink}
         <button class="x" data-min aria-label="${L.hide}">–</button>`;
       bar.querySelector("[data-add]")!.addEventListener("click", () => setAdding(!adding));
       bar.querySelector(".count")!.addEventListener("click", () => { sideOpen = !sideOpen; draw(); });
@@ -566,7 +572,7 @@ const STR = {
         minimized = true;
         sideOpen = false;
         setAdding(false);
-        sessionStorage.setItem(STORE + ":min", "1");
+        if (!demo) sessionStorage.setItem(STORE + ":min", "1");
         draw();
       });
     }
