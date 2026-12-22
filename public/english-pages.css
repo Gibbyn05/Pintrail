@@ -58,8 +58,9 @@
 #utility #details input:user-invalid { outline:2px solid #a42200 }
 #utility .actions { margin-top:24px; display:flex; flex-wrap:wrap; gap:10px }
 #utility button:disabled { opacity:.5 }
-#utility .desk { position:sticky; top:94px; max-height:calc(100vh - 114px); overflow:auto }
-@media(max-width:800px),print { #utility .desk { position:static; max-height:none; overflow:visible } }
+/* The panel grows with the document so its buttons always stay inside it. */
+#utility .desk { position:sticky; top:94px }
+@media(max-width:800px),print { #utility .desk { position:static } }
 @media print { #utility .actions { display:none } #sheet h3 { break-after:avoid } }
 #utility:not(.workspace) { max-width:700px; overflow-wrap:anywhere; margin-bottom:48px }
 #discussion label, #keep { margin-top:24px }
