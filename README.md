@@ -67,7 +67,7 @@ Kjør `node scripts/english-pages.mjs` etter endringer i `scripts/resources.mjs`
 
 Kalkulatorer, sjekklister og maler kjører i nettleseren. Bruk nettleserens utskriftsdialog for PDF.
 
-Prompt Optimizer sender utkastet til `/api/optimize-prompt` når brukeren ber om en omskriving. Valget av ChatGPT, Claude, Gemini eller Codex styrer instruksjonene for målmodellen. På Vercel brukes GPT-4.1 mini via AI Gateway med Vercel OIDC eller servervariabelen `AI_GATEWAY_API_KEY`. Sett et forbruksbudsjett hos leverandøren før publisering. Begrensningen i koden gjelder per serverinstans. Lokalt brukes Apple Foundation Models på en Mac med Apple Intelligence og Swift når Gateway-legitimasjon mangler. Resultatene kan derfor variere mellom miljøene.
+Prompt Optimizer sender utkastet til `/api/optimize-prompt` når brukeren ber om en omskriving. Valget av ChatGPT, Claude, Gemini eller Codex styrer instruksjonene for målmodellen. På Vercel brukes GPT-4.1 mini via AI Gateway med Vercel OIDC eller servervariabelen `AI_GATEWAY_API_KEY`. Sett et forbruksbudsjett hos leverandøren før publisering. Lokalt brukes Apple Foundation Models på en Mac med Apple Intelligence og Swift når Gateway-legitimasjon mangler. Resultatene kan derfor variere mellom miljøene.
 
 Hver besøkende får 7 prompter per løpende uke, og alle besøkende til sammen 200 per døgn. Grensene ligger i `lib/promptQuota.ts` og håndheves av `take_prompt` i databasen (`supabase/migrations/20261222000002_prompt_limit.sql`). Vercel BotID stopper roboter (`embed/optimizer-guard.ts` og `checkBotId`). Hvis grensene ikke kan sjekkes, kalles ikke modellen. Lokalt (`npm run dev`) er begge deler av. Test med `node scripts/test-prompt-optimizer.mjs`.
 
