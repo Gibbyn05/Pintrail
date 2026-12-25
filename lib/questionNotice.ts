@@ -4,7 +4,7 @@ import { ownerProfile, clientBase } from "@/lib/data";
 import { sendEmail } from "@/lib/email";
 import { emailList } from "@/lib/emails";
 import { ClientQuestions, ClientReminder, questionsSubject } from "@/emails/templates";
-import { t } from "@/lib/i18n";
+import { studioName, t } from "@/lib/i18n";
 import type { Project } from "@/lib/types";
 
 const MAX_TITLES = 8;
@@ -47,7 +47,7 @@ export async function mailQuestions(p: Project, newCount: number): Promise<{ sen
   if (!openItems.length) return { sent: 0, open: 0 };
   const { count: total } = await db.from("checklist_items").select("id", { count: "exact", head: true }).eq("project_id", p.id);
   const profile = await ownerProfile(p.owner_id);
-  const studio = profile.studio_name || (p.language === "en" ? "Your web designer" : "Webdesigneren din");
+  const studio = studioName(profile.studio_name, p.language);
   const url = `${clientBase(profile)}/k/${p.client_token}`;
   const fresh = Math.min(newCount, openItems.length);
   let sent = 0;

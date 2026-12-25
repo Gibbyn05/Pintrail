@@ -7,7 +7,7 @@ import { admin } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
 import { badgeText, badgeUrl } from "@/lib/badge";
 import { viewerUrl } from "@/lib/viewer";
-import { t, formatDateTime } from "@/lib/i18n";
+import { t, formatDateTime, studioName } from "@/lib/i18n";
 import { PortalChecklist } from "@/components/PortalChecklist";
 import { ApproveForm } from "@/components/ApproveForm";
 import { PinIcon } from "@/components/Logo";
@@ -46,7 +46,7 @@ export default async function ClientPortal(props: PageProps<"/k/[token]">) {
   const fileUrls = await signedUrls("content", [...list.flatMap((i) => i.files.map((f) => f.path)), ...shared.map((f) => f.path)]);
   const portalFiles: PortalFile[] = shared.map(({ path, ...f }) => ({ ...f, url: fileUrls[path] ?? null }));
   const myComments = (comments.data ?? []) as Pick<Comment, "id" | "body" | "priority" | "status" | "page_path" | "round" | "created_at">[];
-  const studio = profile.studio_name || "Webdesigneren din";
+  const studio = studioName(profile.studio_name, p.language);
 
   const isFiles = p.kind === "files";
   const en0 = p.language === "en";

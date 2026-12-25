@@ -1,9 +1,9 @@
 import "server-only";
 import { admin } from "./supabase/admin";
-import { ownerProfile } from "./data";
 import { sendEmail } from "./email";
 import { OwnerApproved } from "@/emails/templates";
-import { formatDateTime } from "./i18n";
+import { formatDateTime, t } from "./i18n";
+import { ownerMail } from "./mailLang";
 import { env } from "./env";
 import type { Approval, Project } from "./types";
 
@@ -43,21 +43,23 @@ export async function recordApproval(
   const approval = data as Approval;
 
   // Varsle selgeren
-  const { data: owner } = await admin().auth.admin.getUserById(project.owner_id);
-  const to = owner?.user?.email;
-  if (to) {
-    const profile = await ownerProfile(project.owner_id);
-    const what = approval.page_path ? `siden ${approval.page_path}` : "hele nettsiden";
+  const owner = await ownerMail(project.owner_id);
+  if (owner) {
+    const { to, lang } = owner;
+    const en = lang === "en";
+    const page = approval.page_path;
+    const what = en ? (page ? `the page ${page}` : "the whole website") : page ? `siden ${page}` : "hele nettsiden";
     await sendEmail({
       to,
-      subject: `${name} har godkjent ${what} – ${project.name}`,
+      subject: `${t(lang).mailApprovedSubject(name, what)} – ${project.name}`,
       react: OwnerApproved({
+        lang,
         name,
         what,
         project: project.name,
         round: approval.round,
         rounds: project.rounds_included,
-        when: `${formatDateTime(approval.approved_at, "nb")} (norsk tid)`,
+        when: en ? `${formatDateTime(approval.approved_at, lang, "UTC")} (UTC)` : `${formatDateTime(approval.approved_at, lang)} (norsk tid)`,
         url: `${env.appUrl()}/dashboard/projects/${project.id}/godkjenning`,
       }),
     });

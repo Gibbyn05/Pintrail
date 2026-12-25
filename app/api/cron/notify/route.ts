@@ -4,9 +4,10 @@ import { emailList } from "@/lib/emails";
 import { admin } from "@/lib/supabase/admin";
 import { ownerProfile, clientBase } from "@/lib/data";
 import { sendEmail } from "@/lib/email";
-import { ClientMessages, ClientReminder, ClientResolved, OwnerComments, OwnerMessages } from "@/emails/templates";
+import { ClientMessages, ClientReminder, ClientResolved, OwnerComments, OwnerMessages, ownerMessagesSubject } from "@/emails/templates";
 import { env } from "@/lib/env";
-import { t } from "@/lib/i18n";
+import { studioName, t } from "@/lib/i18n";
+import { ownerMail } from "@/lib/mailLang";
 import type { Project } from "@/lib/types";
 import { mailQuestions } from "@/lib/questionNotice";
 
@@ -46,19 +47,19 @@ export async function GET(req: NextRequest) {
     const { data: claimed } = await db.from("notification_batches").update({ sent_at: new Date().toISOString() }).eq("id", b.id).is("sent_at", null).select("id");
     if (!claimed?.length || !p) continue;
     const profile = await ownerProfile(p.owner_id);
-    const studio = profile.studio_name || "Webdesigneren din";
+    const studio = studioName(profile.studio_name, p.language);
 
     if (b.kind === "comments") {
-      const { data: owner } = await db.auth.admin.getUserById(p.owner_id);
-      const to = owner?.user?.email;
-      if (!to) continue;
-      const tr = t("nb"); // selgerens varsler er på norsk
+      const owner = await ownerMail(p.owner_id);
+      if (!owner) continue;
+      const { to, lang } = owner;
       const { data: rows } = await db.from("comments").select("body, priority, page_path").eq("project_id", p.id).eq("author_name", b.actor_name).order("created_at", { ascending: false }).limit(Math.min(b.count, 5));
       const latest = (rows ?? []).map((c) => ({ body: String(c.body).slice(0, 280), priority: c.priority as "low" | "medium" | "high", page: c.page_path || "/" }));
       if (await sendEmail({
         to,
-        subject: `${tr.mailCommentsSubject(b.actor_name, b.count)} – ${p.name}`,
+        subject: `${t(lang).mailCommentsSubject(b.actor_name, b.count)} – ${p.name}`,
         react: OwnerComments({
+          lang,
           actor: b.actor_name,
           count: b.count,
           project: p.name,
@@ -67,14 +68,14 @@ export async function GET(req: NextRequest) {
         }),
       })) sent++;
     } else if (b.kind === "messages") {
-      const { data: owner } = await db.auth.admin.getUserById(p.owner_id);
-      const to = owner?.user?.email;
-      if (!to) continue;
+      const owner = await ownerMail(p.owner_id);
+      if (!owner) continue;
+      const { to, lang } = owner;
       const { data: rows } = await db.from("messages").select("body").eq("project_id", p.id).eq("author_role", "client").order("created_at", { ascending: false }).limit(Math.min(b.count, 5));
       if (await sendEmail({
         to,
-        subject: `${b.count === 1 ? `Ny melding fra ${b.actor_name}` : `${b.count} nye meldinger fra ${b.actor_name}`} – ${p.name}`,
-        react: OwnerMessages({ actor: b.actor_name, count: b.count, project: p.name, url: `${app}/dashboard/projects/${p.id}/meldinger`, messages: (rows ?? []).reverse().map((m) => ({ body: String(m.body).slice(0, 1200) })) }),
+        subject: `${ownerMessagesSubject(lang, b.actor_name, b.count)} – ${p.name}`,
+        react: OwnerMessages({ lang, actor: b.actor_name, count: b.count, project: p.name, url: `${app}/dashboard/projects/${p.id}/meldinger`, messages: (rows ?? []).reverse().map((m) => ({ body: String(m.body).slice(0, 1200) })) }),
       })) sent++;
     } else if (b.kind === "replies" && p.client_email) {
       const { data: rows } = await db.from("messages").select("body").eq("project_id", p.id).eq("author_role", "owner").order("created_at", { ascending: false }).limit(Math.min(b.count, 5));
@@ -116,7 +117,7 @@ export async function GET(req: NextRequest) {
     const { count: total } = await db.from("checklist_items").select("id", { count: "exact", head: true }).eq("project_id", p.id);
     await db.from("projects").update({ last_reminder_at: new Date().toISOString() }).eq("id", p.id);
     const profile = await ownerProfile(p.owner_id);
-    const studio = profile.studio_name || "Webdesigneren din";
+    const studio = studioName(profile.studio_name, p.language);
     const tr = t(p.language);
     for (const to of emailList(p.client_email)) {
       if (await sendEmail({

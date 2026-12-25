@@ -130,7 +130,7 @@ const nb = {
   removeLogo: "Fjern logoen",
   defaultLang: "Standardspråk for nye prosjekter",
   appLang: "Språk i Pintrail",
-  appLangHint: "Gjelder det du ser i appen. Kundens språk velges per prosjekt.",
+  appLangHint: "Gjelder appen og e-postene til deg. Kundens språk velges per prosjekt.",
 
   // Prosjektoversikt
   archived: "Arkivert",
@@ -381,7 +381,7 @@ const en: UI = {
   removeLogo: "Remove the logo",
   defaultLang: "Default language for new projects",
   appLang: "Pintrail language",
-  appLangHint: "Applies to what you see in the app. The client's language is set per project.",
+  appLangHint: "Applies to the app and the emails you get. The client's language is set per project.",
 
   archived: "Archived",
   tabs: { overview: "Overview", content: "Content", comments: "Comments", approval: "Approval", settings: "Settings" },

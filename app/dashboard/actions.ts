@@ -8,7 +8,8 @@ import { admin } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email";
 import { ClientInvite } from "@/emails/templates";
 import { claimQuestionBatch, mailQuestions, pendingQuestionCount } from "@/lib/questionNotice";
-import { t } from "@/lib/i18n";
+import { studioName, t } from "@/lib/i18n";
+import { saveMailLang } from "@/lib/mailLang";
 import { env } from "@/lib/env";
 import { cleanEmails, emailList, MAX_EMAILS } from "@/lib/emails";
 import { firstBadEmail, isPlaceholderName } from "@/lib/emailCheck";
@@ -258,7 +259,7 @@ export async function sendInvite(_: FormState, f: FormData): Promise<FormState> 
     revalidatePath(`/dashboard/projects/${id}`, "layout");
   }
   const profile = await ownerProfile(p.owner_id);
-  const studio = profile.studio_name || "Webdesigneren din";
+  const studio = studioName(profile.studio_name, p.language);
   const tr = t(p.language);
   const to = emailList(email);
   const { count: questions } = await supabase.from("checklist_items").select("id", { count: "exact", head: true }).eq("project_id", id);
@@ -380,10 +381,13 @@ export async function updateProfile(_: FormState, f: FormData): Promise<FormStat
   const ws = await getWorkspace();
   const uiLang = lang(str(f, "ui_lang"));
   const tr = ui(f.has("ui_lang") ? uiLang : (await getUi()).lang);
-  const setLangCookie = async () => (await cookies()).set(UI_COOKIE, uiLang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", secure: env.appUrl().startsWith("https:") });
+  const saveUiLang = async () => {
+    (await cookies()).set(UI_COOKIE, uiLang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", secure: env.appUrl().startsWith("https:") });
+    await saveMailLang(user.id, uiLang); // e-postvarslene følger appspråket
+  };
   // Teammedlemmer endrer bare sitt eget språk. Studio, logo og domene hører til eieren.
   if (!ws.isOwner) {
-    if (f.has("ui_lang")) await setLangCookie();
+    if (f.has("ui_lang")) await saveUiLang();
     revalidatePath("/", "layout");
     return { ok: tr.saved };
   }
@@ -406,7 +410,7 @@ export async function updateProfile(_: FormState, f: FormData): Promise<FormStat
 
   const { error } = await supabase.from("profiles").update(update).eq("id", user.id);
   if (error) return { error: tr.errSaveShort };
-  if (f.has("ui_lang")) await setLangCookie();
+  if (f.has("ui_lang")) await saveUiLang();
   revalidatePath("/", "layout");
   return { ok: tr.saved };
 }

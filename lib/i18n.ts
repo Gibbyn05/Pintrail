@@ -107,13 +107,16 @@ const en: typeof nb = {
 export const dict = { nb, en };
 export const t = (lang: Lang) => dict[lang] ?? nb;
 
-export function formatDateTime(iso: string, lang: Lang) {
+export function formatDateTime(iso: string, lang: Lang, timeZone = "Europe/Oslo") {
   return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "nb-NO", {
     dateStyle: "medium",
     timeStyle: "short",
-    timeZone: "Europe/Oslo",
+    timeZone,
   }).format(new Date(iso));
 }
+
+// Navnet kunden ser på designeren, når studionavnet mangler.
+export const studioName = (name: string | null | undefined, lang: Lang) => name || (lang === "en" ? "Your web designer" : "Webdesigneren din");
 
 // Sekunder som m:ss (eller t:mm:ss), for tidspunkt i video.
 export function timecode(t: number, ms = false) {

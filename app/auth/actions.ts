@@ -1,8 +1,12 @@
 "use server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 import { getUi } from "@/lib/uiLang";
+import { saveMailLang } from "@/lib/mailLang";
+import { admin } from "@/lib/supabase/admin";
+import { UI_COOKIE } from "@/lib/ui";
 import { emailProblem } from "@/lib/emailCheck";
 
 // Versjonen av vilkårene (samme dato som «Sist oppdatert» på vilkårssiden) som lagres sammen med godkjenningen.
@@ -21,11 +25,15 @@ export async function login(_: AuthState, form: FormData): Promise<AuthState> {
   const { tr } = await getUi();
   if (!email || !password) return { error: tr.errEmailPassword };
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     if (/confirm/i.test(error.message)) return { error: tr.errNotConfirmed };
     return { error: tr.errWrongLogin };
   }
+  // Språket kan være valgt før innlogging. Uten et valg beholder vi det som er lagret.
+  const chosen = (await cookies()).get(UI_COOKIE)?.value;
+  const mailLang = chosen === "en" ? "en" : "no";
+  if (chosen && data.user.user_metadata?.lang !== mailLang) await saveMailLang(data.user.id, chosen === "en" ? "en" : "nb");
   redirect(safeNext(form.get("next")));
 }
 
@@ -49,6 +57,8 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
     options: { data: { studio_name: studio, terms_version: TERMS_VERSION, lang: lang === "en" ? "en" : "no" }, emailRedirectTo: `${env.appUrl()}/auth/confirm${invited || next.startsWith("/dashboard/kjop") ? `?next=${encodeURIComponent(next)}` : ""}` },
   });
   if (error) return { error: error.message.includes("registered") ? tr.errExists : tr.errSignup };
+  // Nye prosjekter starter på samme språk, så kundene også får e-postene på engelsk
+  if (lang === "en" && data.user) await admin().from("profiles").update({ language: "en" }).eq("id", data.user.id);
   if (!data.session) return { verifyEmail: email, next };
   redirect(next);
 }

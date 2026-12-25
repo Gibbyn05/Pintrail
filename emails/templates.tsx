@@ -103,50 +103,63 @@ function MessageBoxes({ messages }: { messages: { body: string }[] }) {
   );
 }
 
-// ---------- Til selgeren (alltid norsk) ----------
+// ---------- Til selgeren (på språket som er lagret på kontoen) ----------
 
-export function OwnerComments(p: { actor: string; count: number; project: string; url: string; comments: { body: string; priority: Prio; page: string }[] }) {
+export function OwnerComments(p: { lang: Lang; actor: string; count: number; project: string; url: string; comments: { body: string; priority: Prio; page: string }[] }) {
+  const en = p.lang === "en";
   const more = p.count - p.comments.length;
   return (
-    <Layout lang="nb" sender="Pintrail" preview={`${p.actor} har kommentert ${p.project}`} cta={{ label: "Se kommentarene", url: p.url }} footer="Du får denne e-posten fordi du eier prosjektet i Pintrail. Kommentarer samles, så du får én e-post i stedet for mange.">
-      <H>{p.count === 1 ? `${p.actor} har lagt til en kommentar` : `${p.actor} har lagt til ${p.count} kommentarer`}</H>
+    <Layout lang={p.lang} sender="Pintrail" preview={en ? `${p.actor} commented on ${p.project}` : `${p.actor} har kommentert ${p.project}`} cta={{ label: en ? "View comments" : "Se kommentarene", url: p.url }} footer={en ? "You're getting this email because you own the project in Pintrail. Comments are grouped, so you get one email instead of many." : "Du får denne e-posten fordi du eier prosjektet i Pintrail. Kommentarer samles, så du får én e-post i stedet for mange."}>
+      <H>{en ? (p.count === 1 ? `${p.actor} added a comment` : `${p.actor} added ${p.count} comments`) : p.count === 1 ? `${p.actor} har lagt til en kommentar` : `${p.actor} har lagt til ${p.count} kommentarer`}</H>
       <P muted>{p.project}</P>
       {p.comments.length > 0 && (
         <Section style={{ margin: "20px 0 0" }}>
           {p.comments.map((c, i) => (
             <Section key={i} style={{ border: `1px solid ${C.line}`, borderRadius: 8, padding: "12px 14px", margin: i ? "10px 0 0" : 0 }}>
               <Text style={{ margin: 0, fontSize: 12, color: C.muted }}>
-                <span style={{ color: PRIO_COLOR[c.priority], fontWeight: 600 }}>{PRIO.nb[c.priority]}</span> · {c.page}
+                <span style={{ color: PRIO_COLOR[c.priority], fontWeight: 600 }}>{PRIO[p.lang][c.priority]}</span> · {c.page}
               </Text>
               <Text style={{ margin: "4px 0 0", fontSize: 15, lineHeight: "22px" }}>{c.body}</Text>
             </Section>
           ))}
-          {more > 0 && <Text style={{ margin: "10px 0 0", fontSize: 13, color: C.muted }}>{`+ ${more} til`}</Text>}
+          {more > 0 && <Text style={{ margin: "10px 0 0", fontSize: 13, color: C.muted }}>{en ? `+ ${more} more` : `+ ${more} til`}</Text>}
         </Section>
       )}
     </Layout>
   );
 }
 
-export function OwnerMessages(p: { actor: string; count: number; project: string; url: string; messages: { body: string }[] }) {
+export function ownerMessagesSubject(lang: Lang, actor: string, n: number) {
+  return lang === "en"
+    ? n === 1 ? `New message from ${actor}` : `${n} new messages from ${actor}`
+    : n === 1 ? `Ny melding fra ${actor}` : `${n} nye meldinger fra ${actor}`;
+}
+
+export function OwnerMessages(p: { lang: Lang; actor: string; count: number; project: string; url: string; messages: { body: string }[] }) {
+  const en = p.lang === "en";
   const more = p.count - p.messages.length;
   return (
-    <Layout lang="nb" sender="Pintrail" preview={`${p.actor} har skrevet til deg om ${p.project}`} cta={{ label: "Svar", url: p.url }} footer="Du får denne e-posten fordi du eier prosjektet i Pintrail. Meldinger samles, så du får én e-post i stedet for mange.">
-      <H>{p.count === 1 ? `Ny melding fra ${p.actor}` : `${p.count} nye meldinger fra ${p.actor}`}</H>
+    <Layout lang={p.lang} sender="Pintrail" preview={en ? `${p.actor} wrote to you about ${p.project}` : `${p.actor} har skrevet til deg om ${p.project}`} cta={{ label: en ? "Reply" : "Svar", url: p.url }} footer={en ? "You're getting this email because you own the project in Pintrail. Messages are grouped, so you get one email instead of many." : "Du får denne e-posten fordi du eier prosjektet i Pintrail. Meldinger samles, så du får én e-post i stedet for mange."}>
+      <H>{ownerMessagesSubject(p.lang, p.actor, p.count)}</H>
       <P muted>{p.project}</P>
       <MessageBoxes messages={p.messages} />
-      {more > 0 && <Text style={{ margin: "10px 0 0", fontSize: 13, color: C.muted }}>{`+ ${more} til`}</Text>}
+      {more > 0 && <Text style={{ margin: "10px 0 0", fontSize: 13, color: C.muted }}>{en ? `+ ${more} more` : `+ ${more} til`}</Text>}
     </Layout>
   );
 }
 
-export function OwnerApproved(p: { name: string; what: string; project: string; round: number; rounds: number; when: string; url: string }) {
+export function OwnerApproved(p: { lang: Lang; name: string; what: string; project: string; round: number; rounds: number; when: string; url: string }) {
+  const en = p.lang === "en";
   const extra = p.round > p.rounds;
+  const title = en ? `${p.name} approved ${p.what}` : `${p.name} har godkjent ${p.what}`;
+  const round = en
+    ? `${p.round} of ${p.rounds} included${extra ? " (extra work)" : ""}`
+    : `${p.round} av ${p.rounds} avtalte${extra ? " (tilleggsarbeid)" : ""}`;
   return (
-    <Layout lang="nb" sender="Pintrail" preview={`${p.name} har godkjent ${p.what}`} cta={{ label: "Se godkjenningen", url: p.url }} footer="Kvitteringen med tidspunkt, IP-adresse og enhet ligger klar som PDF i prosjektet.">
-      <H>{`${p.name} har godkjent ${p.what}`}</H>
+    <Layout lang={p.lang} sender="Pintrail" preview={title} cta={{ label: en ? "View approval" : "Se godkjenningen", url: p.url }} footer={en ? "The receipt with time, IP address and device is ready as a PDF in the project." : "Kvitteringen med tidspunkt, IP-adresse og enhet ligger klar som PDF i prosjektet."}>
+      <H>{title}</H>
       <P muted>{p.project}</P>
-      <Facts rows={[["Tidspunkt", p.when], ["Endringsrunde", `${p.round} av ${p.rounds} avtalte${extra ? " (tilleggsarbeid)" : ""}`]]} />
+      <Facts rows={[[en ? "Time" : "Tidspunkt", p.when], [en ? "Revision round" : "Endringsrunde", round]]} />
     </Layout>
   );
 }
