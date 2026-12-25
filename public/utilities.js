@@ -32,7 +32,7 @@
   const docs = {
     proposal: [
       ["Project", "Studio website"],
-      ["Client", "Harbour Studio"],
+      ["Client", "Harbor Studio"],
       [
         "Deliverables",
         "Design and build a homepage, service page and contact form.",

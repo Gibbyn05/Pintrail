@@ -1,4 +1,5 @@
 import { resources, resourcePage } from "./resources.mjs";
+import { guides, hidden, UPDATED } from "./guides.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const tool = "website-sign-off-form-generator";
@@ -76,8 +77,8 @@ const pages = [
 ];
 
 const fields = [
-  ["project", "Project", "Harbour Studio redesign"],
-  ["client", "Client", "Harbour Studio"],
+  ["project", "Project", "Harbor Studio redesign"],
+  ["client", "Client", "Harbor Studio"],
   ["designer", "Prepared by", "Designer or agency"],
   ["version", "Reviewed URL or version", "staging.example.com · v3"],
   ["scope", "Scope of approval", "Homepage, services and contact pages", 3],
@@ -125,27 +126,31 @@ function landing(page) {
 const original = pages.slice();
 pages.push(...resources);
 writeFileSync("scripts/english-routes.json", JSON.stringify(pages.map(p=>p.slug), null, 2)+"\n");
+const updatedText = new Date(UPDATED).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
 const home = readFileSync("public/index.html", "utf8");
 for (const page of pages) {
   const url = "https://pintrail.io/" + page.slug;
-  const title = page.title + " | Pintrail";
+  const guide = guides[page.slug];
+  const title = (guide ?? page).title + " | Pintrail";
   const head = home.slice(0, home.indexOf("<main"))
     .replace(/<title>.*<\/title>/, `<title>${title}</title>`)
     .replace(/(:title" content=")[^"]*/g, `$1${title}`)
-    .replace(/(description" content=")[^"]*/g, `$1${page.desc}`)
+    .replace(/(description" content=")[^"]*/g, `$1${(guide ?? page).desc}`)
     .replace(/.*<link rel="alternate".*\n/g, "")
     .replace(/.*<script type="application\/ld\+json".*\n/, "")
     .replace(/<link rel="canonical".*>/, `<link rel="canonical" href="${url}">\n  <link rel="stylesheet" href="/english-pages.css">`)
-    .replace("</head>", `  <meta property="og:url" content="${url}">\n</head>`)
+    .replace("</head>", `  <meta property="og:url" content="${url}">\n${hidden.has(page.slug) ? '  <meta name="robots" content="noindex, follow">\n' : ""}</head>`)
     .replace("Pintrail, back to top", "Pintrail, home");
   const links = [...resources.slice(0,2), ...original].filter(p => p !== page).map(p => `<a href="/${p.slug}">${p.label}</a>`).join("\n");
   const tail = home.slice(home.indexOf("</main>")).replace(/ *<template[\s\S]*?<\/template>/g, "");
   writeFileSync(`public/${page.slug}.html`, `${head}<main id="innhold" class="wrap english">
-    ${page.slug === tool ? generator() : page.steps ? landing(page) : resourcePage(page, original.at(-1))}
+    ${page.slug === tool ? generator() : page.steps ? landing(page) : resourcePage(page, original.at(-1))}${guide ? `
+    <article class="guide">${guide.body}
+<p class="guide__meta">Written by the maker of Pintrail. Updated ${updatedText}.</p></article>` : ""}
     <nav class="related" aria-label="Explore Pintrail">${links}</nav>
   ${tail}`);
 }
 
 const sitemap = readFileSync("public/sitemap.xml", "utf8").replace(/  <!-- english-pages -->[\s\S]*?<!-- end english-pages -->\n/, "");
-const urls = pages.map(p => `  <url><loc>https://pintrail.io/${p.slug}</loc></url>`).join("\n");
+const urls = pages.filter(p => !hidden.has(p.slug)).map(p => `  <url><loc>https://pintrail.io/${p.slug}</loc>${guides[p.slug] ? `<lastmod>${UPDATED}</lastmod>` : ""}</url>`).join("\n");
 writeFileSync("public/sitemap.xml", sitemap.replace("</urlset>", `  <!-- english-pages -->\n${urls}\n  <!-- end english-pages -->\n</urlset>`));

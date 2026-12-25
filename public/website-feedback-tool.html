@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Website feedback tool for client reviews | Pintrail</title>
-  <meta name="description" content="Clients click the part of the page they want changed, write a note and set a priority. You get a list of edits tied to the draft.">
+  <meta name="description" content="Clients click the part of the page they want changed and write a comment. No account or browser extension. Free for one active project.">
   <meta property="og:title" content="Website feedback tool for client reviews | Pintrail">
-  <meta property="og:description" content="Clients click the part of the page they want changed, write a note and set a priority. You get a list of edits tied to the draft.">
+  <meta property="og:description" content="Clients click the part of the page they want changed and write a comment. No account or browser extension. Free for one active project.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Pintrail">
   <meta property="og:locale" content="en_US">
@@ -17,7 +17,7 @@
   <meta property="og:image:alt" content="Pintrail: client comments pinned right on a website draft">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Website feedback tool for client reviews | Pintrail">
-  <meta name="twitter:description" content="Clients click the part of the page they want changed, write a note and set a priority. You get a list of edits tied to the draft.">
+  <meta name="twitter:description" content="Clients click the part of the page they want changed and write a comment. No account or browser extension. Free for one active project.">
   <meta name="twitter:image:alt" content="Pintrail: client comments pinned right on a website draft">
   <meta name="twitter:image" content="https://pintrail.io/og.png">
   <meta name="theme-color" content="#000000">
@@ -78,6 +78,56 @@
     <ol><li><h3>Open the draft</h3><p>Add the site URL to Pintrail and share the client link. For an early concept, upload an image or PDF for review instead.</p></li><li><h3>Pin a specific change</h3><p>Ask the client to click the element, describe the desired result and choose a priority. A pin shows which button they mean, even if several have the same label.</p></li><li><h3>Work through the list</h3><p>Move notes from open to in progress and fixed as you edit the site. Ask the client to check the changes and approve the finished draft.</p></li></ol></section>
     <aside class="next-step"><h2>Ready for sign-off?</h2><p>Document the scope and leave room for your client’s signature. No account required.</p>
     <a href="/website-sign-off-form-generator">Create a free website sign-off form →</a></aside>
+    <article class="guide">
+<h2>What you get with each comment</h2>
+<p>“The button looks weird” is not much to go on. A comment in Pintrail is attached to an element on the page, and these details are saved with it:</p>
+<ul>
+<li>the page address and a screenshot</li>
+<li>the screen size, and whether it was a phone, tablet or desktop</li>
+<li>the priority the client picked: low, medium or high</li>
+<li>the revision round it belongs to</li>
+</ul>
+<p>If you change the page and the element is gone, the comment moves to a separate list with its screenshot. It is never placed on the wrong element.</p>
+
+<h2>Four kinds of website feedback tool</h2>
+<p>The main difference is how the comments get onto the page. That decides what you have to install and what your client has to do.</p>
+<div class="guide__table"><table><thead><tr><th scope="col">Type</th><th scope="col">Good for</th><th scope="col">The catch</th></tr></thead><tbody><tr><th scope="row">Review link</th><td data-label="Good for">Clients who should only open a link and click</td><td data-label="The catch">Usually can’t reach pages behind a login</td></tr><tr><th scope="row">Script on your site</th><td data-label="Good for">Sites you control, including pages behind a login</td><td data-label="The catch">You must add code, and remember to remove it</td></tr><tr><th scope="row">Browser extension</th><td data-label="Good for">Teams that test many different sites</td><td data-label="The catch">Every reviewer has to install it, which many clients won’t do</td></tr><tr><th scope="row">Screenshot or design upload</th><td data-label="Good for">Early concepts and artwork</td><td data-label="The catch">Nobody can test menus, forms or mobile layouts</td></tr></tbody></table></div>
+<p>Pintrail uses a review link, and you can also upload images, PDFs and video. It shows your site on its own domain with the comment panel on top, so there is no code to add.</p>
+
+<h2>When Pintrail is the wrong choice</h2>
+<ul>
+<li><strong>Your pages sit behind a login form.</strong> Pintrail can’t open those yet. Staging sites with a username and password pop-up do work, because you can save those details on the project.</li>
+<li><strong>You need technical bug reports.</strong> If your testers need console logs and network data, choose a tool made for QA.</li>
+<li><strong>You run support for live sites.</strong> Pintrail is made for a project that ends with an approval, not for an endless ticket queue.</li>
+</ul>
+
+<h2>Test any tool in ten minutes</h2>
+<ol>
+<li>Open a real draft, not the vendor’s demo page. Try one with a menu, a slider or a cookie banner.</li>
+<li>Send the link to someone who has never seen the tool. Don’t explain anything.</li>
+<li>Ask them to request one change on their phone.</li>
+<li>See whether you could make that change without asking a follow-up question.</li>
+<li>Edit the page, open the link again and check where the comment ended up.</li>
+</ol>
+<p>If step two needs a phone call, your clients will go back to email.</p>
+
+<h2>What to write to your client</h2>
+<p>The tool only solves half of it. A client who gets a link and “let me know what you think” will tell you what they think. Ask for what you need:</p>
+<div class="guide__sample"><p>Hi [First name],</p>
+<p>The first draft is ready: [link]. Click anything you want changed and write what it should say or do instead. You don’t need an account.</p>
+<p>Please look at these three things first: Is the text correct? Is anything missing? Can you find [main task] on your phone?</p>
+<p>Collect comments from everyone on your side by [date]. This is round 1 of 2.</p></div>
+<p>There is more on this in <a href="/blog/how-to-get-website-feedback-from-clients">how to get useful website feedback from clients</a>.</p>
+
+<h2>Common questions</h2>
+<h3>Does it work with WordPress, Webflow, Framer and Squarespace?</h3>
+<p>It works with most public websites, whatever they are built with. The quickest check is to add your own draft and open it.</p>
+<h3>Can visitors to the real site see the comments?</h3>
+<p>No. They are only shown to people who open the Pintrail link.</p>
+<h3>What does it cost?</h3>
+<p>One active project is free, with unlimited clients and comments. Paid plans for more projects are on the <a href="/pricing">pricing page</a>.</p>
+<p>When the comments are done, you can <a href="/client-approval-software">get the draft approved on the same link</a>.</p>
+<p class="guide__meta">Written by the maker of Pintrail. Updated December 23, 2026.</p></article>
     <nav class="related" aria-label="Explore Pintrail"><a href="/free-tools">Free tools for web designers</a>
 <a href="/templates">Web design templates</a>
 <a href="/for-webflow-designers">Webflow designers</a>
