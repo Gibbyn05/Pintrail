@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { ProjectForm } from "@/components/ProjectForm";
 import { createProject } from "@/app/dashboard/actions";
 import { getProfile } from "@/lib/data";
@@ -19,7 +20,7 @@ export default async function NewProjectPage(props: PageProps<"/dashboard/projec
   const { lang, tr } = await getUi();
   return (
     <>
-      <p className="small"><Link href="/dashboard/prosjekter">{tr.back}</Link></p>
+      <p className="small"><Link className="back-link" href="/dashboard/prosjekter"><Icon name="back" size={16} />{tr.back}</Link></p>
       <div className="page-head"><h1>{tr.newProject}</h1></div>
       <ProjectForm action={createProject} defaultLanguage={profile.language} lang={lang} folders={folders} defaultFolderId={folders.some((x) => x.id === mappe) ? mappe : ""} />
     </>

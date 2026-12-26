@@ -361,8 +361,8 @@ const STR = {
         <button type="button" class="vbtn" data-v="play"></button>
         <button type="button" class="vbtn s" data-v="s-1" aria-label="${L.back1}" title="${L.back1}">−1s</button>
         <button type="button" class="vbtn s" data-v="s-.1" aria-label="${L.back01}" title="${L.back01}">−.1</button>
-        <button type="button" class="vbtn s" data-v="f-1" aria-label="${L.frameBack}" title="${L.frameBack} (←)">◀|</button>
-        <button type="button" class="vbtn s" data-v="f1" aria-label="${L.frameFwd}" title="${L.frameFwd} (→)">|▶</button>
+        <button type="button" class="vbtn s" data-v="f-1" aria-label="${L.frameBack}" title="${L.frameBack} (←)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.971 4.285A2 2 0 0 1 17 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z"/><path d="M21 20V4"/></svg></button>
+        <button type="button" class="vbtn s" data-v="f1" aria-label="${L.frameFwd}" title="${L.frameFwd} (→)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/><path d="M3 4v16"/></svg></button>
         <button type="button" class="vbtn s" data-v="s.1" aria-label="${L.fwd01}" title="${L.fwd01}">+.1</button>
         <button type="button" class="vbtn s" data-v="s1" aria-label="${L.fwd1}" title="${L.fwd1}">+1s</button>
         <span class="vtime"><input class="vcur" data-v="cur" inputmode="decimal" autocomplete="off" aria-label="${L.goTo}" title="${L.goTo}" value="0:00.000"> / <span data-v="dur">0:00.000</span></span>
@@ -584,7 +584,7 @@ const STR = {
     sheet.className = "sheet";
     sheet.innerHTML = `<div class="head"><span class="tag ${n.priority}">${L.prio[n.priority]}</span>
         <span class="meta">${esc(n.author_name)}${mine ? ` (${L.you})` : ""} · ${L.round(n.round)}${extra ? ` · ${L.extra}` : ""}${kind === "pdf" && n.page_no ? ` · ${L.page(n.page_no)}` : ""}${kind === "video" && n.time_sec != null ? ` · ${L.at(fmtMs(timeOf(n)))}` : ""}</span>
-        <button class="x" data-act="close" aria-label="${L.close}">×</button></div>
+        <button class="x" data-act="close" aria-label="${L.close}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
       <p class="body">${esc(n.body)}</p>
       ${n.status !== "open" ? `<p class="state">${n.status === "resolved" ? L.resolved : L.inProgress}</p>` : ""}
       <div class="acts">

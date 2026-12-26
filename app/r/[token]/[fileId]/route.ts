@@ -35,7 +35,7 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/r/[token]/[file
 <style>${CSS}</style></head>
 <body>
 <header class="top">
-  <a class="back" href="${esc(back)}">← ${en ? "Back" : "Tilbake"}</a>
+  <a class="back" href="${esc(back)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>${en ? "Back" : "Tilbake"}</a>
   <b class="title">${esc(f.name)}</b>
   <span class="studio">${esc(studio)}</span>
   <button id="add" class="btn" type="button" aria-pressed="false">${en ? "Add comment" : "Legg til kommentar"}</button>
@@ -68,7 +68,7 @@ html,body{margin:0;height:100%}
 body{display:flex;flex-direction:column;background:#FFFDF2;color:#000;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .top{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1.5px solid #000;background:#FFFDF2;flex:none}
-.back{color:#1D4ED8;text-decoration:none;white-space:nowrap}
+.back{display:inline-flex;align-items:center;gap:6px;color:#1D4ED8;text-decoration:none;white-space:nowrap}
 .title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .studio{color:#3a3a36;font-size:13px;white-space:nowrap}
 @media (max-width:640px){.studio{display:none}}
@@ -138,7 +138,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{
 .btn.ghost{background:transparent;color:#000}
 .btn[aria-pressed="true"]{background:#FFFDF2;color:#000;border-color:#1D4ED8;box-shadow:inset 0 0 0 1.5px #1D4ED8}
 .btn:disabled{opacity:.6;cursor:progress}
-.x{border:0;background:none;font-size:18px;line-height:1;cursor:pointer;padding:2px 6px;color:#000}
+.x{display:inline-grid;place-items:center;border:0;background:none;cursor:pointer;padding:4px;color:#000}
 .tag{display:inline-flex;align-items:center;gap:5px;font:600 11px/1 system-ui,sans-serif;padding:4px 8px 4px 7px;border-radius:999px;background:#fff;border:1px solid #000;white-space:nowrap}
 .tag::before{content:"";width:8px;height:8px;border-radius:50%}
 .tag.low::before{background:#878787}.tag.mid::before{background:#EF9F27}.tag.high::before{background:#E24B4A}

@@ -16,3 +16,6 @@ public/optimizer-guard.js
 marketing/outreach/
 # Mellomfiler fra videorendring
 marketing/shorts/**/out/.*
+.DS_Store
+# Kopier av videoene i video-NN/out
+marketing/shorts/alle-videoer/

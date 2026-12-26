@@ -1,7 +1,9 @@
-.english h1 { font-size:clamp(38px,4.6vw,64px); letter-spacing:-.04em; line-height:1.02 }
+.english h1 { font-size:clamp(36px,4vw,52px); letter-spacing:-.03em; line-height:1.06; text-wrap:balance }
 .english h2 { font-size:clamp(28px,3vw,40px); line-height:1.1 }
 .english p:not(.eyebrow) { color:var(--ink-soft); margin:16px 0 24px }
-.english .eyebrow, #sheet strong { color:var(--blue); font:500 13px var(--f-mono) }
+.english .eyebrow, #sheet strong { font:500 14px/20px var(--f-body) }
+#sheet strong { color:var(--blue) }
+.english .eyebrow a:not(:hover) { text-decoration:none }
 .english a:not(.btn) { text-underline-offset:4px }
 .pitch,.workspace { display:grid; grid-template-columns: .9fr 1.1fr; gap:6%; align-items:center }
 .pitch { padding:84px 0 }
@@ -11,12 +13,13 @@
 .pitch figcaption { position:relative; margin:-18px 6% 0 auto; max-width:290px; padding:16px 22px; background:var(--note); transform:rotate(-3deg); box-shadow:0 5px 10px #382f1621 }
 .workflow { padding:48px 0; border-top:1px solid var(--line) }
 .workflow ol { display:grid; grid-template-columns:repeat(3,1fr); gap:36px; padding:0; list-style:none; margin:32px 0 0 }
-.workflow li::before { content:"0" counter(list-item) " /"; font:500 14px var(--f-mono); color:var(--blue) }
+.workflow li::before { content:counter(list-item); font:500 14px var(--f-body); color:var(--blue) }
 .workflow h3 { margin-top:12px; font-size:23px; line-height:1.15 }
 .next-step { padding:clamp(22px,4vw,48px); background:var(--cream-dim); border-radius:14px }
 .next-step a { color:var(--blue); font-weight:600 }
 .related { display:flex; flex-wrap:wrap; gap:12px 26px; padding:48px 0; font-size:15px }
-.tool-intro { margin:54px 0 36px }
+.tool-intro { margin:64px 0 40px }
+.english .tool-intro p:not(.eyebrow) { font-size:18px; margin-bottom:0 }
 .workspace { align-items:start; padding-bottom:56px }
 #details label { display:block; font-weight:600; font-size:15px; margin-bottom:14px }
 #details :is(select,input,textarea) { display:block; width:100%; margin-top:4px; border:1px solid #adaea6; background:white; border-radius:8px; color:black; padding:10px 12px; font:400 16px/1.4 var(--f-body); resize:vertical }
@@ -43,12 +46,13 @@
 }
 .workspace .mobile-print { display:none }
 @media screen and (max-width:800px) { .workspace .mobile-print { display:inline-flex } }
-.catalog { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:20px; margin:32px 0 64px }
-.catalog a { padding:24px; border:1px solid var(--line); border-top:3px solid; text-decoration:none; transition:background .18s }
-.catalog a:hover,.catalog a:focus-visible { background:var(--note) }
-.catalog span { float:right; color:var(--blue) }
-.catalog h3 { font-size:23px; line-height:1.15 }
-.english .catalog p { font-size:16px; margin-bottom:0 }
+.catalog { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:16px; margin:32px 0 64px }
+.catalog a { position:relative; padding:20px 56px 24px 20px; background:#fff; border:1px solid var(--line); border-radius:12px; text-decoration:none; transition:border-color .15s }
+.catalog a:is(:hover,:focus-visible) { border-color:var(--black) }
+.catalog h3 { font-size:18px; line-height:24px }
+.catalog .i { position:absolute; top:22px; right:20px; width:20px; height:20px; color:#6b6a63; transition:color .15s }
+.catalog a:is(:hover,:focus-visible) .i { color:var(--blue) }
+.english .catalog p { font-size:15px; line-height:22px; margin:8px 0 0 }
 .choice { display:grid; grid-template-columns:1fr 3fr; padding:24px 0; gap:16px; border-bottom:1px solid var(--line) }
 .english .next-step { margin-bottom:32px }
 #utility #sheet h3 { margin:18px 0 4px; line-height:1.25 }

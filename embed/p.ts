@@ -337,7 +337,7 @@ const STR = {
       const canDelete = session.role === "owner" || (n.author_role === "client" && n.status === "open");
       return `<div class="head"><span class="tag ${n.priority}">${L.prio[n.priority]}</span>
         <span class="meta">${esc(n.author_name)}${mine ? ` (${L.you})` : ""} · ${L.round(n.round)}${extra ? ` · ${L.extra}` : ""}</span>
-        <button class="x" data-act="close" aria-label="${L.close}">×</button></div>
+        <button class="x" data-act="close" aria-label="${L.close}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
         <p class="body">${esc(n.body)}</p>
         ${n.status === "resolved" ? `<p class="resolved">${L.resolved}</p>` : n.status === "in_progress" ? `<p class="resolved">${L.inProgress}</p>` : ""}
         <div class="acts">
@@ -440,7 +440,7 @@ const STR = {
     const backLink = demo ? "" : `<a class="link" href="${back}" target="_blank" rel="noopener">${session.role === "client" ? L.portal : L.dashboard}</a>`;
     side.innerHTML = `<div class="shead">
         <span class="brand">${session.logo ? `<img src="${esc(session.logo)}" alt="${esc(session.studio)}">` : `<b>${esc(session.studio || "Pintrail")}</b>`}</span>
-        ${docked ? "" : `<button class="x" data-close aria-label="${L.hideSide}">×</button>`}
+        ${docked ? "" : `<button class="x" data-close aria-label="${L.hideSide}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>`}
       </div>
       <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
         <span class="sr">${L.search}</span><input type="search" placeholder="${L.search}"></label>
@@ -981,7 +981,7 @@ const CSS = `
 .btn.ghost { background: transparent; color: #000; }
 .btn.on { background: #FFFDF2; color: #000; border-color: #1D4ED8; box-shadow: inset 0 0 0 1.5px #1D4ED8; }
 .btn:disabled { opacity: .6; cursor: progress; }
-.x { border: 0; background: none; font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 6px; color: #000; }
+.x { display: inline-grid; place-items: center; border: 0; background: none; cursor: pointer; padding: 4px; color: #000; }
 .editor textarea { width: 100%; font: 14px/1.4 system-ui, sans-serif; border: 1px solid #000; border-radius: 6px; padding: 8px; background: #FFFDF2; resize: vertical; }
 .editor .name { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; font-size: 12px; color: #3a3a36; }
 .editor .name input { font: 14px/1.4 system-ui, sans-serif; border: 1px solid #000; border-radius: 6px; padding: 7px 8px; background: #FFFDF2; color: #000; }
@@ -995,7 +995,7 @@ const CSS = `
 .fab svg { width: 16px; height: 20px; } .fab path { fill: #1D4ED8; stroke: #000; }
 .brand b { font-weight: 600; }
 .brand img { max-height: 24px; max-width: 120px; object-fit: contain; display: block; }
-.count { border: 0; background: none; font: 500 13px/1 ui-monospace, Menlo, monospace; cursor: pointer; padding: 6px; text-decoration: underline; text-underline-offset: 3px; color: #000; }
+.count { border: 0; background: none; font: 500 13px/1 system-ui, sans-serif; cursor: pointer; padding: 6px; text-decoration: underline; text-underline-offset: 3px; color: #000; }
 .link { font-size: 13px; color: #1D4ED8; padding: 0 4px; }
 .side { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #000; background: #FFFDF2; display: flex; flex-direction: column; pointer-events: auto; min-height: 0; }
 .side.docked { position: absolute; inset: 0; }
@@ -1013,7 +1013,7 @@ const CSS = `
 .tabs button:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 2px; }
 .items { flex: 1; overflow: auto; overscroll-behavior: contain; }
 .items ul { list-style: none; margin: 0; padding: 0; }
-.group { margin: 0; padding: 16px 16px 8px; font: 400 12px/1.3 ui-monospace, Menlo, monospace; color: #3a3a36; }
+.group { margin: 0; padding: 16px 16px 8px; font: 400 12px/1.3 system-ui, sans-serif; color: #3a3a36; }
 .item { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 26px 1fr; column-gap: 12px; row-gap: 5px; width: 100%; padding: 14px 16px; border-bottom: 1px solid rgba(0,0,0,.1); cursor: pointer; }
 .item:hover { background: rgba(29,78,216,.05); }
 .item.active { background: rgba(29,78,216,.09); box-shadow: inset 3px 0 0 #1D4ED8; }

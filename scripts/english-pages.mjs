@@ -108,7 +108,7 @@ function generator() {
     </div>
     <aside class="next-step"><h2>Need a record of the decision?</h2>
     <p>This form is unsigned. Have the client sign and date a copy, or request approval through Pintrail to get a PDF receipt.</p>
-    <a href="/client-approval-software">See how online approval works →</a></aside>
+    <a href="/client-approval-software">See how online approval works<i class="i i-go" aria-hidden="true"></i></a></aside>
     <script src="/sign-off.js" defer></script>`;
 }
 
@@ -120,7 +120,7 @@ function landing(page) {
     <section class="workflow"><h2>How it works for ${page.image === "4-approval" ? "final sign-off" : page.slug === "website-feedback-tool" ? "a review round" : page.label.replace(/^Freelance/, "freelance")}</h2>
     <ol>${page.steps.map(([title,body]) => `<li><h3>${title}</h3><p>${body}</p></li>`).join("")}</ol></section>
     <aside class="next-step"><h2>Ready for sign-off?</h2><p>Document the scope and leave room for your client’s signature. No account required.</p>
-    <a href="/${tool}">Create a free website sign-off form →</a></aside>`;
+    <a href="/${tool}">Create a free website sign-off form<i class="i i-go" aria-hidden="true"></i></a></aside>`;
 }
 
 const original = pages.slice();

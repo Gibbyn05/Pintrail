@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { Tabs } from "@/components/Tabs";
 import { getOwnProject, requireUser } from "@/lib/data";
 import { getUi } from "@/lib/uiLang";
@@ -12,7 +13,7 @@ export default async function ProjectLayout(props: LayoutProps<"/dashboard/proje
   const { count } = await unread;
   return (
     <>
-      <p className="small"><Link href="/dashboard/prosjekter">{tr.back}</Link></p>
+      <p className="small"><Link className="back-link" href="/dashboard/prosjekter"><Icon name="back" size={16} />{tr.back}</Link></p>
       <div className="page-head">
         <div className="stack-sm" style={{ gap: 4 }}>
           <h1>{p.name}</h1>

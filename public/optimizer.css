@@ -8,7 +8,7 @@
 #draft, #result { display:block; width:100%; padding:22px 24px; font:400 18px/1.6 var(--f-body); color:var(--black); background:transparent; border:0; resize:vertical; white-space:pre-wrap; overflow-wrap:anywhere }
 #draft:focus { outline:none }
 .editor-foot { padding-top:8px; flex-wrap:wrap }
-#length { color:var(--ink-soft); font:13px var(--f-mono) }
+#length { color:var(--ink-soft); font:13px var(--f-body); font-variant-numeric:tabular-nums }
 #optimizer button:disabled { opacity:.55; cursor:default }
 .english #privacy { font-size:14px; margin:12px 2px 20px }
 #optimized { scroll-margin-top:120px; border-top:4px solid var(--blue) }

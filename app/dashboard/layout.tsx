@@ -17,10 +17,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <SideNav
           label={tr.mainMenu}
           items={[
-            { href: "/dashboard", label: lang === "en" ? "Overview" : "Oversikt", exact: true },
-            { href: "/dashboard/prosjekter", label: tr.projects, also: ["/dashboard/projects"] },
-            { href: "/dashboard/fakturaer", label: lang === "en" ? "Invoices" : "Fakturaer" },
-            { href: "/dashboard/team", label: "Team" },
+            { href: "/dashboard", label: lang === "en" ? "Overview" : "Oversikt", icon: "home", exact: true },
+            { href: "/dashboard/prosjekter", label: tr.projects, icon: "folder", also: ["/dashboard/projects"] },
+            { href: "/dashboard/fakturaer", label: lang === "en" ? "Invoices" : "Fakturaer", icon: "receipt" },
+            { href: "/dashboard/team", label: "Team", icon: "users" },
           ]}
         />
         <div className="foot">
@@ -30,7 +30,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </span>
           <SideNav
             label={tr.settings}
-            items={[{ href: "/dashboard/settings", label: tr.settings, also: ["/dashboard/abonnement"] }]}
+            items={[{ href: "/dashboard/settings", label: tr.settings, icon: "settings", also: ["/dashboard/abonnement"] }]}
           />
         </div>
       </aside>

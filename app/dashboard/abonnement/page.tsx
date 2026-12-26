@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import type { Metadata } from "next";
 import { getWorkspace, activeProjectCount } from "@/lib/workspace";
 import { getUi } from "@/lib/uiLang";
@@ -87,7 +88,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
       {sub?.cancelAtPeriodEnd && (
         <div className="notice-card" role="status">
           <span className="notice-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            <Icon name="clock" size={22} />
           </span>
           <div className="notice-body">
             <h2>{en ? `Your plan ends ${endDate ?? "when the period ends"}` : `Abonnementet avsluttes ${endDate ?? "når perioden er ute"}`}</h2>
@@ -111,7 +112,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
           <div className="row" style={{ gap: 10 }}>
             <form method="post" action="/api/stripe/portal" target="_blank" rel="noopener">
               <button className="btn btn-outline btn-sm">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg>
+                <Icon name="card" size={16} />
                 {en ? "Update card and invoices" : "Oppdater kort og fakturaer"}
               </button>
             </form>

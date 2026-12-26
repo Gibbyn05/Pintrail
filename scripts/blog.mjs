@@ -133,7 +133,7 @@ for (const lang of ["nb", "en"]) {
           <p class="blogcard__meta"><time datetime="${p.date}">${fmtDate(p.date, lang)}</time> · ${p.minutes} ${T.min}</p>
           <h2><a href="${p.url}">${esc(p.title)}</a></h2>
           <p>${esc(p.description)}</p>
-          <a class="textlink" href="${p.url}">${T.read} →</a>
+          <a class="textlink" href="${p.url}">${T.read}<i class="i i-go" aria-hidden="true"></i></a>
         </article>`).join("\n");
   const hubAlt = all[L.other].length || true ? [{ lang: "nb", url: LANGS.nb.base }, { lang: "en", url: LANGS.en.base }] : [];
   const hubLd = { "@context": "https://schema.org", "@type": "Blog", name: T.h1, url: SITE + L.base, inLanguage: lang === "nb" ? "nb-NO" : "en", publisher: ORG,

@@ -146,7 +146,7 @@ async function caption(page, text) {
     if (!el) {
       el = document.createElement("div");
       el.setAttribute("data-demo-caption", "");
-      el.style.cssText = "position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:2147483645;pointer-events:none;background:#000;color:#FFFDF2;font:600 19px/1.3 'Instrument Sans','Helvetica Neue',Arial,sans-serif;padding:12px 22px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.25);white-space:nowrap;transition:opacity .3s;opacity:0";
+      el.style.cssText = "position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:2147483645;pointer-events:none;background:#000;color:#FFFDF2;font:600 19px/1.3 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;padding:12px 22px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.25);white-space:nowrap;transition:opacity .3s;opacity:0";
       document.body.appendChild(el);
     }
     el.textContent = t;
@@ -165,7 +165,7 @@ async function role(page, who, what) {
       el.setAttribute("data-demo-role", "");
       document.body.appendChild(el);
     }
-    el.style.cssText = `position:fixed;left:16px;top:16px;z-index:2147483645;pointer-events:none;display:flex;flex-direction:column;gap:3px;padding:10px 16px 11px;border-radius:14px;border:2px solid #000;box-shadow:4px 4px 0 #000;font-family:'Instrument Sans','Helvetica Neue',Arial,sans-serif;background:${seller ? "#1D4ED8" : "#FFE9A8"};color:${seller ? "#fff" : "#000"}`;
+    el.style.cssText = `position:fixed;left:16px;top:16px;z-index:2147483645;pointer-events:none;display:flex;flex-direction:column;gap:3px;padding:10px 16px 11px;border-radius:14px;border:2px solid #000;box-shadow:4px 4px 0 #000;font-family:'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;background:${seller ? "#1D4ED8" : "#FFE9A8"};color:${seller ? "#fff" : "#000"}`;
     el.innerHTML = "";
     const a = document.createElement("span");
     a.textContent = label.toUpperCase();

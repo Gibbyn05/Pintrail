@@ -337,8 +337,8 @@ const products = [
   ],
 ];
 function comparison(title, items) {
-  return `<section class="next-step"><h2>When to choose Pintrail</h2><p>You sell fixed-price websites and need to collect content, track included revision rounds and keep a PDF approval receipt. Try one project with a real client before choosing a plan.</p><a href="/#stage">Try the client view →</a></section>
-  <h2>When to consider ${title}</h2>${items.map(([, name, url, reason, test]) => `<section class="choice"><h3><a href="${url}">${name} ↗</a></h3><div>${reason} Try both products with ${test}. Compare what the reviewer must install, what the team receives and how you document completion.</div></section>`).join("")}
+  return `<section class="next-step"><h2>When to choose Pintrail</h2><p>You sell fixed-price websites and need to collect content, track included revision rounds and keep a PDF approval receipt. Try one project with a real client before choosing a plan.</p><a href="/#stage">Try the client view<i class="i i-go" aria-hidden="true"></i></a></section>
+  <h2>When to consider ${title}</h2>${items.map(([, name, url, reason, test]) => `<section class="choice"><h3><a href="${url}">${name}<i class="i i-out" aria-hidden="true"></i></a></h3><div>${reason} Try both products with ${test}. Compare what the reviewer must install, what the team receives and how you document completion.</div></section>`).join("")}
   <p>Written by Pintrail. Product links go to each vendor’s own description. Check the plan you intend to use for feature limits.</p>`;
 }
 const comparisons = products.slice(0, 5).map(([slug, name], i) => ({
@@ -395,7 +395,7 @@ export const resources = [
   ...comparisons,
 ];
 function cards(items) {
-  return `<div class="catalog">${items.map((p) => `<a href="/${p.slug}"><h3>${p.label} <span>↗</span></h3><p>${p.desc}</p></a>`).join("")}</div>`;
+  return `<div class="catalog">${items.map((p) => `<a href="/${p.slug}"><h3>${p.label}<i class="i i-next" aria-hidden="true"></i></h3><p>${p.desc}</p></a>`).join("")}</div>`;
 }
 export function resourcePage(page, signoff) {
   const intro = `<header class="tool-intro"><p class="eyebrow"><a href="/free-tools">Free tools</a> / <a href="/templates">Templates</a></p><h1>${page.label}</h1><p>${page.desc}</p></header>`;
@@ -434,7 +434,7 @@ export function resourcePage(page, signoff) {
   return (
     intro +
     `<section id="utility" data-kind="${page.kind}">${page.body ? `<textarea hidden id="source">${page.body}</textarea>` : ""}<noscript>Enable JavaScript to use this tool.</noscript></section>
-  <aside class="next-step"><h2>Bring your client into the project</h2><p>Collect files, review changes and request approval in one place.</p><a href="/lang?to=en&amp;next=/signup">Start a free project →</a></aside>
+  <aside class="next-step"><h2>Bring your client into the project</h2><p>Collect files, review changes and request approval in one place.</p><a href="/lang?to=en&amp;next=/signup">Start a free project<i class="i i-go" aria-hidden="true"></i></a></aside>
   <script src="/${page.kind === "room" ? "free-review" : "utilities"}.js" defer></script>`
   );
 }
