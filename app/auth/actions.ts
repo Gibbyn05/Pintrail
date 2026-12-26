@@ -35,6 +35,7 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
   const next = safeNext(form.get("next"));
   const invited = next.startsWith("/invitasjon/");
   if (!studio && !invited) return { error: tr.errStudio };
+  if (studio.length > 100) return { error: tr.errStudio };
   if (blockedField({ studio })) return { error: blockedNameMessage(lang === "en") };
   if (!email) return { error: tr.errEmail };
   if (password.length < 8) return { error: tr.errPassword };

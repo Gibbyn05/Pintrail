@@ -24,7 +24,11 @@ export function isBlockedName(text: string): boolean {
   if (!text) return false;
   const base = plain(text);
   // 1) Tydelige ord, hvor som helst. Tegn mellom bokstavene fjernes, men ikke mellomrom (ord limes ikke sammen).
-  const spelled = base.replace(/[0134578@$!|]/g, (c) => LEET[c] ?? c).replace(/[._\-*'`]+/g, "");
+  // Gjentatte tegn kortes ned til to først: regexene under er da lineære selv på lange, adverserielle input.
+  const spelled = base
+    .replace(/[0134578@$!|]/g, (c) => LEET[c] ?? c)
+    .replace(/[._\-*'`]+/g, "")
+    .replace(/(.)\1{2,}/g, "$1$1");
   if (loose.some((re) => re.test(spelled))) return true;
   // 2) Korte ord, bare som hele ord. Tall og tegn deler ordene («faggot12» → «faggot»).
   const words = base.split(/[^a-zæøå]+/).filter(Boolean);
