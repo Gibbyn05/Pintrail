@@ -1,4 +1,5 @@
 "use server";
+import { blockedField, blockedNameMessage } from "@/lib/moderation";
 import { revalidatePath } from "next/cache";
 import { badgeUrl } from "@/lib/badge";
 import { redirect } from "next/navigation";
@@ -56,6 +57,7 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
   if (!name) return { error: tr.errProjectName };
   if (!client) return { error: tr.errClientName };
   if (isPlaceholderName(client)) return { error: tr.errPlaceholderName };
+  if (blockedField({ name, client })) return { error: blockedNameMessage(uiLang === "en") };
   if (email === false) return { error: tr.errEmails(MAX_EMAILS) };
   const badEmail = await firstBadEmail(emailList(email));
   if (badEmail) return { error: tr.errClientEmail(badEmail.email, badEmail.problem) };
@@ -105,6 +107,7 @@ export async function updateProject(_: FormState, f: FormData): Promise<FormStat
   const { tr } = await getUi();
   if (!name || !client) return { error: tr.errNameClient };
   if (isPlaceholderName(client)) return { error: tr.errPlaceholderName };
+  if (blockedField({ name, client })) return { error: blockedNameMessage((await getUi()).lang === "en") };
   if (email === false) return { error: tr.errEmails(MAX_EMAILS) };
   const badEmail = await firstBadEmail(emailList(email));
   if (badEmail) return { error: tr.errClientEmail(badEmail.email, badEmail.problem) };
@@ -167,6 +170,7 @@ export async function createFolder(_: FormState, f: FormData): Promise<FormState
   const { lang: l } = await getUi();
   const name = str(f, "name", 80);
   if (!name) return { error: l === "en" ? "Give the folder a name." : "Gi mappen et navn." };
+  if (blockedField({ name })) return { error: blockedNameMessage(l === "en") };
   const { error } = await supabase.from("project_folders").insert({ owner_id: ws.ownerId, name });
   if (error) return { error: l === "en" ? "Couldn't create the folder. Try again." : "Kunne ikke lage mappen. Prøv igjen." };
   revalidatePath("/dashboard/prosjekter");
@@ -178,6 +182,7 @@ export async function renameFolder(id: string, name: string): Promise<FormState>
   const { lang: l } = await getUi();
   const clean = name.trim().slice(0, 80);
   if (!UUID.test(id) || !clean) return { error: l === "en" ? "Give the folder a name." : "Gi mappen et navn." };
+  if (blockedField({ clean })) return { error: blockedNameMessage(l === "en") };
   const { error } = await supabase.from("project_folders").update({ name: clean }).eq("id", id);
   if (error) return { error: l === "en" ? "Couldn't save." : "Kunne ikke lagre." };
   revalidatePath("/dashboard/prosjekter");
@@ -393,6 +398,7 @@ export async function updateProfile(_: FormState, f: FormData): Promise<FormStat
   }
   const studio = str(f, "studio_name", 80);
   if (!studio) return { error: tr.errStudioName };
+  if (blockedField({ studio })) return { error: blockedNameMessage(uiLang === "en") };
   const update: Record<string, unknown> = { studio_name: studio, language: lang(str(f, "language")) };
 
   const logo = f.get("logo");

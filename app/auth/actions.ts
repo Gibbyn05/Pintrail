@@ -1,5 +1,6 @@
 "use server";
 import { cookies } from "next/headers";
+import { blockedField, blockedNameMessage } from "@/lib/moderation";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
@@ -8,6 +9,7 @@ import { saveMailLang } from "@/lib/mailLang";
 import { admin } from "@/lib/supabase/admin";
 import { UI_COOKIE } from "@/lib/ui";
 import { emailProblem } from "@/lib/emailCheck";
+import { signupAllowed, signupLimitMessage } from "@/lib/ratelimit";
 
 // Versjonen av vilkårene (samme dato som «Sist oppdatert» på vilkårssiden) som lagres sammen med godkjenningen.
 const TERMS_VERSION = "2026-12-16";
@@ -45,11 +47,13 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
   const next = safeNext(form.get("next"));
   const invited = next.startsWith("/invitasjon/");
   if (!studio && !invited) return { error: tr.errStudio };
+  if (blockedField({ studio })) return { error: blockedNameMessage(lang === "en") };
   if (!email) return { error: tr.errEmail };
   const emailErr = await emailProblem(email, { placeholders: false });
   if (emailErr) return { error: tr.errSignupEmail(emailErr) };
   if (password.length < 8) return { error: tr.errPassword };
   if (form.get("terms") !== "on") return { error: tr.errTerms };
+  if (!(await signupAllowed())) return { error: signupLimitMessage(lang === "en") };
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
