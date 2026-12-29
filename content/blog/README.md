@@ -13,12 +13,12 @@ Generert HTML sjekkes inn i repoet, slik som resten av landingssidene.
 - 800–1400 ord, tydelige overskrifter, gjerne en kopierbar mal eller sjekkliste.
 
 ## Dekket så langt
-nb: hvordan-fa-innhold-fra-kunden, mal-for-godkjenning-av-nettside, endringsrunder-i-kontrakt, nyhet-videogjennomgang-og-design-og-filer (produktoppdatering), sjekkliste-for-lansering-av-nettside
-en: how-to-collect-content-from-clients, website-approval-template, revision-rounds-in-a-web-design-contract, product-update-video-review-and-design-files (produktoppdatering), how-to-get-website-feedback-from-clients
+nb: hvordan-fa-innhold-fra-kunden, mal-for-godkjenning-av-nettside, endringsrunder-i-kontrakt, nyhet-videogjennomgang-og-design-og-filer (produktoppdatering), sjekkliste-for-lansering-av-nettside, kunden-svarer-ikke
+en: how-to-collect-content-from-clients, website-approval-template, revision-rounds-in-a-web-design-contract, product-update-video-review-and-design-files (produktoppdatering), how-to-get-website-feedback-from-clients, how-to-say-no-to-scope-creep
 
 ## Ideer til neste innlegg
-nb: tilbakemelding på nettside fra kunde, hvordan si nei til ekstraarbeid, kundeportal for webbyrå, mal for innholdsplan nettside, hva skal stå i et tilbud på nettside, gratis alternativ til skjermbilder på e-post, hva gjør du når kunden ikke svarer, vedlikeholdsavtale for nettside, hvem eier domenet
-en: website launch checklist for freelancers, how to say no to scope creep, client portal for freelance web designers, content request email template, what to include in a web design proposal, alternatives to screenshots in email feedback, what to do when a client goes silent, website maintenance agreement for freelancers, who should own the domain
+nb: tilbakemelding på nettside fra kunde, kundeportal for webbyrå, mal for innholdsplan nettside, hva skal stå i et tilbud på nettside, gratis alternativ til skjermbilder på e-post, vedlikeholdsavtale for nettside, hvem eier domenet, hvordan prise en nettside som frilanser, hvordan forklare ekstra kostnader til kunden
+en: website launch checklist for freelancers, client portal for freelance web designers, content request email template, what to include in a web design proposal, alternatives to screenshots in email feedback, website maintenance agreement for freelancers, who should own the domain, how to price a website project as a freelancer, how to onboard a new web design client
 
 ## Produktoppdateringer
 Når Pintrail får en ny funksjon, skriv gjerne et kort innlegg på begge språk (de to kan peke til hverandre med `translation:`). Sjekk i koden hva som faktisk er lansert, og ikke lov mer enn det.
